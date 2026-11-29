@@ -333,6 +333,33 @@
   footer.site .fine{grid-column:1/-1;font-size:12.5px;color:#8f8f8f;border-top:1px solid var(--line);padding-top:16px}
 
 
+
+  /* ===== Smart search ===== */
+  .sbox{flex:1;position:relative;min-width:0;max-width:760px}
+  .sbox .search{max-width:none;width:100%}
+  .sugg{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:70;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 44px rgba(0,0,0,.14);padding:8px;max-height:min(70vh,560px);overflow:auto}
+  .sugg h6{margin:10px 10px 6px;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+  .sugg .chips2{display:flex;flex-wrap:wrap;gap:6px;padding:0 8px 4px}
+  .sugg .chips2 a{text-decoration:none;font-weight:700;font-size:13.5px;background:var(--tile);border-radius:999px;padding:6px 11px;color:#222}
+  .sugg .chips2 a em{font-style:normal;font-size:10px;font-weight:900;background:var(--garnet);color:#fff;border-radius:4px;padding:1px 4px;margin-left:5px}
+  .sg{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;padding:8px 10px;border-radius:12px;cursor:pointer;text-decoration:none;color:inherit}
+  .sg:hover,.sg.act{background:#F6F3EF}
+  .sg .th{width:48px;height:48px;border-radius:10px;background:var(--tile);position:relative;overflow:hidden}
+  .sg .th img{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);object-fit:contain;mix-blend-mode:multiply}
+  .sg b{display:block;font-size:15px;font-weight:700;line-height:1.25}
+  .sg b mark{background:none;color:var(--garnet);font-weight:900}
+  .sg small{color:var(--muted);font-size:12.5px}
+  .sg .pr{font-weight:900;font-size:15px;white-space:nowrap}
+  .sg .t21{font-size:10px;font-weight:900;background:var(--garnet);color:#fff;border-radius:4px;padding:1px 4px;margin-left:6px;vertical-align:2px}
+  .slock{display:flex;align-items:center;gap:12px;margin:6px 4px 2px;padding:12px;border-radius:12px;background:#F7EBEC;border:0;width:calc(100% - 8px);text-align:left;font-weight:700;color:var(--garnet)}
+  .slock span{font-size:22px}
+  .sall{display:block;margin:6px 4px 2px;padding:12px;border-radius:12px;background:var(--ink);color:#fff;text-align:center;font-weight:800;text-decoration:none}
+  .snone{padding:16px 12px;color:var(--muted)}
+  .lockbox{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#F7EBEC;border-radius:16px;padding:18px 20px;margin-top:14px}
+  .lockbox b{font-size:17px}.lockbox p{margin:4px 0 0;color:#6b3a40}
+  .lockbox .btn{margin-left:auto}
+  .srow h2{font-size:24px;font-weight:900;margin:30px 0 4px}
+  .didyou{margin:6px 0 0;color:var(--muted)} .didyou a{color:var(--garnet);font-weight:800}
   /* ===== Phone: hamburger + order pill ===== */
   .burger{display:none;width:46px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;flex:none;padding:0}
   .burger span{display:block;width:20px;height:2.4px;border-radius:2px;background:var(--ink);margin:4.5px auto}
@@ -384,7 +411,9 @@
     .logo .mark{width:36px;height:36px;font-size:15px}
     .logo b{font-size:17px}
     .cartbtn{height:42px;padding:0 15px;font-size:15px}
-    .search{order:3;flex-basis:100%;max-width:none;height:46px}
+    .sbox{order:3;flex-basis:100%;max-width:none}
+    .search{height:46px}
+    .sugg{max-height:62vh}
     main{padding:14px 14px 100px}
     .circles{gap:10px}
     .circles a{width:84px}
@@ -448,7 +477,7 @@
   <div class="in">
     <a class="logo" href="#/" data-home><span class="mark">CM</span><span><b>COLLEGE MART</b><small>Five Points · Columbia</small></span></a>
     <a class="pickup" href="#/visit"><small>Pickup at</small><b>2100 Devine St <i id="openPill"></i></b></a>
-    <label class="search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="What are you craving?" autocomplete="off" aria-label="Search products"></label>
+    <div class="sbox"><label class="search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="What are you craving?" autocomplete="off" aria-label="Search products" aria-autocomplete="list" aria-controls="sugg" enterkeyhint="search"></label><div class="sugg" id="sugg" role="listbox" hidden></div></div>
     <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
     <button class="cartbtn" id="cartBtn" aria-label="Open cart"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 10.5a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L20 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>Cart <b id="cartCount">0</b></button>
   </div>
@@ -552,7 +581,9 @@
     <div data-page="search">
       <div class="crumb"><a href="#/">Home</a> / Search</div>
       <h1 class="title" id="searchTitle">Search</h1>
+      <div id="searchMeta"></div>
       <div class="grid" id="searchGrid"></div>
+      <div id="search21"></div>
       <div class="empty" id="searchEmpty" hidden>Nothing matched. Ask us at the counter, we probably have it.</div>
     </div>
 
@@ -808,16 +839,79 @@ const DATA={"banners":{"drinks":{"theme":"red","chip":"\ud83e\udd64 Ice cold, al
   // ===== Deals page =====
   function renderDeals(){ adBanner('deals','#dealBanner'); $('#dealGrid').innerHTML=dealItems().join(''); }
 
-  // ===== Search =====
-  let st=null;
-  $('#q').addEventListener('input',e=>{ clearTimeout(st); const v=e.target.value.trim(); st=setTimeout(()=>{ if(v) location.hash='#/search/'+encodeURIComponent(v); else if(document.body.dataset.page==='search') location.hash='#/'; },250); });
-  function renderSearch(q){
-    const t=q.toLowerCase();
-    const hits=P.filter(p=>!p.age&&(p.name+' '+p.cat+' '+(p.brand||'')).toLowerCase().includes(t));
-    $('#searchTitle').textContent='Results for "'+q+'"';
-    $('#searchGrid').innerHTML=hits.map(card).join(''); $('#searchEmpty').hidden=!!hits.length;
-    if($('#q').value!==q) $('#q').value=q;
+  // ===== Search (synonyms, typo tolerance, live suggestions) =====
+  const KW={ 'Soda':'soda pop soft drink coke cola fizzy','Sports Drinks':'sports drink electrolyte hydration','Water':'water sparkling bottled',
+    'Tea & Juice':'tea juice lemonade iced','Protein Shakes':'protein shake milk','Energy Drinks':'energy drink caffeine boost','Coffee Drinks':'coffee latte iced frappuccino caffeine',
+    'Chips':'chips crisps snack','Crackers & Mixes':'crackers pretzels snack mix','Cookies & Sweets':'cookies cake pastry sweets dessert','Meat Snacks':'jerky meat stick protein',
+    'Nuts & Seeds':'nuts seeds sunflower almonds','Bars':'protein bar snack bar granola','Candy':'candy sweets chocolate gummies sour','Gum & Mints':'gum mints breath',
+    'Ice Cream':'ice cream frozen dessert','Quick Meals':'noodles ramen meal food hot','Beer':'beer alcohol booze lager ipa brew','Seltzer & Cider':'seltzer hard cider alcohol spiked',
+    'Wine':'wine alcohol moscato chardonnay merlot pinot','Newport':'cigarettes cigs smokes tobacco menthol','Marlboro':'cigarettes cigs smokes tobacco',
+    'More Cigarettes':'cigarettes cigs smokes tobacco','Modern Nicotine':'nicotine pouches pouch zyn snus','Cigars':'cigars cigarillos blunt wraps tobacco',
+    'Smokeless':'dip chew snuff smokeless tobacco','Vapes':'vape vapes pods ecig e-cig nicotine' };
+  const DEPTNAME={drinks:'drinks',energy:'energy coffee',snacks:'snacks',candy:'candy',frozen:'frozen ice cream',beer:'alcohol drinks 21',tobacco:'tobacco smoke 21'};
+  const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'').replace(/&/g,' and ').replace(/[^a-z0-9.]+/g,' ').trim();
+  const lev=(a,b)=>{ if(Math.abs(a.length-b.length)>2) return 9; const d=Array.from({length:b.length+1},(_,i)=>i);
+    for(let i=1;i<=a.length;i++){ let prev=d[0]; d[0]=i; for(let j=1;j<=b.length;j++){ const t=d[j]; d[j]=Math.min(d[j]+1,d[j-1]+1,prev+(a[i-1]===b[j-1]?0:1)); prev=t; } } return d[b.length]; };
+  const IDX=P.map(p=>{ const name=norm(p.name), brand=norm(p.brand), extra=norm((KW[p.cat]||'')+' '+p.cat+' '+(DEPTNAME[p.dept]||'')+' '+p.sizes.map(s=>s.size).join(' '));
+    return {p,name,brand,extra,flat:name.replace(/ /g,''),nw:name.split(' '),ew:(brand+' '+extra).split(' ')}; });
+  function scoreTok(x,w){
+    let s=0;
+    if(x.nw.includes(w)) s=12; else if(x.nw.some(n=>n.startsWith(w))) s=9; else if(x.name.includes(w)) s=6; else if(w.length>=4&&x.flat.includes(w)) s=8;
+    if(!s){ if(x.ew.includes(w)) s=5; else if(w.length>=3&&x.ew.some(n=>n.startsWith(w))) s=4; }
+    if(!s&&w.length>=5){ const lim=w.length>=8?2:1; if(x.nw.some(n=>n.length>=3&&lev(w,n)<=lim)) s=4; else if(x.ew.some(n=>n.length>=4&&lev(w,n)<=lim)) s=2; }
+    return s;
   }
+  function find(q){
+    const toks=norm(q).split(' ').filter(Boolean); if(!toks.length) return [];
+    const out=[];
+    IDX.forEach(x=>{ let tot=0; for(const w of toks){ const s=scoreTok(x,w); if(!s) return; tot+=s; } if(x.name.startsWith(norm(q))) tot+=6; out.push([tot,x.p]); });
+    return out.sort((a,b)=>b[0]-a[0]).map(r=>r[1]);
+  }
+  function mark(name,q){ let h=esc(name); norm(q).split(' ').filter(w=>w.length>1).forEach(w=>{ h=h.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>'); }); return h; }
+  const priceOf=p=>{ const ps=p.sizes.map(s=>s.price).filter(v=>v!=null); return ps.length?money(Math.min(...ps)):'Ask'; };
+  const catLink=c=>{ const p=P.find(x=>x.cat===c); return p.dept==='tobacco'?'#/tobacco':'#/c/'+p.dept+'/'+slug(c); };
+  const sugg=$('#sugg'), qi=$('#q'); let act=-1, st=null;
+  function showSugg(){
+    const q=qi.value.trim(); if(!q){ sugg.hidden=true; return; }
+    const hits=find(q), open=hits.filter(p=>!p.age), adult=hits.filter(p=>p.age);
+    const nq=norm(q), cats=[...new Set(P.map(p=>p.cat))].filter(c=>norm(c+' '+(KW[c]||'')).split(' ').some(w=>w.startsWith(nq)||(nq.length>=4&&lev(nq,w)<=1))).slice(0,5);
+    const show=(ok21?hits:open).slice(0,7);
+    let h='';
+    if(cats.length) h+='<h6>Categories</h6><div class="chips2">'+cats.map(c=>{ const ag=P.find(p=>p.cat===c).age; return '<a href="'+catLink(c)+'">'+esc(c)+(ag?'<em>21+</em>':'')+'</a>'; }).join('')+'</div>';
+    if(show.length) h+='<h6>Products</h6>'+show.map(p=>'<a class="sg" data-p="'+p.id+'" role="option"><span class="th"><img src="'+esc(p.img)+'" alt=""></span><span><b>'+mark(p.name,q)+(p.age?'<span class="t21">21+</span>':'')+'</b><small>'+esc(p.cat)+'</small></span><span class="pr">'+priceOf(p)+'</span></a>').join('');
+    if(!ok21&&adult.length) h+='<button class="slock" data-unlock><span>🔒</span>'+adult.length+' beer, wine &amp; tobacco match'+(adult.length>1?'es':'')+' · Tap to confirm you\'re 21+</button>';
+    if(hits.length) h+='<a class="sall" href="#/search/'+encodeURIComponent(q)+'">See all '+hits.length+' result'+(hits.length>1?'s':'')+' for "'+esc(q)+'"</a>';
+    else h+='<div class="snone">No matches for "'+esc(q)+'". Try a brand like Monster, Takis or Newport.</div>';
+    sugg.innerHTML=h; sugg.hidden=false; act=-1;
+  }
+  qi.addEventListener('input',()=>{ clearTimeout(st); const v=qi.value.trim();
+    if(document.body.dataset.page==='search'){ sugg.hidden=true; st=setTimeout(()=>{ if(v) history.replaceState(null,'','#/search/'+encodeURIComponent(v)), renderSearch(v); else location.hash='#/'; },180); }
+    else st=setTimeout(showSugg,120); });
+  qi.addEventListener('focus',()=>{ if(qi.value.trim()&&document.body.dataset.page!=='search') showSugg(); });
+  qi.addEventListener('keydown',e=>{
+    const items=$$('#sugg .sg');
+    if(e.key==='ArrowDown'&&items.length){ e.preventDefault(); act=(act+1)%items.length; }
+    else if(e.key==='ArrowUp'&&items.length){ e.preventDefault(); act=(act-1+items.length)%items.length; }
+    else if(e.key==='Enter'){ e.preventDefault(); if(act>=0&&items[act]&&!sugg.hidden){ sugg.hidden=true; openP(items[act].dataset.p); } else if(qi.value.trim()){ sugg.hidden=true; location.hash='#/search/'+encodeURIComponent(qi.value.trim()); qi.blur(); } return; }
+    else if(e.key==='Escape'){ sugg.hidden=true; return; } else return;
+    items.forEach((x,i)=>x.classList.toggle('act',i===act)); if(items[act]) items[act].scrollIntoView({block:'nearest'});
+  });
+  document.addEventListener('click',e=>{ if(!e.target.closest('.sbox')) sugg.hidden=true; });
+  sugg.addEventListener('click',e=>{ if(e.target.closest('[data-unlock]')){ e.preventDefault(); askAge(()=>setTimeout(()=>{ showSugg(); qi.focus(); },0)); return; } if(e.target.closest('a')) setTimeout(()=>{ sugg.hidden=true; },0); });
+  function renderSearch(q){
+    const hits=find(q), open=hits.filter(p=>!p.age), adult=hits.filter(p=>p.age);
+    const list=ok21?hits:open;
+    $('#searchTitle').textContent=hits.length?(hits.length+' result'+(hits.length>1?'s':'')+' for "'+q+'"'):'No results for "'+q+'"';
+    $('#searchGrid').innerHTML=list.map(card).join('');
+    $('#search21').innerHTML=(!ok21&&adult.length)?'<div class="lockbox"><span style="font-size:30px">🔒</span><div><b>'+adult.length+' more result'+(adult.length>1?'s':'')+' in Beer, Wine &amp; Tobacco</b><p>These are 21+ products. Confirm your age to see them.</p></div><button class="btn primary" data-unlock2>I\'m 21+, show them</button></div>':'';
+    let meta='';
+    if(!hits.length){ const best=IDX.map(x=>[Math.min(...x.nw.map(n=>lev(norm(q),n))),x.p]).sort((a,b)=>a[0]-b[0]).filter(r=>r[0]<=3&&(ok21||!r[1].age)).slice(0,3).map(r=>r[1]);
+      meta=best.length?'<p class="didyou">Did you mean '+best.map(p=>'<a href="#/search/'+encodeURIComponent(p.name)+'">'+esc(p.name)+'</a>').join(', ')+'?</p>':''; }
+    $('#searchMeta').innerHTML=meta;
+    $('#searchEmpty').hidden=!!hits.length||!!meta;
+    if(qi.value!==q&&document.activeElement!==qi) qi.value=q;
+  }
+  document.addEventListener('click',e=>{ if(e.target.closest('[data-unlock2]')) askAge(()=>renderSearch(decodeURIComponent(location.hash.replace(/^#\/search\//,'')))); });
 
   // ===== Scroll rows =====
   function setupTracks(){
@@ -919,7 +1013,7 @@ const DATA={"banners":{"drinks":{"theme":"red","chip":"\ud83e\udd64 Ice cold, al
   document.addEventListener('click',e=>{
     const a=e.target.closest('[data-add]'); if(a){ e.stopPropagation(); addTo(a.dataset.add,0,1); return; }
     const d=e.target.closest('[data-dec]'); if(d){ e.stopPropagation(); const id=d.dataset.dec; const k=Object.keys(cart).reverse().find(k=>k.split('|')[0]===id); if(k){ cart[k]--; if(cart[k]<=0) delete cart[k]; save(); refreshCart(); } return; }
-    const c=e.target.closest('[data-p]'); if(c){ openP(c.dataset.p); }
+    const c=e.target.closest('[data-p]'); if(c){ const id=c.dataset.p; if(byId[id]&&byId[id].age&&!ok21) askAge(()=>openP(id)); else openP(id); sugg.hidden=true; }
   });
   document.addEventListener('keydown',e=>{
     if(e.key==='Enter'&&e.target.matches&&e.target.matches('.card[data-p]')) openP(e.target.dataset.p);
@@ -966,8 +1060,10 @@ const DATA={"banners":{"drinks":{"theme":"red","chip":"\ud83e\udd64 Ice cold, al
   // ===== Age gate =====
   let ok21=false; try{ ok21=sessionStorage.getItem('cm-21')==='1'; }catch(_){}
   const gate=$('#gate');
-  $('#gateYes').addEventListener('click',()=>{ ok21=true; try{sessionStorage.setItem('cm-21','1');}catch(_){} gate.hidden=true; });
-  $('#gateNo').addEventListener('click',()=>{ gate.hidden=true; location.hash='#/'; });
+  let afterAge=null;
+  function askAge(cb){ if(ok21){ cb&&cb(); return; } afterAge=cb||null; gate.hidden=false; }
+  $('#gateYes').addEventListener('click',()=>{ ok21=true; try{sessionStorage.setItem('cm-21','1');}catch(_){} gate.hidden=true; const f=afterAge; afterAge=null; f&&f(); });
+  $('#gateNo').addEventListener('click',()=>{ gate.hidden=true; const wasCb=afterAge; afterAge=null; if(!wasCb) location.hash='#/'; });
 
   // ===== Router =====
   let homeY=0, goTop=false;
