@@ -332,21 +332,44 @@
   footer.site b{color:var(--ink);display:block;margin-bottom:4px}
   footer.site .fine{grid-column:1/-1;font-size:12.5px;color:#8f8f8f;border-top:1px solid var(--line);padding-top:16px}
 
+
+  /* ===== Phone: hamburger + order pill ===== */
+  .burger{display:none;width:46px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;flex:none;padding:0}
+  .burger span{display:block;width:20px;height:2.4px;border-radius:2px;background:var(--ink);margin:4.5px auto}
+  .mmenu{position:fixed;inset:0;z-index:88;background:rgba(10,10,10,.45)}
+  .mpanel{position:absolute;top:0;left:0;bottom:0;width:min(330px,86%);background:#fff;padding:16px 14px 24px;overflow:auto;animation:slidein .25s ease}
+  @keyframes slidein{from{transform:translateX(-100%)}to{transform:none}}
+  .mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .mclose{width:40px;height:40px;border-radius:50%;border:0;background:#F1EEEA;font-size:24px;line-height:1}
+  .mopen{margin:0 4px 10px}
+  .mpanel > a{display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:12px;text-decoration:none;font-weight:700;font-size:17px;color:#222}
+  .mpanel > a span{width:24px;text-align:center;font-size:19px}
+  .mpanel > a.on{background:#F7EBEC;color:var(--garnet)}
+  .mpanel > a em{font-style:normal;font-size:10.5px;font-weight:900;background:var(--garnet);color:#fff;border-radius:5px;padding:2px 5px;margin-left:auto}
+  .msub{display:flex;flex-wrap:wrap;gap:8px;padding:2px 12px 10px 48px}
+  .msub a{text-decoration:none;font-size:14px;font-weight:700;background:var(--tile);border-radius:999px;padding:7px 12px;color:#333}
+  .mfoot{border-top:1px solid var(--line);margin-top:12px;padding:14px 12px 0;font-size:13.5px;color:var(--muted);line-height:1.6}
+  .mfoot a{color:var(--garnet);font-weight:800;text-decoration:none}
+  .orderpill{display:none;position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;align-items:center;gap:8px;height:52px;padding:0 18px 0 14px;border:0;border-radius:999px;
+    background:var(--garnet);color:#fff;font-weight:800;font-size:15.5px;box-shadow:0 10px 26px rgba(115,0,10,.38)}
+  .orderpill .oi{font-size:20px}
+  .orderpill b{background:var(--gold);color:var(--ink);border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:12.5px;padding:0 6px}
+  .orderpill .op{font-weight:900;opacity:.95}
+  .orderpill.bump{animation:bump .35s ease}
+  @keyframes bump{40%{transform:scale(1.1)}}
+  body.locked .orderpill{display:none!important}
   /* ===== Bottom tabs (phone) ===== */
-  nav.tabsbar{display:none}
 
   @media (max-width:1280px){ .track{grid-auto-columns:calc((100% - 3*18px)/4)} }
   @media (max-width:1100px){
     :root{--side:0px}
     aside.side{display:none}
+    .burger{display:block;margin-left:auto}
+    .orderpill{display:flex}
+    .cartbtn{display:none}
     .layout{grid-template-columns:1fr}
-    main{padding:18px 22px 110px}
+    main{padding:18px 22px 96px}
     .pickup{display:none}
-    nav.tabsbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:45;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-    nav.tabsbar a,nav.tabsbar button{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;font-size:11.5px;font-weight:700;color:#555;background:none;border:0;padding:4px 0;position:relative}
-    nav.tabsbar span{font-size:21px;line-height:1.1}
-    nav.tabsbar .on{color:var(--garnet)}
-    nav.tabsbar b{position:absolute;top:0;left:calc(50% + 6px);background:var(--garnet);color:#fff;border-radius:999px;font-size:10.5px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 4px}
     .visit{grid-template-columns:1fr}
     .tgroups{grid-template-columns:1fr}
     .ess{grid-template-columns:repeat(2,1fr)}
@@ -425,6 +448,7 @@
     <a class="logo" href="#/" data-home><span class="mark">CM</span><span><b>COLLEGE MART</b><small>Five Points · Columbia</small></span></a>
     <a class="pickup" href="#/visit"><small>Pickup at</small><b>2100 Devine St <i id="openPill"></i></b></a>
     <label class="search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="What are you craving?" autocomplete="off" aria-label="Search products"></label>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
     <button class="cartbtn" id="cartBtn" aria-label="Open cart"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 10.5a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L20 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>Cart <b id="cartCount">0</b></button>
   </div>
 </header>
@@ -572,13 +596,26 @@
   </main>
 </div>
 
-<nav class="tabsbar" aria-label="Main">
-  <a href="#/" data-nav="home"><span>🏠</span>Home</a>
-  <a href="#/c/all" data-nav="cat"><span>🧺</span>Browse</a>
-  <a href="#/deals" data-nav="deals"><span>🏷️</span>Deals</a>
-  <a href="#/visit" data-nav="visit"><span>📍</span>Store</a>
-  <button id="cartTab"><span>🛒</span>Cart<b id="cartCount2" hidden>0</b></button>
-</nav>
+
+<div class="mmenu" id="mmenu" hidden>
+  <div class="mpanel" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="mhead"><span class="logo"><span class="mark">CM</span><span><b>COLLEGE MART</b><small>Five Points · Columbia</small></span></span><button class="mclose" id="mclose" aria-label="Close menu">×</button></div>
+    <div class="mopen" id="mOpen"></div>
+    <a href="#/" data-nav="home"><span>🏠</span>Home</a>
+    <a href="#/deals" data-nav="deals"><span>🏷️</span>Deals</a>
+    <a href="#/c/all" data-nav="cat"><span>🧺</span>Browse all</a>
+    <div class="msub">
+      <a href="#/c/drinks">🥤 Drinks</a><a href="#/c/energy">⚡ Energy</a><a href="#/c/snacks">🍿 Snacks</a>
+      <a href="#/c/candy">🍬 Candy</a><a href="#/c/frozen">🍦 Ice Cream</a>
+    </div>
+    <a href="#/c/beer" data-nav="beer"><span>🍺</span>Beer &amp; Wine<em>21+</em></a>
+    <a href="#/tobacco" data-nav="tobacco"><span>🪪</span>Tobacco<em>21+</em></a>
+    <a href="#/visit" data-nav="visit"><span>📍</span>Store &amp; Hours</a>
+    <div class="mfoot">2100 Devine St, Suite A · Columbia, SC<br><a href="tel:+18032560986">📞 (803) 256-0986</a></div>
+  </div>
+</div>
+
+<button class="orderpill" id="orderPill" aria-label="Order ahead"><span class="oi">🛍️</span><span class="ot">Order ahead</span><b id="pillCount" hidden>0</b><span class="op" id="pillTotal" hidden></span></button>
 
 <div class="modal" id="pm" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pmName">
@@ -645,7 +682,12 @@ const DATA={"banners":{"drinks":{"theme":"red","chip":"\ud83e\udd64 Ice cold, al
   function addTo(id,si,d){ const k=key(id,si); cart[k]=(cart[k]||0)+d; if(cart[k]<=0) delete cart[k]; save(); refreshCart(); }
   function refreshCart(){
     const n=Object.values(cart).reduce((a,b)=>a+b,0);
-    $('#cartCount').textContent=n; $('#cartCount2').textContent=n; $('#cartCount2').hidden=!n;
+    $('#cartCount').textContent=n;
+    const tot=Object.entries(cart).reduce((s,[k,q])=>{ const [id,i]=k.split('|'); const p=byId[id]; return s+(p&&p.sizes[+i]&&p.sizes[+i].price||0)*q; },0);
+    const pc=$('#pillCount'), pt=$('#pillTotal'), pill=$('#orderPill');
+    if(+pc.textContent!==n&&n){ pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump'); }
+    pc.textContent=n; pc.hidden=!n; pt.textContent=money(tot); pt.hidden=!n;
+    pill.querySelector('.ot').textContent=n?'View order':'Order ahead';
     $$('[data-ctl]').forEach(el=>{ el.innerHTML=ctl(byId[el.dataset.ctl]); });
     if(!$('#cart').hidden) renderCart();
     if(cur) pmAddLabel();
@@ -859,9 +901,9 @@ const DATA={"banners":{"drinks":{"theme":"red","chip":"\ud83e\udd64 Ice cold, al
     $('#credit').innerHTML=cur.off?'Photos: <a href="'+esc(cur.off)+'" target="_blank" rel="noopener">Open Food Facts</a> contributors (CC BY-SA). Pack design may vary in store.':'';
     $('#pmMeta').innerHTML=cur.code?'UPC '+esc(cur.code):'';
     si=0; price(); show(0);
-    pm.hidden=false; document.body.style.overflow='hidden';
+    pm.hidden=false; document.body.style.overflow='hidden'; document.body.classList.add('locked');
   }
-  function closeP(){ pm.hidden=true; if($('#cart').hidden) document.body.style.overflow=''; cur=null; }
+  function closeP(){ pm.hidden=true; if($('#cart').hidden){ document.body.style.overflow=''; document.body.classList.remove('locked'); } cur=null; }
   $('#pmSizes').addEventListener('click',e=>{ const b=e.target.closest('[data-s]'); if(!b) return; si=+b.dataset.s; price(); });
   $('#pmAdd').addEventListener('click',()=>{ addTo(cur.id,si,1); });
   $('#thumbs').addEventListener('click',e=>{ const b=e.target.closest('[data-i]'); if(b) show(+b.dataset.i); });
@@ -896,9 +938,18 @@ const DATA={"banners":{"drinks":{"theme":"red","chip":"\ud83e\udd64 Ice cold, al
     $('#cartTotal').textContent=money(tot);
     if(lines.some(([k])=>byId[k.split('|')[0]].dept==='tobacco')) $('#cartBody').insertAdjacentHTML('beforeend','<p class="sub" style="margin:14px 0 0;font-size:13.5px">🪪 Your order has 21+ items. Bring a valid photo ID; we check it at pickup.</p>');
   }
-  function openCart(){ renderCart(); $('#cart').hidden=false; document.body.style.overflow='hidden'; }
-  function closeCart(){ $('#cart').hidden=true; if(pm.hidden) document.body.style.overflow=''; }
-  $('#cartBtn').addEventListener('click',openCart); $('#cartTab').addEventListener('click',openCart);
+  function openCart(){ renderCart(); $('#cart').hidden=false; document.body.style.overflow='hidden'; document.body.classList.add('locked'); }
+  function closeCart(){ $('#cart').hidden=true; if(pm.hidden){ document.body.style.overflow=''; document.body.classList.remove('locked'); } }
+  $('#cartBtn').addEventListener('click',openCart);
+  $('#orderPill').addEventListener('click',()=>{ if(Object.keys(cart).length) openCart(); else location.hash='#/c/all'; });
+  // Hamburger menu
+  const mm=$('#mmenu');
+  const openM=()=>{ mm.hidden=false; $('#burger').setAttribute('aria-expanded','true'); document.body.style.overflow='hidden'; document.body.classList.add('locked');
+    $('#mOpen').innerHTML='<span class="opennow'+($('#openNow').classList.contains('closed')?' closed':'')+'">'+esc($('#openNow').textContent)+'</span>'; };
+  const closeM=()=>{ mm.hidden=true; $('#burger').setAttribute('aria-expanded','false'); if(pm.hidden&&$('#cart').hidden){ document.body.style.overflow=''; document.body.classList.remove('locked'); } };
+  $('#burger').addEventListener('click',openM); $('#mclose').addEventListener('click',closeM);
+  mm.addEventListener('click',e=>{ if(e.target===mm||e.target.closest('a')) closeM(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!mm.hidden) closeM(); });
   $('#cart').addEventListener('click',e=>{
     if(e.target.id==='cart'||e.target.closest('[data-cclose]')) return closeCart();
     const m=e.target.closest('[data-cm]'), p=e.target.closest('[data-cp]');
