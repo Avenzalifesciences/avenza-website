@@ -36,6 +36,7 @@
     --shadow:none;
   }
   *{box-sizing:border-box}
+  [hidden]{display:none!important}
   html,body{margin:0}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;-webkit-font-smoothing:antialiased}
   a{color:inherit}
@@ -328,6 +329,9 @@
 <script>
 (function(){
 'use strict';
+// Receiving and date checks are built but hidden until the owner confirms how deliveries work
+// (most vendors deliver and stock the shelves themselves). Open the page with ?receiving to see them.
+const FEATURES={receiving:new URLSearchParams(location.search).has('receiving')};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const USD=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
@@ -617,7 +621,7 @@ function pageToday(){
     [outStock().length,'Products out of stock','Counted items with nothing on the shelf','#/inventory/out','bad'],
     [lowStock().length,'Products running low','At or below the reorder point','#/inventory/low','warn'],
     [exp7,'Lots expiring within 7 days','Hot Sale discounts suggested','#/expiry','warn'],
-    [CHECKS.length,'Items to date-check','Short-life items from deliveries','#/dates',CHECKS.length?'warn':'ok'],
+    ...(FEATURES.receiving?[[CHECKS.length,'Items to date-check','Short-life items from deliveries','#/dates',CHECKS.length?'warn':'ok']]:[]),
     [Object.keys(suggestions()).length,'Suppliers to reorder from','Draft purchase orders ready to review','#/purchasing','neu'],
   ];
   const staffNow=onClock();
@@ -695,7 +699,7 @@ function pageInventory(f){
   if(invF==='low') list=list.filter(p=>p.counted&&p.on>0&&p.on<=p.min); if(invF==='out') list=list.filter(p=>p.counted&&p.on<=0); if(invF==='uncounted') list=list.filter(p=>!p.counted);
   list.sort((a,b)=>invF==='all'?(b.avg-a.avg):(a.on-b.on));
   const value=P.reduce((a,p)=>a+Math.max(p.on,0)*p.cost,0), retail=P.reduce((a,p)=>a+Math.max(p.on,0)*p.price,0);
-  V.innerHTML=head('Inventory',int(P.length)+' products · stock at cost '+money0(value)+' · at retail '+money0(retail),'<button class="btn" data-act="count">🔢 Start a count</button><button class="btn pri" data-act="receive">📥 Receive delivery</button>')
+  V.innerHTML=head('Inventory',int(P.length)+' products · stock at cost '+money0(value)+' · at retail '+money0(retail),'<button class="btn" data-act="count">🔢 Start a count</button>'+(FEATURES.receiving?'<button class="btn pri" data-act="receive">📥 Receive delivery</button>':'')+'')
     +'<div class="filters"><input type="search" id="invQ" placeholder="Search name, category or barcode" value="'+esc(invQ)+'" aria-label="Search products">'
     +'<select id="invDept" aria-label="Department"><option value="">All departments</option>'+Object.keys(DEPT_NAME).map(d=>'<option value="'+d+'"'+(d===invDept?' selected':'')+'>'+DEPT_NAME[d]+'</option>').join('')+'</select>'
     +[['all','All'],['low','Low'],['out','Out of stock'],['uncounted','Not counted']].map(([k,t])=>'<button class="chip'+(invF===k?' on':'')+'" data-if="'+k+'">'+t+'<b>'+counts[k]+'</b></button>').join('')+'</div>'
@@ -999,7 +1003,7 @@ function pageReorder(){
     +(names.map(n=>{ const v=VENDORS.find(x=>x.name===n)||{days:[],lead:3}, po=POS[n]||{status:'draft'}, lines=sg[n], cost=lines.reduce((a,l)=>a+l.q*l.p.cost,0);
       return '<div class="card mt"><div class="vend"><h2>'+esc(n)+'</h2><span class="meta">Next order day: <b>'+next(v)+'</b> · delivery in '+v.lead+' days</span>'
         +'<div class="acts">'+(po.status==='draft'?'<span class="pill neu">Draft</span><button class="btn sm pri" data-po="'+esc(n)+'" data-pa="send">Approve &amp; send</button>'
-          :po.status==='sent'?'<span class="pill warn">● Sent '+esc(po.at)+'</span><button class="btn sm pri" data-po="'+esc(n)+'" data-pa="recv">Receive delivery</button>':'<span class="pill ok">✓ Received</span>')+'</div></div>'
+          :po.status==='sent'?'<span class="pill warn">● Sent '+esc(po.at)+'</span>'+(FEATURES.receiving?'<button class="btn sm pri" data-po="'+esc(n)+'" data-pa="recv">Receive delivery</button>':'')+'':'<span class="pill ok">✓ Received</span>')+'</div></div>'
         +'<div class="tw"><table><thead><tr><th>Product</th><th>Why</th><th class="r">On hand</th><th class="r">Order</th><th class="r">Case</th><th class="r">Cost</th></tr></thead><tbody>'
         +lines.map((l,k)=>'<tr><td><div class="pcell">'+pimg(l.p)+'<div><b>'+esc(l.p.name)+'</b><small>'+esc(l.p.cat)+'</small></div></div></td><td>'+(l.p.on<=0?'<span class="pill bad">✕ Out of stock</span>':'<span class="pill warn">● '+esc(l.reason)+'</span>')+'</td><td class="r">'+l.p.on+'</td>'
           +'<td class="r">'+(po.status==='draft'?'<input class="qty" type="number" min="0" step="'+l.p.case+'" value="'+(po.q&&po.q[k]!=null?po.q[k]:l.q)+'" data-poq="'+esc(n)+'|'+k+'" aria-label="Order quantity">':'<b>'+(po.q&&po.q[k]!=null?po.q[k]:l.q)+'</b>')+'</td><td class="r">'+l.p.case+'</td><td class="r">'+money((po.q&&po.q[k]!=null?po.q[k]:l.q)*l.p.cost)+'</td></tr>').join('')
@@ -1150,6 +1154,8 @@ const PAGES={today:pageToday,orders:pageOrders,inventory:pageInventory,receive:p
 let curPage='today', lastPage='';
 function render(){
   const parts=location.hash.replace(/^#\/?/,'').split('/'); curPage=PAGES[parts[0]]?parts[0]:'today';
+  if(!FEATURES.receiving&&(curPage==='receive'||curPage==='dates')) curPage='today';
+  $$('#nav a[data-r="receive"],#nav a[data-r="dates"]').forEach(a=>{ a.hidden=!FEATURES.receiving; });
   $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===curPage));
   const y=curPage===lastPage?scrollY:0;
   hideTip(); PAGES[curPage](parts[1]);
