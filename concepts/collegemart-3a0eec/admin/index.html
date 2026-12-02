@@ -227,8 +227,46 @@
   .qty{width:70px;height:32px;border:1.5px solid var(--line);border-radius:8px;text-align:right;padding:0 8px;font:inherit;background:var(--panel);color:var(--ink)}
 
   /* phones & tablets */
+  /* receiving */
+  .rcv{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:14px;align-items:start}
+  .rcv > *,.rcv select,.rcv input{min-width:0;max-width:100%}
+  .scanbar{display:flex;gap:8px;align-items:stretch}
+  .scanbar input{flex:1;min-width:0;height:54px;border:2px solid var(--ink);border-radius:12px;padding:0 14px;font:inherit;font-size:18px;background:var(--panel);color:var(--ink)}
+  .scanbar .btn{height:54px;padding:0 16px;font-size:15px}
+  .sugg{border:1px solid var(--line);border-radius:12px;margin-top:6px;overflow:hidden;background:var(--panel)}
+  .sugg button{display:flex;align-items:center;gap:10px;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:8px 10px;text-align:left}
+  .sugg button:first-child{border-top:0}
+  .sugg button:hover{background:var(--hover)}
+  .tries{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center;font-size:12.5px;color:var(--muted)}
+  .tries button{border:1.5px dashed var(--line);background:var(--panel);border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:700}
+  .rline{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+  .rline:first-child{border-top:0}
+  .rline b{display:block;font-size:14.5px}
+  .rline small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+  .rline .q{text-align:right;font-weight:800;white-space:nowrap}
+  .rline .q small{font-weight:600}
+  .icard .top2{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+  .icard .top2 .pimg{width:72px;height:72px;border-radius:12px}
+  .icard h3{margin:0 40px 2px 0}
+  .packs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}
+  .packs button{border:1.5px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;font-weight:800;font-size:14px}
+  .packs button.on{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+  .packs button small{display:block;font-weight:600;font-size:11.5px;opacity:.75}
+  .drow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:end;background:var(--tile);border-radius:12px;padding:10px;margin-bottom:8px}
+  .stepper{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);height:48px}
+  .stepper button{width:46px;height:100%;border:0;background:none;font-size:24px;font-weight:600}
+  .stepper input{width:58px;height:100%;border:0;text-align:center;font:inherit;font-size:20px;font-weight:800;background:none;color:var(--ink)}
+  .drow label{font-size:12px;font-weight:800;color:var(--muted);display:block;margin-bottom:4px}
+  .drow input[type=date]{width:100%;height:48px;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;font:inherit;background:var(--panel);color:var(--ink)}
+  .quick{display:flex;gap:5px;flex-wrap:wrap;grid-column:1/-1}
+  .quick button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700}
+  .eq{font-size:15px;font-weight:800;margin:6px 0 12px}
+  .eq small{color:var(--muted);font-weight:600}
+  .xrow{border:0;background:none;color:var(--crit-ink);font-weight:800;font-size:20px;align-self:center}
+  video.cam{width:100%;border-radius:12px;background:#000;aspect-ratio:4/3;object-fit:cover}
   @media (max-width:1100px){ .g4{grid-template-columns:repeat(2,minmax(0,1fr))} .g21{grid-template-columns:1fr} }
   @media (max-width:900px){
+    .rcv{grid-template-columns:minmax(0,1fr)}
     .shell{grid-template-columns:1fr;background:none}
     nav.side{position:sticky;top:60px;z-index:20;height:auto;display:flex;gap:4px;overflow-x:auto;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line)}
     nav.side a{flex:none;margin:0;padding:8px 11px;font-size:14px}
@@ -265,6 +303,7 @@
     <a href="#/today" data-r="today"><span class="i">📊</span>Today</a>
     <a href="#/orders" data-r="orders"><span class="i">🛍️</span>Online orders<em id="navOrders" hidden></em></a>
     <a href="#/inventory" data-r="inventory"><span class="i">📦</span>Inventory</a>
+    <a href="#/receive" data-r="receive"><span class="i">📥</span>Receive delivery</a>
     <a href="#/expiry" data-r="expiry"><span class="i">⏳</span>Expiry &amp; Hot Sales<em id="navExp" hidden></em></a>
     <a href="#/purchasing" data-r="purchasing"><span class="i">🚚</span>Purchase orders</a>
     <a href="#/payments" data-r="payments"><span class="i">💳</span>Payments</a>
@@ -433,6 +472,29 @@ function suggestions(){
   });
   return out;
 }
+
+// barcodes & packs: stock is counted in single units; each barcode says how many units it holds
+const PACKS=[], BY_CODE={};
+const caseCode=p=>'1'+String(p.upc).replace(/\D/g,'').padStart(12,'0').slice(-12)+'3';
+P.forEach(p=>{
+  p.packs=[];
+  const add=k=>{ k.p=p; p.packs.push(k); PACKS.push(k); if(k.barcode) BY_CODE[k.barcode]=k; };
+  if(p.upc) add({barcode:String(p.upc),name:'Single',units:1,sellable:true,buy:p.case<=1});
+  else add({barcode:null,name:'Single',units:1,sellable:true,buy:p.case<=1});
+  if(p.case>1) add({barcode:p.upc?caseCode(p):null,name:(p.dept==='tobacco'?'Carton of ':'Case of ')+p.case,units:p.case,sellable:false,buy:true,cost:+(p.cost*p.case).toFixed(2)});
+});
+// a sample beer sold as single, 6-pack and case (like the store system's own test)
+(function(){ const b=P.find(p=>p.dept==='beer'&&/12 oz|bottle/i.test(p.name)&&p.img)||P.find(p=>p.dept==='beer'&&p.img); if(!b) return;
+  // beer arrives in cases of 24 and sells as singles or 6-packs
+  b.packs.filter(k=>k.units>1).forEach(k=>{ PACKS.splice(PACKS.indexOf(k),1); if(k.barcode) delete BY_CODE[k.barcode]; });
+  b.packs=b.packs.filter(k=>k.units===1); b.case=24;
+  const base=String(b.upc||'18200000000').replace(/\D/g,'').slice(-10);
+  [{barcode:'0'+base+'64',name:'6-pack',units:6,sellable:true,price:+(b.price*5.2).toFixed(2),buy:false},
+   {barcode:'1'+base+'0243',name:'Case of 24',units:24,sellable:false,buy:true,cost:+(b.cost*24).toFixed(2)}].forEach(k=>{ k.p=b; b.packs.push(k); PACKS.push(k); BY_CODE[k.barcode]=k; }); })();
+const findCode=code=>{ const c=String(code).replace(/\D/g,''); if(!c) return null; return BY_CODE[c]||PACKS.find(k=>k.barcode&&k.barcode.replace(/^0+/,'')===c.replace(/^0+/,''))||null; };
+// one supplier order is on its way, so the receiving screen can show "expected"
+(function(){ const v='Coca-Cola bottler', lines=P.filter(p=>p.vendor===v&&p.upc&&p.case>1).sort((a,b)=>b.avg-a.avg).slice(0,6).map((p,i)=>({p,q:p.case*[3,2,2,1,1,2][i]}));
+  if(lines.length) POS[v]={status:'sent',at:DAYS[(NOW.dow+6)%7],lines}; })();
 
 // payments: drawers, refunds, Square reconciliation
 const DRAWERS=[]; for(let i=20;i<28;i++){ const D=DAYDATA[i]; const v=[0,-1.25,0,2,0,-.5,0,0][i-20]; const open=i===27&&!SHOW_YESTERDAY;
@@ -633,11 +695,163 @@ function productSheet(id){
   const moves=[]; for(let i=27;i>=20;i--){ if(p.units[i]) moves.push([DAYDATA[i].label,'Sales','−'+p.units[i]]); if(i===23&&p.vendor) moves.push([DAYDATA[i].label,'Delivery from '+p.vendor,'+'+p.case*2]); }
   sheet('<h2>'+esc(p.name)+'</h2><div class="note" style="margin:0">'+esc(p.cat)+' · '+esc(p.size||'')+(p.upc?' · UPC '+esc(p.upc):'')+(p.age?' · <span class="pill age">21+</span>':'')+'</div>'
     +'<div class="kv"><div><small>On hand</small><b>'+p.on+'</b></div><div><small>Reorder at / up to</small><b>'+p.min+' / '+p.max+'</b></div><div><small>Price · cost</small><b>'+money(p.price)+' · '+money(p.cost)+'</b></div><div><small>Margin</small><b>'+Math.round(margin*100)+'%</b></div><div><small>Sells per day</small><b>'+p.avg.toFixed(1)+'</b></div><div><small>Supplier</small><b style="font-size:14px">'+esc(p.vendor||'–')+'</b></div></div>'
+    +'<h3 style="font-size:15px;margin:16px 0 6px">Barcodes &amp; packs</h3><p class="note" style="margin:0 0 8px">Stock is counted in single units. Scanning any of these finds this product.</p><div class="tw"><table><thead><tr><th>Pack</th><th>Barcode</th><th class="r">Units</th><th>At the counter</th></tr></thead><tbody>'
+      +p.packs.map(k=>'<tr><td><b>'+esc(k.name)+'</b></td><td class="num">'+esc(k.barcode||'none')+'</td><td class="r">'+k.units+'</td><td>'+(k.sellable?'<span class="pill ok">✓ '+money(k.price||p.price*k.units)+'</span>':'<span class="pill neu">Receiving only</span>')+'</td></tr>').join('')+'</tbody></table></div>'
     +'<h3 style="font-size:15px;margin:16px 0 6px">Units sold, last 14 days</h3>'
     +columns({labels:days.map(d=>DAYS[d.dow].slice(0,2)+' '+d.date.getUTCDate()),series:[{name:'Units',v:'--s1',values:p.units.slice(-14)}],fmt:v=>int(v),h:170,title:'Units sold per day',w:Math.min(innerWidth,520)-44,every:innerWidth<520?2:1})
     +'<h3 style="font-size:15px;margin:16px 0 6px">Stock history</h3><div class="tw"><table><tbody>'+moves.slice(0,10).map(m=>'<tr><td>'+esc(m[0])+'</td><td>'+esc(m[1])+'</td><td class="r">'+esc(m[2])+'</td></tr>').join('')+'</tbody></table></div>'
     +'<div class="mact" style="justify-content:flex-start;margin-top:16px"><button class="btn" data-sact="count" data-p="'+p.id+'">Count it</button><button class="btn" data-sact="waste" data-p="'+p.id+'">Write off</button><button class="btn" data-sact="price" data-p="'+p.id+'">Change price</button></div>');
 }
+
+// ---- receive delivery ----
+let RCV=null;           // {vendor, invoice, lines:[{p, k, rows:[{qty, exp}], cost}]}
+const newRcv=v=>({vendor:v||'',invoice:'',lines:[]});
+const lineUnits=l=>l.rows.reduce((a,r)=>a+r.qty,0)*l.k.units;
+const rcvPO=()=>RCV&&RCV.vendor&&POS[RCV.vendor]&&POS[RCV.vendor].status==='sent'?POS[RCV.vendor]:null;
+function pageReceive(vendorArg){
+  if(!RCV) RCV=newRcv(vendorArg?decodeURIComponent(vendorArg):'');
+  else if(vendorArg&&!RCV.lines.length) RCV.vendor=decodeURIComponent(vendorArg);
+  const po=rcvPO(), units=RCV.lines.reduce((a,l)=>a+lineUnits(l),0), cost=RCV.lines.reduce((a,l)=>a+l.rows.reduce((b,r)=>b+r.qty,0)*l.cost,0);
+  const got=p=>RCV.lines.filter(l=>l.p===p).reduce((a,l)=>a+lineUnits(l),0);
+  const expected=po?po.lines.map(l=>({p:l.p,want:(po.q&&po.q[po.lines.indexOf(l)]!=null?po.q[po.lines.indexOf(l)]:l.q)})):[];
+  const tries=[]; if(po&&po.lines[0]){ const k=po.lines[0].p.packs.find(x=>x.units>1&&x.barcode); if(k) tries.push(['Case on the order',k.barcode]); }
+  const six=PACKS.find(k=>k.name==='6-pack'); if(six) tries.push(['Beer 6-pack',six.barcode]);
+  const single=P.find(p=>p.upc&&p.exp&&p.img); if(single) tries.push(['Single item with expiry',single.upc]);
+  tries.push(['Unknown barcode','0812345600019']);
+  V.innerHTML=head('Receive delivery','Scan each box or item as it comes in. Cases and cartons count as their full number of units.')
+    +'<div class="rcv"><div>'
+    +'<div class="card"><div class="filters" style="margin:0 0 12px"><select id="rVendor" aria-label="Supplier" style="flex:1"><option value="">Supplier (optional)</option>'+VENDORS.map(v=>'<option'+(v.name===RCV.vendor?' selected':'')+'>'+esc(v.name)+'</option>').join('')+'</select>'
+      +'<input type="search" id="rInv" placeholder="Invoice no. (optional)" value="'+esc(RCV.invoice)+'" style="min-width:0;flex:1;max-width:none" aria-label="Invoice number"></div>'
+      +(po?'<div class="pill warn" style="margin-bottom:12px">● Purchase order sent '+esc(po.at)+': '+po.lines.length+' items expected</div>':'')
+      +'<div class="scanbar"><input id="scanIn" inputmode="search" autocomplete="off" placeholder="Scan barcode or type a name" aria-label="Scan barcode or type a product name"><button class="btn" id="camBtn" aria-label="Scan with camera">📷</button><button class="btn pri" id="scanGo">Find</button></div>'
+      +'<div id="sugg"></div>'
+      +'<div class="tries">Try a sample scan: '+tries.map(t=>'<button data-try="'+esc(t[1])+'">'+esc(t[0])+'</button>').join('')+'</div>'
+      +'<div class="note">A Bluetooth or USB barcode scanner works like a keyboard: point and scan, no typing needed.</div></div>'
+    +(expected.length?'<div class="card mt"><h2>On the order</h2><p class="sub">Ticks off as you scan</p>'+expected.map(e=>{ const g=got(e.p), k=e.p.packs.find(x=>x.buy&&x.units>1)||e.p.packs[0], st=g===0?['neu','Not scanned']:g<e.want?['warn','● Short '+Math.ceil((e.want-g)/k.units)+' '+(k.units>1?'case'+((e.want-g)/k.units>1?'s':''):'')]:g>e.want?['warn','● Extra '+(g-e.want)+' units']:['ok','✓ All here'];
+        return '<div class="rline">'+pimg(e.p)+'<div><b>'+esc(e.p.name)+'</b><small>Ordered '+(e.want/k.units)+' × '+esc(k.name)+' = '+e.want+' units</small></div><div class="q"><span class="pill '+st[0]+'">'+st[1]+'</span></div></div>'; }).join('')+'</div>':'')
+    +'</div><div class="card"><div class="hd"><div><h2>This delivery</h2><p class="sub">'+RCV.lines.length+' lines · '+int(units)+' units · '+money(cost)+' at cost</p></div></div>'
+    +(RCV.lines.length?RCV.lines.map((l,i)=>'<div class="rline" role="button" tabindex="0" data-rl="'+i+'">'+pimg(l.p)+'<div><b>'+esc(l.p.name)+'</b><small>'
+        +l.rows.map(r=>r.qty+' × '+esc(l.k.name)+(r.exp?' · exp '+fmtDate(r.exp):'')).join('<br>')+(po&&!po.lines.some(x=>x.p===l.p)?'<br><span class="pill warn" style="margin-top:4px">● Not on the order</span>':'')+'</small></div>'
+        +'<div class="q">'+int(lineUnits(l))+'<small>units</small></div></div>').join('')
+      :'<p class="empty">Nothing scanned yet.</p>')
+    +'<div class="mact" style="margin-top:14px"><button class="btn" data-ract="clear"'+(RCV.lines.length?'':' disabled')+'>Start over</button><button class="btn pri" data-ract="finish"'+(RCV.lines.length?'':' disabled')+'>Finish delivery</button></div></div></div>';
+  const inp=$('#scanIn'); if(innerWidth>900) inp.focus();
+  inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); doScan(inp.value); } });
+  inp.addEventListener('input',()=>showSugg(inp.value));
+  $('#scanGo').onclick=()=>doScan(inp.value);
+  $('#camBtn').onclick=camScan;
+  $('#rVendor').onchange=e=>{ RCV.vendor=e.target.value; pageReceive(); };
+  $('#rInv').oninput=e=>{ RCV.invoice=e.target.value; };
+}
+const fmtDate=d=>{ const x=new Date(d+'T12:00:00'); return x.toLocaleDateString('en-US',{month:'short',day:'numeric',year:x.getFullYear()!==new Date().getFullYear()?'numeric':undefined}); };
+function showSugg(q){
+  const box=$('#sugg'); q=q.trim();
+  if(q.length<2||/^\d+$/.test(q)){ box.innerHTML=''; return; }
+  const m=P.filter(p=>p.name.toLowerCase().includes(q.toLowerCase())).slice(0,6);
+  box.innerHTML=m.length?'<div class="sugg">'+m.map(p=>'<button data-pick-p="'+p.id+'">'+pimg(p)+'<span><b style="display:block;font-size:14px">'+esc(p.name)+'</b><small style="color:var(--muted)">'+esc(p.cat)+(p.upc?' · '+esc(p.upc):' · no barcode yet')+'</small></span></button>').join('')+'</div>':'';
+}
+function doScan(code){
+  code=String(code||'').trim(); if(!code) return;
+  if(!/^\d{6,}$/.test(code.replace(/\s/g,''))){ showSugg(code); return; }
+  const k=findCode(code);
+  $('#scanIn').value=''; $('#sugg').innerHTML='';
+  if(k) return itemCard(k.p,k);
+  unknownCard(code.replace(/\D/g,''));
+}
+function itemCard(p,k,editIx){
+  const po=rcvPO(), buy=p.packs.filter(x=>x.buy||x===k||x.units===1);
+  const existing=editIx!=null?RCV.lines[editIx]:null;
+  let cur={k:existing?existing.k:k||p.packs.find(x=>x.buy&&x.units>1)||p.packs[0], rows:existing?existing.rows.map(r=>({...r})):[{qty:1,exp:''}], cost:existing?existing.cost:null};
+  const ord=po&&po.lines.find(l=>l.p===p);
+  const draw=()=>{
+    const kk=cur.k, units=cur.rows.reduce((a,r)=>a+r.qty,0)*kk.units, pc=cur.cost!=null?cur.cost:(kk.cost||+(p.cost*kk.units).toFixed(2));
+    const already=RCV.lines.filter((l,i)=>l.p===p&&i!==editIx).reduce((a,l)=>a+lineUnits(l),0);
+    modal('<div class="icard"><div class="top2">'+pimg(p)+'<div><h3>'+esc(p.name)+'</h3><div class="note" style="margin:0">'+esc(p.cat)+' · on hand '+p.on+(already?' · already scanned '+already:'')+'</div>'
+      +(ord?'<div class="pill warn" style="margin-top:6px">● On the order: '+ord.q+' units</div>':'')+'</div></div>'
+      +'<div class="note" style="margin:0 0 4px;font-weight:800;color:var(--ink)">What arrived?</div><div class="packs">'+buy.map(x=>'<button data-pk="'+p.packs.indexOf(x)+'" class="'+(x===kk?'on':'')+'">'+esc(x.name)+'<small>'+(x.units>1?x.units+' units':'1 unit')+'</small></button>').join('')+'</div>'
+      +cur.rows.map((r,i)=>'<div class="drow"><div><label>How many '+(kk.units>1?esc(kk.name.split(' ')[0].toLowerCase()+'s'):'units')+'</label><div class="stepper"><button data-st="'+i+'|-1" aria-label="One less">−</button><input type="number" min="1" value="'+r.qty+'" data-sq="'+i+'" aria-label="Quantity"><button data-st="'+i+'|1" aria-label="One more">+</button></div></div>'
+        +(p.exp?'<div><label>Expiry date</label><input type="date" value="'+esc(r.exp)+'" data-se="'+i+'" aria-label="Expiry date"></div>':'<div></div>')
+        +(cur.rows.length>1?'<button class="xrow" data-sx="'+i+'" aria-label="Remove this date">×</button>':'<span></span>')
+        +(p.exp?'<div class="quick">'+[['+1 mo',30],['+2 mo',60],['+3 mo',90],['+6 mo',182]].map(q=>'<button data-sd="'+i+'|'+q[1]+'">'+q[0]+'</button>').join('')+'</div>':'')+'</div>').join('')
+      +(p.exp?'<button class="btn sm ghost" data-sadd style="margin-bottom:8px">＋ Some have a different expiry date</button>':'')
+      +'<div class="eq">= '+int(units)+' units <small>('+cur.rows.reduce((a,r)=>a+r.qty,0)+' × '+esc(kk.name)+(kk.units>1?' of '+kk.units:'')+')</small></div>'
+      +'<label class="fld"><span>Cost per '+esc(kk.name.toLowerCase())+'</span><input type="number" step="0.01" min="0" id="iCost" value="'+pc.toFixed(2)+'"></label>'
+      +'<p class="ferr" id="mErr" hidden></p><div class="mact">'+(existing?'<button class="btn" id="iDel">Remove</button>':'')+'<button class="btn" data-close>Cancel</button><button class="btn pri" id="mOk">'+(existing?'Save':'Add to delivery')+'</button></div></div>',()=>{
+      const box=$('.mbox');
+      box.onclick=e=>{ const t=e.target;
+        const pk=t.closest('[data-pk]'); if(pk){ cur.k=p.packs[+pk.dataset.pk]; cur.cost=null; return draw(); }
+        const st=t.closest('[data-st]'); if(st){ const [i,d]=st.dataset.st.split('|').map(Number); cur.rows[i].qty=Math.max(1,cur.rows[i].qty+d); return draw(); }
+        const sd=t.closest('[data-sd]'); if(sd){ const [i,d]=sd.dataset.sd.split('|').map(Number); const x=new Date(); x.setDate(x.getDate()+d); cur.rows[i].exp=x.toISOString().slice(0,10); return draw(); }
+        const sx=t.closest('[data-sx]'); if(sx){ cur.rows.splice(+sx.dataset.sx,1); return draw(); }
+        if(t.closest('[data-sadd]')){ cur.rows.push({qty:1,exp:''}); return draw(); }
+      };
+      box.oninput=e=>{ const t=e.target;
+        if(t.dataset.sq!=null){ cur.rows[+t.dataset.sq].qty=Math.max(1,parseInt(t.value)||1); const eq=box.querySelector('.eq'); const n=cur.rows.reduce((a,r)=>a+r.qty,0); eq.innerHTML='= '+int(n*cur.k.units)+' units <small>('+n+' × '+esc(cur.k.name)+(cur.k.units>1?' of '+cur.k.units:'')+')</small>'; }
+        if(t.dataset.se!=null) cur.rows[+t.dataset.se].exp=t.value;
+        if(t.id==='iCost') cur.cost=+t.value||0;
+      };
+      if($('#iDel')) $('#iDel').onclick=()=>{ RCV.lines.splice(editIx,1); closeLayer(); pageReceive(); };
+      $('#mOk').onclick=()=>{
+        if(p.exp&&cur.rows.some(r=>!r.exp)){ const e=$('#mErr'); e.textContent='Add the expiry date printed on the pack.'; e.hidden=false; return; }
+        const line={p,k:cur.k,rows:cur.rows,cost:cur.cost!=null?cur.cost:(cur.k.cost||+(p.cost*cur.k.units).toFixed(2))};
+        if(existing) RCV.lines[editIx]=line;
+        else { const same=RCV.lines.find(l=>l.p===p&&l.k===cur.k); if(same){ cur.rows.forEach(r=>{ const m=same.rows.find(x=>x.exp===r.exp); if(m) m.qty+=r.qty; else same.rows.push(r); }); } else RCV.lines.unshift(line); }
+        closeLayer(); toast('Added '+int(lineUnits(line))+' × '+p.name); pageReceive();
+      };
+      const q=box.querySelector('[data-sq]'); if(q&&innerWidth>900){ q.focus(); q.select(); }
+    });
+  };
+  draw();
+}
+function unknownCard(code){
+  modal('<h3>New barcode</h3><p>Barcode <b class="num">'+esc(code)+'</b> isn\'t in the system yet. Find the product it belongs to, then say what this barcode is.</p>'
+    +'<label class="fld"><span>Product</span><input id="uQ" placeholder="Type a name, e.g. Red Bull" autocomplete="off"></label><div id="uList"></div>'
+    +'<div id="uPack" hidden><div class="note" style="margin:0 0 6px;font-weight:800;color:var(--ink)">This barcode is a…</div><div class="packs" id="uKinds">'
+    +[['Single item',1],['Case / carton',0]].map((x,i)=>'<button data-uk="'+x[1]+'" class="'+(i?'':'on')+'">'+x[0]+'</button>').join('')+'</div>'
+    +'<label class="fld" id="uUnitsF" hidden><span>Units inside</span><input id="uUnits" type="number" min="2" value="12"></label>'
+    +'<p class="note" style="margin-top:0">Saved as a supplier pack. A manager sets a price if it\'s ever sold at the counter.</p></div>'
+    +'<p class="ferr" id="mErr" hidden></p><div class="mact"><button class="btn" data-close>Cancel</button><button class="btn pri" id="mOk" disabled>Save barcode</button></div>',()=>{
+    let pick=null, kind=1;
+    const list=()=>{ const q=$('#uQ').value.trim().toLowerCase(); const m=q.length<2?[]:P.filter(p=>p.name.toLowerCase().includes(q)).slice(0,5);
+      $('#uList').innerHTML=m.length?'<div class="sugg" style="margin:-4px 0 12px">'+m.map(p=>'<button data-up="'+p.id+'">'+pimg(p)+'<span><b style="display:block;font-size:14px">'+esc(p.name)+'</b><small style="color:var(--muted)">'+esc(p.cat)+'</small></span></button>').join('')+'</div>':''; };
+    $('#uQ').oninput=list; $('#uQ').focus();
+    $('.mbox').onclick=e=>{ const t=e.target;
+      const up=t.closest('[data-up]'); if(up){ pick=byId[up.dataset.up]; $('#uQ').value=pick.name; $('#uList').innerHTML=''; $('#uPack').hidden=false; $('#mOk').disabled=false; }
+      const uk=t.closest('[data-uk]'); if(uk){ kind=+uk.dataset.uk; $$('#uKinds button').forEach(b=>b.classList.toggle('on',b===uk)); $('#uUnitsF').hidden=kind===1; }
+    };
+    $('#mOk').onclick=()=>{ if(!pick) return; const units=kind===1?1:Math.max(2,parseInt($('#uUnits').value)||2);
+      const k={barcode:code,name:units===1?'Single':'Case of '+units,units,sellable:units===1,buy:true,p:pick}; pick.packs.push(k); PACKS.push(k); BY_CODE[code]=k;
+      if(!pick.upc&&units===1) pick.upc=code;
+      closeLayer(); toast('Barcode saved to '+pick.name); itemCard(pick,k); };
+  });
+}
+function finishDelivery(){
+  const po=rcvPO(); const short=po?po.lines.filter(l=>RCV.lines.filter(x=>x.p===l.p).reduce((a,x)=>a+lineUnits(x),0)<l.q):[];
+  const units=RCV.lines.reduce((a,l)=>a+lineUnits(l),0), cost=RCV.lines.reduce((a,l)=>a+l.rows.reduce((b,r)=>b+r.qty,0)*l.cost,0);
+  modal('<h3>Finish delivery</h3><p>'+RCV.lines.length+' lines · '+int(units)+' units · '+money(cost)+' at cost'+(RCV.vendor?' from '+esc(RCV.vendor):'')+'.</p>'
+    +(short.length?'<div class="chk" style="display:block">⚠ Short on the order: '+short.map(l=>esc(l.p.name)).join(', ')+'. The order stays open for the rest.</div>':'')
+    +'<div class="mact"><button class="btn" data-close>Keep scanning</button><button class="btn pri" id="mOk">Add to stock</button></div>',()=>{
+    $('#mOk').onclick=()=>{
+      let lots=0;
+      RCV.lines.forEach(l=>{ l.p.on+=lineUnits(l); l.p.counted=true; l.p.cost=+(l.cost/l.k.units).toFixed(2); if(l.k.units>1) l.k.cost=l.cost;
+        l.rows.forEach(r=>{ if(r.exp){ const days=Math.round((new Date(r.exp+'T12:00:00')-new Date())/864e5); if(days<=30){ const t=TIERS.find(x=>days<=x[0]); LOTS.push({p:l.p,days,qty:r.qty*l.k.units,pct:t?t[1]:0,price:+(l.p.price*(1-(t?t[1]:0)/100)).toFixed(2),status:'suggested'}); } lots++; } }); });
+      if(po) po.status=short.length?'sent':'received';
+      const msg='Delivery added: '+int(units)+' units'+(lots?', '+lots+' expiry batch'+(lots>1?'es':''):'');
+      RCV=newRcv(''); closeLayer(); toast(msg); location.hash='#/receive'; pageReceive(); };
+  });
+}
+let camStream=null;
+async function camScan(){
+  if(!('BarcodeDetector' in window)||!navigator.mediaDevices){ return toast('Camera scanning works in Chrome on Android. Use a Bluetooth/USB scanner or type the barcode.'); }
+  modal('<h3>Scan with camera</h3><video class="cam" id="cam" playsinline muted></video><p class="note">Hold the barcode inside the frame.</p><div class="mact"><button class="btn" data-close>Cancel</button></div>');
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}); const v=$('#cam'); v.srcObject=camStream; await v.play();
+    const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','itf','code_128']});
+    const loop=async()=>{ if(!$('#cam')) return stopCam(); const r=await det.detect(v).catch(()=>[]); if(r[0]){ const c=r[0].rawValue; stopCam(); closeLayer(); return doScan(c); } setTimeout(loop,250); };
+    loop();
+  }catch(e){ stopCam(); closeLayer(); toast('Camera not available: '+e.message); }
+}
+function stopCam(){ if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; } }
 
 // ---- expiry ----
 function pageExpiry(){
@@ -753,7 +967,7 @@ function pageReports(){
 
 // ---------- layers: modal, sheet, toast ----------
 const layer=$('#layer');
-function closeLayer(){ layer.innerHTML=''; document.body.style.overflow=''; }
+function closeLayer(){ stopCam(); layer.innerHTML=''; document.body.style.overflow=''; }
 function modal(html,after){ layer.innerHTML='<div class="modal" role="dialog" aria-modal="true"><div class="mbox"><button class="x" data-close aria-label="Close">×</button>'+html+'</div></div>'; document.body.style.overflow='hidden'; after&&after(); const f=layer.querySelector('input,button.pri'); f&&f.focus(); }
 function sheet(html){ layer.innerHTML='<div class="veil" data-close></div><div class="sheet" role="dialog" aria-modal="true"><button class="x" data-close aria-label="Close">×</button>'+html+'</div>'; document.body.style.overflow='hidden'; wireTips(layer); }
 let tt=null; function toast(m){ const t=$('#toast'); t.textContent=m; t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true,3200); }
@@ -776,8 +990,12 @@ document.addEventListener('click',e=>{
     return render(); }
   const po=t.closest('[data-po]'); if(po){ const n=po.dataset.po; const p=POS[n]=POS[n]||{status:'draft'};
     if(po.dataset.pa==='send'){ p.status='sent'; p.at=new Date().toLocaleDateString('en-US',{timeZone:TZ,weekday:'short'}); p.lines=suggestions()[n]; toast('Purchase order sent to '+n); }
-    if(po.dataset.pa==='recv'){ (p.lines||[]).forEach((l,k)=>{ l.p.on+=(p.q&&p.q[k]!=null?p.q[k]:l.q); }); p.status='received'; toast('Delivery from '+n+' received. Stock updated.'); }
+    if(po.dataset.pa==='recv'){ if(!p.lines) p.lines=suggestions()[n]||[]; RCV=newRcv(n); location.hash='#/receive/'+encodeURIComponent(n); return; }
     return render(); }
+  const tr2=t.closest('[data-try]'); if(tr2) return doScan(tr2.dataset.try);
+  const pp=t.closest('[data-pick-p]'); if(pp){ const p=byId[pp.dataset.pickP]; $('#scanIn').value=''; $('#sugg').innerHTML=''; return itemCard(p,p.packs.find(x=>x.buy&&x.units>1)||p.packs[0]); }
+  const rl=t.closest('[data-rl]'); if(rl){ const l=RCV.lines[+rl.dataset.rl]; return itemCard(l.p,l.k,+rl.dataset.rl); }
+  const ra=t.closest('[data-ract]'); if(ra){ if(ra.dataset.ract==='clear'){ RCV=newRcv(RCV.vendor); return pageReceive(); } if(ra.dataset.ract==='finish') return finishDelivery(); }
   const pr=t.closest('[data-pr]'); if(pr){ payRange=+pr.dataset.pr; return render(); }
   const rr=t.closest('[data-rr]'); if(rr){ repRange=+rr.dataset.rr; return render(); }
   const a=t.closest('[data-act]'); if(a){
@@ -788,7 +1006,8 @@ document.addEventListener('click',e=>{
       $('#mOk').onclick=()=>{ const n=$('#sName').value.trim(), pin=$('#sPin').value.trim(), err=m=>{ const e=$('#mErr'); e.textContent=m; e.hidden=false; };
         if(n.length<2) return err('Enter a name.'); if(!/^\d{4,6}$/.test(pin)) return err('The PIN must be 4 to 6 digits.');
         STAFF.push({id:STAFF.length+1,name:n,role:$('#sRole').value,rate:+$('#sRate').value||null,pin:true}); closeLayer(); toast(n+' added'); render(); }; });
-    if(a.dataset.act==='receive') return modal('<h3>Receive a delivery</h3><p>On the register tablet, staff scan each item, type the quantity and the expiry date. Stock and expiry tracking update at once.</p><p>Open <b>Purchase orders</b> to receive a delivery against an order you sent.</p><div class="mact"><a class="btn pri" href="#/purchasing" data-close>Go to purchase orders</a></div>');
+    if(a.dataset.act==='receive'){ location.hash='#/receive'; return; }
+    if(a.dataset.act==='receive_old') return modal('<h3>Receive a delivery</h3><p>On the register tablet, staff scan each item, type the quantity and the expiry date. Stock and expiry tracking update at once.</p><p>Open <b>Purchase orders</b> to receive a delivery against an order you sent.</p><div class="mact"><a class="btn pri" href="#/purchasing" data-close>Go to purchase orders</a></div>');
     if(a.dataset.act==='count') return modal('<h3>Start a count</h3><p>Staff scan shelves with the tablet and type what they see. When you apply the count, stock is corrected and any missing items are logged as shrink.</p><div class="mact"><button class="btn" data-close>Close</button><button class="btn pri" data-close onclick="">Start count (demo)</button></div>');
   }
   const sa=t.closest('[data-sact]'); if(sa){
@@ -806,7 +1025,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{ const q=e.target.closest('[data-poq]'); if(q){ const [n,k]=q.dataset.poq.split('|'); const p=POS[n]=POS[n]||{status:'draft'}; p.q=p.q||{}; p.q[+k]=Math.max(0,+q.value||0); render(); } });
 
 // ---------- router ----------
-const PAGES={today:pageToday,orders:pageOrders,inventory:pageInventory,expiry:pageExpiry,purchasing:pageReorder,payments:pagePayments,staff:pageStaff,reports:pageReports};
+const PAGES={today:pageToday,orders:pageOrders,inventory:pageInventory,receive:pageReceive,expiry:pageExpiry,purchasing:pageReorder,payments:pagePayments,staff:pageStaff,reports:pageReports};
 let curPage='today', lastPage='';
 function render(){
   const parts=location.hash.replace(/^#\/?/,'').split('/'); curPage=PAGES[parts[0]]?parts[0]:'today';
