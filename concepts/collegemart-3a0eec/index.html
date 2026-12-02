@@ -62,7 +62,8 @@
   body[data-page="deals"] main > [data-page="deals"],
   body[data-page="search"] main > [data-page="search"],
   body[data-page="tobacco"] main > [data-page="tobacco"],
-  body[data-page="visit"] main > [data-page="visit"]{display:block}
+  body[data-page="visit"] main > [data-page="visit"],
+  body[data-page="order"] main > [data-page="order"]{display:block}
 
   /* ===== Category circles ===== */
   .circles{display:flex;gap:18px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
@@ -470,6 +471,56 @@
     .hours{max-width:none}
     .hours td+td{white-space:nowrap}
   }
+  /* ===== Checkout, payment, order status ===== */
+  .ck{padding:10px 0 6px}
+  .ck h4{font-size:15px;font-weight:900;margin:18px 0 8px}
+  .ck .sl{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:7px 0;border-bottom:1px solid var(--line)}
+  .ck .sl span:last-child{font-weight:800;white-space:nowrap}
+  .ck .sl.bad{color:#B42318}
+  .ck .sl small{display:block;font-size:13px;color:#B42318;font-weight:700}
+  .ck .sl button{border:0;background:none;color:var(--garnet);font-weight:800;text-decoration:underline;padding:0;font-size:13px}
+  .ck .tl{display:flex;justify-content:space-between;font-size:15px;padding:3px 0;color:#333}
+  .ck .tl.big{font-size:19px;font-weight:900;color:var(--ink);padding-top:8px}
+  .ck .tl.save{color:var(--green);font-weight:800}
+  .ck .eta{background:#E6F4EA;color:var(--green);border-radius:10px;padding:10px 12px;font-weight:800;font-size:14.5px;margin:12px 0 0}
+  .ck .closed{background:#FDE7E5;color:#B42318;border-radius:10px;padding:10px 12px;font-weight:800;font-size:14.5px;margin:12px 0 0}
+  .fld{display:block;margin:0 0 12px}
+  .fld span{display:block;font-size:14px;font-weight:800;margin-bottom:5px}
+  .fld span i{font-style:normal;font-weight:500;color:var(--muted)}
+  .fld input,.fld textarea{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:12px 13px;font:inherit;font-size:16px;background:#fff}
+  .fld textarea{min-height:64px;resize:vertical}
+  .fld input:focus,.fld textarea:focus{outline:none;border-color:var(--ink)}
+  .chk{display:flex;gap:10px;align-items:flex-start;background:var(--warn);border:1px solid #F1DFA6;border-radius:12px;padding:12px;font-size:14px;font-weight:700;line-height:1.4;margin:4px 0 12px}
+  .chk input{width:20px;height:20px;margin:0;flex:none}
+  .ferr{color:#B42318;font-weight:800;font-size:14px;margin:0 0 12px}
+  .linkbtn{border:0;background:none;color:var(--ink);font-weight:800;text-decoration:underline;padding:0;font-size:14.5px;margin-top:12px;display:block}
+  .addbig[disabled]{opacity:.45;cursor:not-allowed}
+  .recent{margin-top:22px;text-align:left}
+  .recent a{display:flex;justify-content:space-between;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-top:8px;color:var(--ink);text-decoration:none;font-weight:800}
+  .recent a small{color:var(--muted);font-weight:600}
+  .opage{max-width:640px;margin:26px auto 40px}
+  .obox{border:1px solid var(--line);border-radius:18px;padding:24px;background:#fff}
+  .obox .ono{font-size:14px;font-weight:800;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+  .obox h1{font-size:32px;font-weight:900;letter-spacing:-.5px;margin:6px 0 6px}
+  .obox .lead{font-size:16.5px;color:#333;line-height:1.5;margin:0 0 16px}
+  .ostep{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:18px 0 22px}
+  .ostep div{text-align:center;font-size:12.5px;font-weight:800;color:var(--muted)}
+  .ostep div::before{content:"";display:block;height:6px;border-radius:999px;background:var(--line);margin-bottom:7px}
+  .ostep div.on{color:var(--ink)}
+  .ostep div.on::before{background:var(--green)}
+  .oit{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .oit s{color:var(--muted)}
+  .oit small{display:block;color:#B42318;font-weight:700;font-size:13px}
+  .paybox{margin-top:20px;border-top:1px solid var(--line);padding-top:18px}
+  .paybox h3{margin:0 0 12px;font-size:19px;font-weight:900}
+  .sqcard{min-height:90px;margin-bottom:4px}
+  .sqdemo{border:1.5px dashed #C9C2BA;border-radius:12px;padding:18px;text-align:center;color:#555;font-size:14.5px;line-height:1.5;background:var(--tile)}
+  .secure{font-size:13px;color:var(--muted);line-height:1.45;margin:12px 0 0}
+  .refund{background:#E6F4EA;color:var(--green);border-radius:10px;padding:10px 12px;font-weight:800;font-size:14.5px;margin:14px 0 0}
+  .oact{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .oact .btn{display:inline-flex;align-items:center;justify-content:center;flex:1 1 auto;white-space:nowrap;padding:12px 16px;font-size:15px;min-height:46px;box-sizing:border-box}
+  body[data-page="order"] #orderPill{display:none}
+  @media (max-width:640px){ .opage{margin:16px auto 30px} .obox{padding:18px 16px;border-radius:14px} .obox h1{font-size:26px} }
 </style>
 </head>
 <body data-page="home">
@@ -619,11 +670,16 @@
       </div>
     </div>
 
+    <!-- ORDER STATUS -->
+    <div data-page="order">
+      <section class="opage" aria-live="polite"><div id="orderBox"></div></section>
+    </div>
+
     <footer class="site">
       <div><b>College Mart</b>2100 Devine St, Suite A<br>Columbia, SC 29205 · Five Points<br><a href="tel:+18032560986">(803) 256-0986</a></div>
       <div><b>Hours</b>Sun–Thu 9:30 AM–12:30 AM<br>Fri 9:30 AM–1 AM<br>Sat 9:30 AM–12 AM</div>
       <div><b>Shop</b><a href="#/deals">Deals</a> · <a href="#/c/all">Browse</a><br><a href="#/c/beer">Beer &amp; Wine (21+)</a> · <a href="#/tobacco">Tobacco (21+)</a></div>
-      <div class="fine">Product images are the brands' own pack shots, shown for concept purposes. Brand names belong to their owners. Prices marked "sample" are placeholders. Pickup ordering shown here is a demo; no payment is taken. 21+ products are sold in store only with valid ID.<br>Website concept by Avenza Technologies.</div>
+      <div class="fine">Product images are the brands' own pack shots, shown for concept purposes. Brand names belong to their owners. Prices marked "sample" are placeholders. Ordering on this concept is a demo: no order is placed and no card is charged. 21+ products are sold only to adults with a valid photo ID, checked at pickup.<br>Website concept by Avenza Technologies.</div>
     </footer>
   </main>
 </div>
@@ -677,11 +733,7 @@
   <div class="panel" role="dialog" aria-modal="true" aria-label="Your pickup order">
     <header><h3>Your pickup order</h3><button class="x" style="position:static" data-cclose aria-label="Close">×</button></header>
     <div class="body" id="cartBody"></div>
-    <footer id="cartFoot">
-      <div class="tot"><span>Subtotal</span><span id="cartTotal">$0.00</span></div>
-      <p>Pickup at College Mart, 2100 Devine St, Suite A. Pay at the counter. Sample prices are placeholders; tax added in store.</p>
-      <button class="addbig" id="placeBtn" style="margin-top:0">Place pickup order (demo)</button>
-    </footer>
+    <footer id="cartFoot"></footer>
   </div>
 </div>
 
@@ -725,7 +777,6 @@ const DATA={"banners":{"drinks":{"theme":"red","chip":"\ud83e\udd64 Ice cold, al
     if(cur) pmAddLabel();
   }
   function ctl(p){
-    if(p.age&&p.dept!=='tobacco') return '<span class="instore">In store only</span>';
     if(p.sizes[0].price==null) return '<span class="instore">Ask at counter</span>';
     const q=qtyOf(p.id);
     if(!q) return '<button class="add" data-add="'+p.id+'" aria-label="Add '+esc(p.name)+'">+</button>';
@@ -824,7 +875,7 @@ const DATA={"banners":{"drinks":{"theme":"red","chip":"\ud83e\udd64 Ice cold, al
     const cat=cs?D.cats.find(c=>slug(c)===cs):null;
     $('#crumb').innerHTML='<a href="#/c/all">Browse</a> / '+(cat?'<a href="#/c/'+D.id+'">'+esc(D.name)+'</a> / '+esc(cat):esc(D.name));
     $('#catTitle').textContent=cat||D.name;
-    $('#catIntro').innerHTML=D.age?'<p class="sub">Six-packs, 12-packs, tallboys and 750 mL bottles. Tap a product to see the sizes we carry.</p><span class="idnote">🪪 21+ · Valid photo ID required · In-store purchase only, never online</span>':'';
+    $('#catIntro').innerHTML=D.age?'<p class="sub">Six-packs, 12-packs, tallboys and 750 mL bottles. Tap a product to see the sizes we carry.</p><span class="idnote">🪪 21+ · Order ahead for pickup · Valid photo ID checked at the counter</span>':'';
     if(cat){
       $('#catBody').innerHTML='<div class="chips">'+['<button data-go="#/c/'+D.id+'">All '+esc(D.name)+'</button>'].concat(D.cats.map(c=>'<button class="'+(c===cat?'on':'')+'" data-go="#/c/'+D.id+'/'+slug(c)+'">'+esc(c)+'</button>')).join('')+'</div>'
         +'<div class="grid">'+P.filter(p=>p.cat===cat).map(card).join('')+'</div>';
@@ -971,7 +1022,7 @@ const DATA={"banners":{"drinks":{"theme":"red","chip":"\ud83e\udd64 Ice cold, al
   }
   function pmAddLabel(){
     const b=$('#pmAdd');
-    if((cur.age&&cur.dept!=='tobacco')||cur.sizes[si].price==null){ b.hidden=true; return; } b.hidden=false;
+    if(cur.sizes[si].price==null){ b.hidden=true; return; } b.hidden=false;
     const q=cart[key(cur.id,si)]||0;
     b.textContent=q?('In your order: '+q+' · Add another ('+money(cur.sizes[si].price)+')'):('Add to pickup order · '+money(cur.sizes[si].price));
   }
@@ -992,7 +1043,7 @@ const DATA={"banners":{"drinks":{"theme":"red","chip":"\ud83e\udd64 Ice cold, al
     $('#thumbs').innerHTML=cur.photos.map((p,k)=>'<button data-i="'+k+'" aria-label="'+esc(KIND[p.kind]||'Photo')+'"><img src="'+esc(p.src)+'" alt="" loading="lazy"><span>'+esc(KIND[p.kind]||'Photo')+'</span></button>').join('');
     const tabs=[]; cur.photos.forEach((p,k)=>{ if(p.kind==='ingredients'||p.kind==='nutrition') tabs.push('<button data-i="'+k+'">'+(p.kind==='ingredients'?'🧾 See ingredients':'📊 See Nutrition Facts')+'</button>'); });
     $('#pmTabs').innerHTML=tabs.join(''); $('#pmTabs').hidden=!tabs.length;
-    $('#pmNote').innerHTML=cur.dept==='tobacco'?'<span>🪪</span><span><b>21+ · ID checked at pickup</b>Order ahead and show a valid photo ID at the counter. We never ship tobacco.</span>':cur.age?'<span>🪪</span><span><b>In-store purchase only</b>21+ with valid photo ID. We don\'t sell alcohol online.</span>':'<span>🏪</span><span><b>Ready for pickup in Five Points</b>Order ahead and pay at the counter, or just grab it in store.</span>';
+    $('#pmNote').innerHTML=cur.dept==='tobacco'?'<span>🪪</span><span><b>21+ · ID checked at pickup</b>Order ahead and show a valid photo ID at the counter. We never ship tobacco.</span>':cur.age?'<span>🪪</span><span><b>21+ · ID checked at pickup</b>Order ahead for pickup and show a valid photo ID at the counter. We don\'t deliver alcohol.</span>':'<span>🏪</span><span><b>Ready for pickup in Five Points</b>Order ahead and pay online, then collect at the counter. Or just grab it in store.</span>';
     $('#credit').innerHTML=cur.off?'Photos: <a href="'+esc(cur.off)+'" target="_blank" rel="noopener">Open Food Facts</a> contributors (CC BY-SA). Pack design may vary in store.':'';
     $('#pmMeta').innerHTML=cur.code?'UPC '+esc(cur.code):'';
     si=0; price(); show(0);
@@ -1023,18 +1074,21 @@ const DATA={"banners":{"drinks":{"theme":"red","chip":"\ud83e\udd64 Ice cold, al
 
   // ===== Cart drawer =====
   function renderCart(){
+    if(view==='checkout') return renderCheckout();
     const lines=Object.entries(cart);
     $('#cartFoot').hidden=!lines.length;
-    if(!lines.length){ $('#cartBody').innerHTML='<div class="done"><div class="ok" style="background:#F5F4F2">🛒</div><b>Your order is empty</b><p class="sub" style="margin:8px auto 0">Tap + on any product to start a pickup order.</p></div>'; return; }
+    if(!lines.length){ $('#cartBody').innerHTML='<div class="done"><div class="ok" style="background:#F5F4F2">🛒</div><b>Your order is empty</b><p class="sub" style="margin:8px auto 0">Tap + on any product to start a pickup order.</p>'+recentOrders()+'</div>'; return; }
     let tot=0;
     $('#cartBody').innerHTML=lines.map(([k,q])=>{ const [id,s]=k.split('|'); const p=byId[id], sz=p.sizes[+s]; tot+=sz.price*q;
       return '<div class="line"><div class="ti"><img src="'+esc(p.img)+'" alt=""></div><div><b>'+esc(p.name)+'</b><small>'+esc(sz.size)+' · '+money(sz.price)+'</small></div>'
         +'<div class="mini"><button data-cm="'+k+'" aria-label="Remove one">−</button><b>'+q+'</b><button data-cp="'+k+'" aria-label="Add one">+</button></div></div>'; }).join('');
-    $('#cartTotal').textContent=money(tot);
-    if(lines.some(([k])=>byId[k.split('|')[0]].dept==='tobacco')) $('#cartBody').insertAdjacentHTML('beforeend','<p class="sub" style="margin:14px 0 0;font-size:13.5px">🪪 Your order has 21+ items. Bring a valid photo ID; we check it at pickup.</p>');
+    $('#cartFoot').innerHTML='<div class="tot"><span>Subtotal</span><span id="cartTotal">'+money(tot)+'</span></div>'
+      +'<p>Pay by card on the next step, then collect at the counter: College Mart, 2100 Devine St, Suite A. Sample prices are placeholders.</p>'
+      +'<button class="addbig" data-checkout style="margin-top:0">Checkout · '+money(tot)+'</button>';
+    if(lines.some(([k])=>byId[k.split('|')[0]].age)) $('#cartBody').insertAdjacentHTML('beforeend','<p class="sub" style="margin:14px 0 0;font-size:13.5px">🪪 Your order has 21+ items. Bring a valid photo ID; we check it at pickup.</p>');
   }
   function openCart(){ renderCart(); $('#cart').hidden=false; document.body.style.overflow='hidden'; document.body.classList.add('locked'); }
-  function closeCart(){ $('#cart').hidden=true; if(pm.hidden){ document.body.style.overflow=''; document.body.classList.remove('locked'); } }
+  function closeCart(){ view='cart'; $('#cart').hidden=true; if(pm.hidden){ document.body.style.overflow=''; document.body.classList.remove('locked'); } }
   $('#cartBtn').addEventListener('click',openCart);
   $('#orderPill').addEventListener('click',()=>{ if(Object.keys(cart).length) openCart(); else location.hash='#/c/all'; });
   // Hamburger menu
@@ -1050,12 +1104,224 @@ const DATA={"banners":{"drinks":{"theme":"red","chip":"\ud83e\udd64 Ice cold, al
     const m=e.target.closest('[data-cm]'), p=e.target.closest('[data-cp]');
     if(m){ const k=m.dataset.cm; cart[k]--; if(cart[k]<=0) delete cart[k]; save(); refreshCart(); }
     if(p){ const k=p.dataset.cp; cart[k]++; save(); refreshCart(); }
+    if(e.target.closest('[data-checkout]')) startCheckout();
+    if(e.target.closest('[data-back]')){ view='cart'; renderCart(); }
+    const rm=e.target.closest('[data-rm]'); if(rm){ delete cart[rm.dataset.rm]; save(); refreshCart(); if(view==='checkout') startCheckout(); }
+    if(e.target.closest('[data-place]')) placeOrder();
   });
-  $('#placeBtn').addEventListener('click',()=>{
-    const n=Object.values(cart).reduce((a,b)=>a+b,0);
-    cart={}; save(); refreshCart(); $('#cartFoot').hidden=true;
-    $('#cartBody').innerHTML='<div class="done"><div class="ok">✓</div><h3 style="margin:0 0 8px;font-size:22px">Order sent (demo)</h3><p class="sub" style="margin:0 auto">This is a demo, so no order was placed. On the live site, College Mart would get your '+n+' item'+(n>1?'s':'')+' and text you when it\'s ready for pickup.</p></div>';
-  });
+  $('#cart').addEventListener('input',()=>{ const el=$('#ckErr'); if(el&&!placing){ el.hidden=true; if(ck) ck.err=null; } });
+
+  // ===== Ordering: checkout → card payment → order status =====
+  // LIVE: College Mart's store system (Supabase) and Square. Until those keys are filled in, the page runs a
+  // demo of the same steps: no order is placed and no card details are asked for.
+  const LIVE={ supabaseUrl:'', anonKey:'', storeId:'80f227c3-d411-55e5-9521-a244586aaa51' };
+  const live=!!(LIVE.supabaseUrl&&LIVE.anonKey);
+  const ls={ get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(_){ return d; } },
+             set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(_){} } };
+  const ss={ get(k,d){ try{ const v=sessionStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(_){ return d; } },
+             set(k,v){ try{ sessionStorage.setItem(k,JSON.stringify(v)); }catch(_){} } };
+  const newId=()=>(crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));
+  const fmtTime=iso=>{ if(!iso) return ''; const d=new Date(iso), o={timeZone:'America/New_York'};
+    const day=d.toLocaleDateString('en-US',Object.assign({weekday:'short'},o)), today=new Date().toLocaleDateString('en-US',Object.assign({weekday:'short'},o));
+    return (day===today?'':day+' ')+d.toLocaleTimeString('en-US',Object.assign({hour:'numeric',minute:'2-digit'},o)); };
+
+  // product ids in the store system are uuid5(namespace, 'product|<site id>|<size>')
+  const PID_NS='6f1e0c2a-0000-4000-8000-c011e9e3a400', pidCache={};
+  async function pid(id,size){
+    const n='product|'+id+'|'+size; if(pidCache[n]) return pidCache[n];
+    const ns=Uint8Array.from(PID_NS.replace(/-/g,'').match(/../g).map(h=>parseInt(h,16))), nm=new TextEncoder().encode(n), buf=new Uint8Array(16+nm.length);
+    buf.set(ns); buf.set(nm,16);
+    const h=new Uint8Array(await crypto.subtle.digest('SHA-1',buf)).slice(0,16); h[6]=(h[6]&15)|80; h[8]=(h[8]&63)|128;
+    const x=[...h].map(b=>b.toString(16).padStart(2,'0')).join('');
+    return pidCache[n]=x.slice(0,8)+'-'+x.slice(8,12)+'-'+x.slice(12,16)+'-'+x.slice(16,20)+'-'+x.slice(20);
+  }
+  async function rpc(fn,args){
+    const r=await fetch(LIVE.supabaseUrl+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:LIVE.anonKey,Authorization:'Bearer '+LIVE.anonKey,'Content-Type':'application/json'},body:JSON.stringify(args)});
+    const t=await r.text(); let d=null; try{ d=t?JSON.parse(t):null; }catch(_){}
+    if(!r.ok) throw new Error((d&&d.message)||'Something went wrong. Please try again.');
+    return d;
+  }
+
+  // --- demo stand-in with the same answers as the store system (prices from this page, tax estimated) ---
+  const FOOD=['drinks','energy','snacks','candy','frozen','grocery'];
+  const demoOrders=()=>ss.get('cm-demo-orders',{});
+  function demoQuote(items){
+    let sub=0,tax=0,units=0,age=false; const lines=items.map(it=>{ const [id,s]=it.k.split('|'), pr=byId[id], sz=pr.sizes[+s], lt=Math.round(sz.price*it.qty*100)/100;
+      const t=Math.round(lt*(FOOD.includes(pr.dept)&&!pr.age?0.03:0.08)*100)/100; sub+=lt; tax+=t; units+=it.qty; age=age||!!pr.age;
+      return {product_id:it.product_id,name:pr.name+(pr.sizes.length>1?' '+sz.size:''),qty:it.qty,unit_price:sz.price,line_total:lt,tax:t,age_restricted:!!pr.age}; });
+    const ready=new Date(Math.ceil((Date.now()+(8+Math.ceil(units/6))*60000)/300000)*300000).toISOString();
+    return {lines,problems:[],subtotal:+sub.toFixed(2),discount:0,tax:+tax.toFixed(2),total:+(sub+tax).toFixed(2),ready_by:ready,taking_orders:true,id_required:age,payment:'online'};
+  }
+  function demoPlace(body,q){
+    const all=demoOrders(), token='demo-'+newId().slice(0,8), no='CM-'+(1001+Object.keys(all).length);
+    all[token]={order_no:no,status:'pending_payment',created:Date.now(),pay_by:new Date(Date.now()+20*60000).toISOString(),items:q.lines,
+      subtotal:q.subtotal,discount:q.discount,tax:q.tax,total:q.total,ready_by:q.ready_by,id_required:q.id_required,amount_paid:0,cancelled:false};
+    ss.set('cm-demo-orders',all); return {order_no:no,token,total:q.total,payment:'online'};
+  }
+  function demoTrack(token){
+    const o=demoOrders()[token]; if(!o) throw new Error('Order not found');
+    const sec=o.paid_at?(Date.now()-o.paid_at)/1000:0;
+    const status=o.cancelled?'cancelled':!o.paid_at?'pending_payment':sec<20?'received':sec<45?'picking':'ready';
+    return {order_no:o.order_no,status,ready_by:o.ready_by,pay_by:o.pay_by,items:o.items.map(i=>({name:i.name,qty:i.qty,ordered:i.qty,line_total:i.line_total})),
+      subtotal:o.subtotal,discount:o.discount,tax:o.tax,total:o.total,payment:o.cancelled&&o.paid_at?'refund_due':o.paid_at?'paid':'unpaid',amount_paid:o.paid_at?o.total:0,amount_refunded:0,
+      id_required:o.id_required,can_cancel:['pending_payment','received'].includes(status),cancel_reason:o.cancelled?'Cancelled by customer':null,
+      store:{name:'College Mart',address:'2100 Devine St, Suite A, Columbia, SC 29205',phone:'(803) 256-0986'},demo:true};
+  }
+  function demoSet(token,f){ const all=demoOrders(); if(all[token]){ f(all[token]); ss.set('cm-demo-orders',all); } }
+
+  const api={
+    status:()=>live?rpc('store_status',{p_store:LIVE.storeId}):Promise.resolve({taking_orders:true,pickup_payment:'online'}),
+    quote:items=>live?rpc('quote_order',{p:{store_id:LIVE.storeId,fulfillment:'pickup',items:items.map(({product_id,qty})=>({product_id,qty}))}}):Promise.resolve(demoQuote(items)),
+    place:(body,q)=>live?rpc('place_order',{p:body}):Promise.resolve(demoPlace(body,q)),
+    track:t=>live?rpc('track_order',{p_token:t}):Promise.resolve().then(()=>demoTrack(t)),
+    cancel:t=>live?rpc('cancel_my_order',{p_token:t}):Promise.resolve(demoSet(t,o=>{ o.cancelled=true; })),
+  };
+  async function cartItems(){ return Promise.all(Object.entries(cart).map(async([k,q])=>{ const [id,s]=k.split('|'); return {k,product_id:await pid(id,byId[id].sizes[+s].size),qty:q}; })); }
+
+  // --- checkout (inside the cart drawer) ---
+  let view='cart', ck=null;            // ck = {items, q, st, err}
+  async function startCheckout(){
+    if(!Object.keys(cart).length){ view='cart'; return renderCart(); }
+    view='checkout'; ck={loading:true}; renderCheckout();
+    try{
+      const items=await cartItems(); const [st,q]=await Promise.all([api.status(),api.quote(items)]);
+      ck={items,q,st}; 
+    }catch(e){ ck={err:e.message}; }
+    if(view==='checkout') renderCheckout();
+  }
+  function renderCheckout(){
+    $('#cartFoot').hidden=false;
+    if(!ck||ck.loading){ $('#cartBody').innerHTML='<div class="done"><b>Checking prices and stock…</b></div>'; $('#cartFoot').innerHTML=''; return; }
+    if(ck.err&&!ck.q){ $('#cartBody').innerHTML='<div class="done"><b>'+esc(ck.err)+'</b></div>'; $('#cartFoot').innerHTML='<button class="addbig" data-checkout>Try again</button><button class="linkbtn" data-back>← Back to cart</button>'; return; }
+    const q=ck.q, st=ck.st||{}, byPid={}; ck.items.forEach(i=>byPid[i.product_id]=i.k);
+    const probs=q.problems||[], open=st.taking_orders!==false&&q.taking_orders!==false, me=ls.get('cm-me',{});
+    let h='<div class="ck"><h4>Your order</h4>';
+    h+=(q.lines||[]).map(l=>'<div class="sl"><span>'+esc(l.name)+' × '+l.qty+'</span><span>'+money(+l.line_total)+'</span></div>').join('');
+    const pname=pb=>pb.name||(byPid[pb.product_id]&&byId[byPid[pb.product_id].split('|')[0]].name)||'Item';
+    h+=probs.map(pb=>'<div class="sl bad"><span>'+esc(pname(pb))+'<small>'+esc(pb.message)+'</small></span>'+(byPid[pb.product_id]?'<button data-rm="'+esc(byPid[pb.product_id])+'">Remove</button>':'')+'</div>').join('');
+    h+='<div style="margin-top:8px"><div class="tl"><span>Subtotal</span><span>'+money(+q.subtotal)+'</span></div>'
+      +(+q.discount>0?'<div class="tl save"><span>Hot Sale savings</span><span>−'+money(+q.discount)+'</span></div>':'')
+      +'<div class="tl"><span>Tax'+(live?'':' (estimate)')+'</span><span>'+money(+q.tax)+'</span></div>'
+      +'<div class="tl big"><span>Total</span><span>'+money(+q.total)+'</span></div></div>';
+    h+=open?'<div class="eta">⏱ Ready for pickup around '+esc(fmtTime(q.ready_by))+'</div>'
+           :'<div class="closed">We\'re not taking orders right now'+(st.next_open_at||q.next_open_at?'. Ordering opens '+esc(fmtTime(st.next_open_at||q.next_open_at)):'')+'.</div>';
+    h+='<h4>Your details</h4>'
+      +'<label class="fld"><span>Name</span><input id="ckName" autocomplete="name" maxlength="60" value="'+esc(me.name||'')+'"></label>'
+      +'<label class="fld"><span>Mobile number <i>(so the store can reach you about this order)</i></span><input id="ckPhone" type="tel" autocomplete="tel" inputmode="tel" value="'+esc(me.phone||'')+'"></label>'
+      +'<label class="fld"><span>Email <i>(optional, for your receipt)</i></span><input id="ckEmail" type="email" autocomplete="email" value="'+esc(me.email||'')+'"></label>'
+      +'<label class="fld"><span>Note for the store <i>(optional)</i></span><textarea id="ckNote" maxlength="300"></textarea></label>'
+      +(q.id_required?'<label class="chk"><input type="checkbox" id="ck21"><span>I\'m 21 or older and will show a valid photo ID at pickup. Without it, the 21+ items are refunded.</span></label>':'')
+      +'<p class="ferr" id="ckErr"'+(ck.err?'':' hidden')+'>'+esc(ck.err||'')+'</p></div>';
+    $('#cartBody').innerHTML=h;
+    const payOnline=(q.payment||'online')==='online';
+    $('#cartFoot').innerHTML='<p>'+(payOnline?'Next: pay by card. Then collect at the counter, 2100 Devine St, Suite A.':'Pay at the counter when you collect, 2100 Devine St, Suite A.')+(live?'':' Demo: nothing is ordered or charged.')+'</p>'
+      +'<button class="addbig" data-place style="margin-top:0"'+(probs.length||!open?' disabled':'')+'>'+(payOnline?'Continue to payment · ':'Place order · ')+money(+q.total)+'</button>'
+      +'<button class="linkbtn" data-back>← Back to cart</button>';
+  }
+  let placing=false;
+  async function placeOrder(){
+    if(placing||!ck||!ck.q) return;
+    const name=$('#ckName').value.trim(), phone=$('#ckPhone').value.trim(), email=$('#ckEmail').value.trim(), note=$('#ckNote').value.trim();
+    const err=m=>{ const el=$('#ckErr'); el.textContent=m; el.hidden=false; el.scrollIntoView({block:'nearest'}); };
+    if(name.length<2) return err('Please enter your name.');
+    if(!/^1?\d{10}$/.test(phone.replace(/\D/g,''))) return err('Please enter a 10-digit US mobile number.');
+    if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return err('Please check your email address.');
+    if(ck.q.id_required&&!$('#ck21').checked) return err('Please confirm you\'re 21 or older.');
+    ls.set('cm-me',{name,phone,email});
+    // one id per cart: a double tap or a retry after a lost connection never places two orders
+    const sig=JSON.stringify(cart); let cu=ss.get('cm-cuid',null); if(!cu||cu.sig!==sig){ cu={sig,id:newId()}; ss.set('cm-cuid',cu); }
+    placing=true; const btn=$('[data-place]'); btn.disabled=true; btn.textContent='Placing order…';
+    try{
+      const r=await api.place({store_id:LIVE.storeId,client_uuid:cu.id,fulfillment:'pickup',items:ck.items.map(({product_id,qty})=>({product_id,qty})),
+        customer:{name,phone,email},note,age_confirmed:!!ck.q.id_required},ck.q);
+      const rec=ls.get('cm-orders',[]).filter(o=>o.token!==r.token); rec.unshift({token:r.token,no:r.order_no,at:Date.now()}); ls.set('cm-orders',rec.slice(0,5));
+      cart={}; save(); try{ sessionStorage.removeItem('cm-cuid'); }catch(_){} view='cart'; refreshCart();
+      location.hash='#/order/'+r.token;
+    }catch(e){
+      placing=false; btn.disabled=false; btn.textContent='Try again';
+      err(e.message);
+      if(/left|out of stock|no longer available|in store only|only/i.test(e.message)){ const msg=e.message; await startCheckout(); if(ck) { ck.err=msg; renderCheckout(); } }
+      return;
+    }
+    placing=false;
+  }
+  function recentOrders(){
+    const rec=ls.get('cm-orders',[]).filter(o=>Date.now()-o.at<2*864e5);
+    return rec.length?'<div class="recent"><b>Your recent orders</b>'+rec.map(o=>'<a href="#/order/'+esc(o.token)+'"><span>Order '+esc(o.no)+'</span><small>'+esc(fmtTime(new Date(o.at).toISOString()))+' · Track →</small></a>').join('')+'</div>':'';
+  }
+
+  // --- order status page (#/order/<token>) with the card form while unpaid ---
+  let opToken=null, opTimer=null, sq=null, sqSource=null;
+  const FINAL=['picked_up','delivered','cancelled'];
+  async function renderOrder(token,quiet){
+    opToken=token; clearTimeout(opTimer);
+    const box=$('#orderBox');
+    if(!quiet) box.innerHTML='<div class="obox"><p class="lead">Loading your order…</p></div>';
+    let o; try{ o=await api.track(token); }catch(e){ box.innerHTML='<div class="obox"><h1>Order not found</h1><p class="lead">Check the link, or call the store at <a href="tel:+18032560986">(803) 256-0986</a>.</p></div>'; return; }
+    if(opToken!==token) return;
+    drawOrder(token,o);
+    if(!FINAL.includes(o.status)&&o.status!=='pending_payment') opTimer=setTimeout(()=>renderOrder(token,true),live?15000:5000);
+  }
+  function drawOrder(token,o){
+    const st=o.status, ready=fmtTime(o.ready_by);
+    const head={
+      pending_payment:['Pay to send your order','Your order is saved. Pay below'+(o.pay_by?' by '+fmtTime(o.pay_by):'')+' and College Mart starts on it right away.'],
+      received:['Order received','Paid. College Mart will start on it shortly. Ready around '+ready+'.'],
+      accepted:['Getting your order ready','Ready around '+ready+'.'], picking:['Getting your order ready','Ready around '+ready+'.'],
+      ready:['Ready for pickup!','Come to the counter at '+(o.store&&o.store.address||'College Mart')+' and give your order number.'],
+      picked_up:['Picked up. Thanks!','Enjoy, and see you next time.'],
+      cancelled:['Order cancelled',o.cancel_reason||'This order was cancelled.'] }[st]||['Order '+st,''];
+    const stepIx={received:0,accepted:1,picking:1,ready:2,picked_up:3}[st];
+    let h='<div class="obox"><div class="ono">Order '+esc(o.order_no)+(o.demo?' · demo':'')+'</div><h1>'+esc(head[0])+'</h1><p class="lead">'+esc(head[1])+'</p>';
+    if(stepIx!=null) h+='<div class="ostep">'+['Paid','Preparing','Ready','Picked up'].map((t,i)=>'<div class="'+(i<=stepIx?'on':'')+'">'+t+'</div>').join('')+'</div>';
+    if(o.id_required&&!FINAL.includes(st)) h+='<span class="idnote">🪪 Bring a valid photo ID for the 21+ items</span>';
+    h+='<div style="margin-top:14px">'+(o.items||[]).map(i=>{ const short=i.ordered!=null&&i.qty<i.ordered;
+        return '<div class="oit"><span>'+(i.qty===0?'<s>'+esc(i.name)+'</s>':esc(i.name)+' × '+i.qty)+(short?'<small>'+(i.qty===0?'Out of stock, removed':'Only '+i.qty+' of '+i.ordered+' available')+'</small>':'')+'</span><span>'+money(+i.line_total)+'</span></div>'; }).join('')
+      +'<div class="ck"><div class="tl" style="margin-top:8px"><span>Subtotal</span><span>'+money(+o.subtotal)+'</span></div>'
+      +(+o.discount>0?'<div class="tl save"><span>Hot Sale savings</span><span>−'+money(+o.discount)+'</span></div>':'')
+      +'<div class="tl"><span>Tax</span><span>'+money(+o.tax)+'</span></div><div class="tl big"><span>Total</span><span>'+money(+o.total)+'</span></div></div></div>';
+    if(+o.amount_paid>0) h+='<div class="tl" style="margin-top:6px;font-size:14.5px;color:#333;display:flex;justify-content:space-between"><span>Paid by card</span><span>'+money(+o.amount_paid)+'</span></div>';
+    if(+o.amount_refunded>0) h+='<div class="refund">↩ '+money(+o.amount_refunded)+' refunded to your card. It can take 5–10 business days to show.</div>';
+    else if(o.payment==='refund_due') h+='<div class="refund">↩ A refund is on its way to your card.</div>';
+    else if(!FINAL.includes(st)&&+o.amount_paid-(+o.amount_refunded)>+o.total+0.004) h+='<div class="refund">↩ '+money(+o.amount_paid-(+o.amount_refunded)-(+o.total))+' for the missing items goes back to your card when you collect your order.</div>';
+    if(st==='pending_payment') h+='<div class="paybox"><h3>Pay by card</h3><div id="sqCard" class="sqcard"></div><button class="addbig" id="payBtn">Pay '+money(+o.total)+(o.demo?' (demo)':'')+'</button>'
+      +'<p class="ferr" id="payErr" hidden></p><p class="secure">🔒 Card details go straight to Square, College Mart\'s payment provider. We never see or store your card number.</p></div>';
+    h+='<div class="oact">'+(o.can_cancel?'<button class="btn line" id="oCancel">Cancel order</button>':'')+'<a class="btn line" href="#/visit">Store &amp; hours</a><a class="btn line" href="tel:+18032560986">Call the store</a></div></div>';
+    $('#orderBox').innerHTML=h;
+    if(st==='pending_payment') mountPay(token,o);
+    const c=$('#oCancel'); if(c) c.addEventListener('click',async()=>{ if(!confirm('Cancel order '+o.order_no+'?'+(+o.amount_paid>0?' Your payment will be refunded.':''))) return;
+      c.disabled=true; try{ await api.cancel(token); }catch(e){ alert(e.message); } renderOrder(token,true); });
+  }
+  function loadScript(src){ return new Promise((ok,no)=>{ if(document.querySelector('script[src="'+src+'"]')) return ok(); const t=document.createElement('script'); t.src=src; t.onload=ok; t.onerror=()=>no(new Error('Could not load the card form. Check your connection and reload.')); document.head.appendChild(t); }); }
+  async function mountPay(token,o){
+    const btn=$('#payBtn'), errEl=$('#payErr'), err=m=>{ errEl.textContent=m; errEl.hidden=!m; };
+    if(o.demo){
+      $('#sqCard').innerHTML='<div class="sqdemo"><b>Square\'s secure card form appears here on the live site.</b><br>Demo: no card needed, nothing is charged.</div>';
+      btn.addEventListener('click',()=>{ demoSet(token,x=>{ x.paid_at=Date.now(); }); renderOrder(token,true); }); return;
+    }
+    btn.disabled=true;
+    try{
+      const st=await api.status(), cfg=st.square||{};
+      if(!cfg.application_id||!cfg.location_id) throw new Error('Online payment isn\'t set up yet. Please call the store.');
+      await loadScript('https://'+(cfg.environment==='sandbox'?'sandbox.':'')+'web.squarecdn.com/v1/square.js');
+      if(!sq||sq.app!==cfg.application_id){ sq={app:cfg.application_id,payments:window.Square.payments(cfg.application_id,cfg.location_id)}; }
+      if(opToken!==token) return;
+      const card=await sq.payments.card(); await card.attach('#sqCard'); sq.card=card;
+      btn.disabled=false;
+    }catch(e){ err(e.message); return; }
+    btn.addEventListener('click',async()=>{
+      btn.disabled=true; err(''); btn.textContent='Paying…';
+      try{
+        // reuse the card token after a lost connection, so a retry can't charge twice
+        if(!sqSource||sqSource.order!==token){ const t=await sq.card.tokenize(); if(t.status!=='OK') throw new Error((t.errors&&t.errors[0]&&t.errors[0].message)||'Please check your card details.'); sqSource={order:token,id:t.token}; }
+        let r; try{ r=await fetch(LIVE.supabaseUrl+'/functions/v1/square/pay',{method:'POST',headers:{'Content-Type':'application/json',apikey:LIVE.anonKey,Authorization:'Bearer '+LIVE.anonKey},body:JSON.stringify({token,source_id:sqSource.id})}); }
+        catch(_){ throw new Error('Connection lost. Tap Pay again: you will not be charged twice.'); }
+        const d=await r.json().catch(()=>({})); sqSource=null;
+        if(!r.ok) throw new Error(d.error||'Payment failed. Please try again.');
+        renderOrder(token,true);
+      }catch(e){ err(e.message); btn.disabled=false; btn.textContent='Pay '+money(+o.total); }
+    });
+  }
 
   // ===== Age gate =====
   let ok21=false; try{ ok21=sessionStorage.getItem('cm-21')==='1'; }catch(_){}
@@ -1073,6 +1339,7 @@ const DATA={"banners":{"drinks":{"theme":"red","chip":"\ud83e\udd64 Ice cold, al
     let page='home', nav='home';
     if(parts[0]==='c'){ page='cat'; nav=parts[1]==='beer'?'beer':'cat'; }
     else if(['deals','tobacco','visit','search'].includes(parts[0])){ page=parts[0]; nav=parts[0]; }
+    else if(parts[0]==='order'){ page='order'; nav=''; }
     const prev=document.body.dataset.page;
     if(prev==='home') homeY=window.scrollY;
     if(!pm.hidden) closeP(); if(!$('#cart').hidden) closeCart();
@@ -1082,6 +1349,7 @@ const DATA={"banners":{"drinks":{"theme":"red","chip":"\ud83e\udd64 Ice cold, al
     if(page==='cat') renderCat(parts[1]||'all',parts[2]);
     if(page==='deals') renderDeals();
     if(page==='tobacco') renderTob();
+    if(page==='order') renderOrder(parts[1]||''); else { clearTimeout(opTimer); opToken=null; }
     if(page==='search') renderSearch(decodeURIComponent(parts.slice(1).join('/')));
     else if($('#q').value) $('#q').value='';
     gate.hidden=!(((page==='cat'&&parts[1]==='beer')||page==='tobacco')&&!ok21);
