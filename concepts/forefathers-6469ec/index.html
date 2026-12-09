@@ -47,7 +47,26 @@
   .scrollhint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:11px;letter-spacing:2px;color:var(--dim);text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:6px}
   .scrollhint i{width:1px;height:28px;background:linear-gradient(var(--gold),transparent);animation:drip 1.8s ease-in-out infinite}
   @keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-  .introart{position:absolute;right:-60px;top:70px;width:min(520px,95vw);opacity:.95;pointer-events:none}
+  .introphoto{position:absolute;inset:0 0 auto 0;height:68%;width:100%;object-fit:cover;object-position:50% 35%;pointer-events:none}
+  .intro::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,11,9,.35) 0%,rgba(14,11,9,.1) 25%,rgba(14,11,9,.75) 55%,var(--bg) 70%);z-index:1;pointer-events:none}
+  .intro > :not(.introphoto){position:relative;z-index:2}
+  .intro .scrollhint{position:absolute}
+  .art canvas{display:block;margin:0 auto;border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.6);max-width:100%}
+  .art.frames{display:flex;justify-content:center;align-items:center;padding:0 18px}
+  .art .vignette{position:absolute;inset:0;border-radius:22px;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 60%,rgba(14,11,9,.55))}
+  .kitchen{padding:34px 0 26px;background:var(--bg)}
+  .kitchen h2{font-family:var(--serif);font-weight:400;font-size:34px;margin:0 18px 4px}
+  .kitchen p{color:var(--muted);margin:0 18px 14px;font-size:14px}
+  .strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 18px 6px;scroll-padding:0 18px;scrollbar-width:none}
+  .strip::-webkit-scrollbar{display:none}
+  .strip figure{flex:none;width:min(72vw,300px);margin:0;scroll-snap-align:start}
+  .strip img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:16px;display:block;cursor:zoom-in}
+  .strip figcaption{font-size:13px;color:var(--muted);margin-top:7px;font-weight:600}
+  .thumb{width:84px;height:84px;border-radius:12px;object-fit:cover;display:block;margin-bottom:-14px;cursor:zoom-in}
+  .act{display:flex;flex-direction:column;align-items:center}
+  .act .add,.act .stepper{position:relative;box-shadow:0 4px 14px rgba(0,0,0,.4);background:var(--bg2)}
+  .act .stepper{background:var(--terra)}
+  .bigphoto{width:100%;border-radius:16px;display:block;margin-bottom:14px}
 
   /* cinematic scenes */
   .scene{position:relative;height:260vh}
@@ -154,7 +173,10 @@
   @media (min-width:900px){
     .bar{padding:16px 32px}
     .intro{padding:120px 8vw 70px}
-    .introart{right:4vw;top:90px;width:min(560px,45vw)}
+    .introphoto{inset:0 0 0 auto;width:52%;height:100%;object-position:50% 40%}
+    .intro::before{background:linear-gradient(90deg,var(--bg) 46%,rgba(14,11,9,.55) 60%,rgba(14,11,9,.1) 85%)}
+    .art canvas{max-height:78vh}
+    .strip{padding:0 8vw 6px;scroll-padding:0 8vw}.kitchen h2,.kitchen p{margin-left:8vw}
     .stage{grid-template-columns:minmax(320px,0.9fr) 1.1fr;grid-template-rows:1fr}
     .copy{grid-column:1;grid-row:1;align-self:center;background:none;padding:0 0 0 8vw}
     .art{grid-column:2;grid-row:1;margin-top:40px}
@@ -175,7 +197,7 @@
 </header>
 
 <section class="intro" id="top">
-  <svg class="introart" viewBox="0 0 400 440" aria-hidden="true"><use href="#scene-tikka-still"/></svg>
+  <img class="introphoto" src="media/photos/p10.jpg" alt="A Forefathers chef holding a bowl of biryani">
   <div class="kicker">Welcome to your table</div>
   <h1>Good food,<br><em>slow told.</em></h1>
   <p>Rustic corners and recipes from another era, cooked for today. Scroll to watch tonight's signatures come together, then order straight from your table. No app, no sign-up.</p>
@@ -184,6 +206,11 @@
 </section>
 
 <div id="scenes"></div>
+
+<section class="kitchen" id="kitchen" aria-label="From our kitchen">
+  <h2>From the Forefathers kitchen</h2><p>Swipe through a few of tonight's plates.</p>
+  <div class="strip" id="strip"></div>
+</section>
 
 <section class="menu" id="menu" aria-label="Menu">
   <header><h2>The menu</h2><p>Tap Add, then send your order to the kitchen. Government taxes as applicable.</p></header>
@@ -301,6 +328,9 @@ const SCENES=[
       <ellipse cx="205" cy="240" rx="150" ry="22" fill="#ff7a1a" opacity=".22" filter="url(#glowf)"/></g>`,
     tick(p,svg){ svg.querySelector('.skewer').setAttribute('opacity',clamp((p-.25)/.2)); svg.querySelector('.fx').setAttribute('opacity',clamp((p-.62)/.2)); } },
 
+  { key:'dimsum', item:'Indo-Thai Chicken Dim Sum', word:'Dim Sum', cat:'Dim sum & bao · steamed to order', title:['Chicken','Dim Sum'],
+    steps:['Hand-pleated, one at a time','Into the bamboo steamer','Steamed till glossy','With chilli oil & a green dip'],
+    glow:'radial-gradient(60% 45% at 50% 45%,rgba(240,170,90,.22),transparent 70%)', frames:{dir:'media/dimsum/',n:77,w:540,h:960} },
   { key:'biryani', item:'Mutton Dum Biryani', word:'Dum', cat:'Main course · Hyderabadi',
     title:['Mutton','Dum Biryani'], steps:['Long-grain basmati & saffron','Tender marinated mutton','Whole spices, mint & fried onion','Sealed with dough, slow-cooked on dum'],
     glow:'radial-gradient(60% 45% at 55% 50%,rgba(227,176,98,.28),transparent 70%)',
@@ -323,21 +353,9 @@ const SCENES=[
     tick(p,svg){ const t=easeIO(clamp((p-.7)/.2)); svg.querySelector('.lid').setAttribute('transform',`translate(0,${lerp(-260,0,t)})`); svg.querySelector('.fx').setAttribute('opacity',clamp((p-.86)/.1));
       const hide=1-clamp((p-.8)/.08); svg.querySelectorAll('.pt').forEach(g=>g.setAttribute('opacity',hide)); } },   // under the lid now
 
-  { key:'momo', item:'Nepali Chicken Zhol Momos', word:'Momo', cat:'Dim sum · Himalayan',
-    title:['Nepali Chicken','Zhol Momos'], steps:['Hand-pleated chicken momos','Steamed till glossy','Dropped into tangy zhol','Sesame, peanut & coriander on top'],
-    glow:'radial-gradient(60% 45% at 50% 55%,rgba(240,160,74,.26),transparent 70%)',
-    build(){ const pts=[]; [[150,268],[205,258],[260,268],[178,300],[234,300],[205,284]].forEach(([x,y],i)=>pts.push({sym:'momo',x,y,r:rnd()*20-10,s:.95,size:70,delay:.02+i*.05}));
-      for(let i=0;i<14;i++) pts.push({sym:'sesame',x:130+rnd()*150,y:250+rnd()*70,r:rnd()*180,s:1,size:10});
-      [[130,300],[285,292],[170,322],[250,318]].forEach(([x,y])=>pts.push({sym:'peanut',x,y,r:rnd()*180,s:.8,size:26}));
-      pts.push({sym:'cori',x:120,y:270,s:.7,size:40,r:-20},{sym:'cori',x:292,y:262,s:.6,size:40,r:30},{sym:'cori',x:206,y:236,s:.55,size:40,r:5},{sym:'chili-r',x:300,y:315,s:.55,size:70,r:-30});
-      return burst(pts,205,280,230); },
-    back:`<ellipse cx="205" cy="372" rx="170" ry="26" fill="#000" opacity=".55" filter="url(#glowf)"/>
-      <path d="M40 270Q52 372 205 380 358 372 370 270Z" fill="#e9e1d6"/><path d="M52 282Q70 360 205 366" stroke="#fff" stroke-width="5" fill="none" opacity=".6"/>
-      <ellipse cx="205" cy="270" rx="165" ry="44" fill="#d8cfc3"/><ellipse cx="205" cy="272" rx="150" ry="36" fill="url(#gSoup)"/>
-      <g fill="#a33a10" opacity=".55"><circle cx="150" cy="262" r="4"/><circle cx="262" cy="280" r="5"/><circle cx="230" cy="256" r="3"/><circle cx="120" cy="282" r="3"/></g>`,
-    front:`<g class="fx" opacity="0">${[0,1,2,3,4].map(i=>`<path class="smoke" style="animation-delay:${i*.55}s" d="M${120+i*42} 236q-12-22 4-40t-4-42"/>`).join('')}</g>`,
-    tick(p,svg){ svg.querySelector('.fx').setAttribute('opacity',clamp((p-.55)/.2)); } },
-
+  { key:'burger', item:'Katsu Chicken Burger', word:'Katsu', cat:'Toasties & burgers', title:['Katsu','Chicken Burger'],
+    steps:['Crisp, golden fried chicken','Crunchy purple slaw','Soft toasted bun','Fries on the side'],
+    glow:'radial-gradient(60% 45% at 50% 45%,rgba(247,180,40,.25),transparent 70%)', frames:{dir:'media/burger/',n:73,w:600,h:600} },
   { key:'eden', item:'Garden of Eden', word:'Eden', cat:'Signature cocktail · gin',
     title:['Garden','of Eden'], steps:['Coriander-infused London dry gin','Cucumber & green-chilli cordial','Over ice','Topped with soda, garnished green'],
     glow:'radial-gradient(55% 45% at 55% 45%,rgba(140,210,110,.24),transparent 70%)',
@@ -358,11 +376,12 @@ const SCENES=[
 // ---------- build scene DOM ----------
 const host=$('#scenes');
 SCENES.forEach((sc,i)=>{
-  rs=11+i*97; sc.parts=sc.build(); const it=findItem(sc.item); sc.it=it;
+  rs=11+i*97; sc.parts=sc.build?sc.build():[]; const it=findItem(sc.item); sc.it=it;
   const parts=sc.parts.map((s,j)=>`<g class="pt" data-j="${j}"><g class="bob" style="animation-delay:${(j%7)*.37}s;animation-duration:${3+(j%5)*.4}s"><use href="#${s.sym}" x="${-s.size/2}" y="${-s.size/2}" width="${s.size}" height="${s.size}"/></g></g>`).join('');
   const el=document.createElement('section'); el.className='scene'; el.id='s'+(i+1); el.setAttribute('aria-label',sc.item);
   el.innerHTML=`<div class="stage"><div class="glow" style="background:${sc.glow}"></div><div class="giant">${esc(sc.word)}</div>
-    <div class="art">${sc.video?`<video muted playsinline preload="auto" src="${esc(sc.video)}"></video>`:''}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sc.item)} coming together">${sc.back}${parts}${sc.front}</svg></div>
+    ${sc.frames?`<div class="art frames"><canvas width="${sc.frames.w}" height="${sc.frames.h}" role="img" aria-label="${esc(sc.item)}, filmed in the Forefathers kitchen"></canvas></div>`
+      :`<div class="art">${sc.video?`<video muted playsinline preload="auto" src="${esc(sc.video)}"></video>`:''}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sc.item)} coming together">${sc.back}${parts}${sc.front}</svg></div>`}
     <div class="copy"><div class="no">0${i+1}<small>${esc(sc.cat)}</small></div>
       <h2>${esc(sc.title[0])} <em>${esc(sc.title[1])}</em></h2>
       <div class="step" aria-live="polite"></div>
@@ -370,17 +389,28 @@ SCENES.forEach((sc,i)=>{
       <div class="row reveal">${it?`<span class="mark ${it.mark}" ${it.mark?'':'hidden'} aria-label="${it.mark==='v'?'Vegetarian':'Non-vegetarian'}"></span><span class="price num">${rupee(it.prices[0].price)}</span><button class="addbtn" data-add="${it.id}">Add to order</button>`:''}</div></div>
     <div class="progress" aria-hidden="true">${SCENES.map((_,k)=>`<i><b data-k="${k}"></b></i>`).join('')}</div></div>`;
   host.appendChild(el); sc.el=el; sc.svg=el.querySelector('svg'); sc.pts=[...el.querySelectorAll('.pt')]; sc.vid=el.querySelector('video');
+  if(sc.frames){ sc.cv=el.querySelector('canvas'); sc.ctx=sc.cv.getContext('2d'); sc.imgs=[]; sc.cv.style.aspectRatio=sc.frames.w+'/'+sc.frames.h; loadFrame(sc,0,true); }
 });
 // intro art: the finished paneer tikka, idling
 (function(){ const sc=SCENES[0]; const g=document.createElementNS('http://www.w3.org/2000/svg','symbol'); g.id='scene-tikka-still'; g.setAttribute('viewBox',`0 0 ${W} ${H}`);
   g.innerHTML=sc.back.replace('opacity="0"','')+sc.parts.map(s=>`<g transform="translate(${s.x} ${s.y}) rotate(${s.r||0}) scale(${s.s||1})"><use href="#${s.sym}" x="${-s.size/2}" y="${-s.size/2}" width="${s.size}" height="${s.size}"/></g>`).join('')+sc.front.replace('class="fx" opacity="0"','class="fx"');
   document.querySelector('svg defs').appendChild(g); })();
 
+// real footage: a sequence of still frames scrubbed by the scroll (smooth on every phone, unlike seeking a video)
+function loadFrame(sc,k,first){ if(sc.imgs[k]) return; const im=new Image(); im.decoding='async'; im.src=sc.frames.dir+'f'+String(k+1).padStart(3,'0')+'.webp';
+  sc.imgs[k]=im; im.onload=()=>{ im.ok=true; if(first||sc.want===k) paint(sc,k); }; }
+function loadAll(sc){ if(sc.loading) return; sc.loading=true; for(let k=0;k<sc.frames.n;k++) loadFrame(sc,k); }
+function paint(sc,k){ let im=sc.imgs[k]; if(!im||!im.ok){ for(let d=1;d<sc.frames.n;d++){ const a=sc.imgs[k-d]; if(a&&a.ok){ im=a; break; } const b=sc.imgs[k+d]; if(b&&b.ok){ im=b; break; } } }
+  if(im&&im.ok) sc.ctx.drawImage(im,0,0,sc.frames.w,sc.frames.h); }
+function sizeCanvas(sc){ const st=sc.el.querySelector('.stage'), copyH=sc.el.querySelector('.copy').offsetHeight, wide=innerWidth>=900;
+  const maxH=wide?innerHeight*.78:Math.max(220,innerHeight-copyH-90), maxW=wide?st.clientWidth*.5:innerWidth-36;
+  const r=sc.frames.w/sc.frames.h; let h=maxH, w=h*r; if(w>maxW){ w=maxW; h=w/r; } sc.cv.style.width=Math.round(w)+'px'; sc.cv.style.height=Math.round(h)+'px'; }
 function sceneProgress(sc){ const r=sc.el.getBoundingClientRect(), span=r.height-innerHeight; return clamp(-r.top/span); }
 function draw(sc,p){
   sc.parts.forEach((s,j)=>{ const t=ease(clamp((p-s.delay)/.42));
     sc.pts[j].setAttribute('transform',`translate(${lerp(s.fx,s.x,t).toFixed(1)} ${lerp(s.fy,s.y,t).toFixed(1)}) rotate(${lerp(s.fr,s.r||0,t).toFixed(1)}) scale(${lerp(s.fs,s.s||1,t).toFixed(3)})`); });
   sc.tick&&sc.tick(p,sc.svg);
+  if(sc.frames){ const k=Math.round(p*(sc.frames.n-1)); sc.want=k; if(sc.lastK!==k){ sc.lastK=k; paint(sc,k); } }
   const giant=sc.el.querySelector('.giant'); giant.style.opacity=clamp(p*3)*.42; giant.style.transform=`translateX(-50%) translateY(${lerp(40,-20,p)}px) scale(${lerp(.92,1.04,p)})`;
   const step=Math.min(sc.steps.length-1,Math.floor(p*sc.steps.length*1.05)); const st=sc.el.querySelector('.step'); if(st.dataset.k!==String(step)){ st.dataset.k=step; st.textContent=(step+1)+' · '+sc.steps[step]; }
   sc.el.querySelector('.reveal').classList.toggle('on',p>.62||REDUCED);
@@ -388,10 +418,20 @@ function draw(sc,p){
   if(sc.vid&&sc.vid.duration) sc.vid.currentTime=p*sc.vid.duration*.999;
 }
 let ticking=false;
-function frame(){ ticking=false; SCENES.forEach(sc=>{ const r=sc.el.getBoundingClientRect(); if(r.bottom<-50||r.top>innerHeight+50) return; draw(sc,REDUCED?1:sceneProgress(sc)); }); }
+function frame(){ ticking=false; SCENES.forEach(sc=>{ const r=sc.el.getBoundingClientRect();
+  if(sc.frames&&r.top<innerHeight*2.5&&r.bottom>-innerHeight) loadAll(sc);       // fetch the frames shortly before the scene
+  if(r.bottom<-50||r.top>innerHeight+50) return; draw(sc,REDUCED?1:sceneProgress(sc)); }); }
+const sizeAll=()=>SCENES.forEach(sc=>{ if(sc.frames) sizeCanvas(sc); });
 addEventListener('scroll',()=>{ if(!ticking){ ticking=true; requestAnimationFrame(frame); } },{passive:true});
-addEventListener('resize',frame); frame();
+addEventListener('resize',()=>{ sizeAll(); frame(); }); sizeAll(); frame();
 SCENES.forEach(sc=>draw(sc,REDUCED?1:0));
+
+// ---------- their photos ----------
+const GALLERY=[['p04','Garden of Eden'],['p10','Biryani, from the pass'],['p02','Prawns Sukha with butter pao'],['p05','Half confit chicken, mushroom sauce'],
+  ['p06','Hari mirch ka keema, Mangalore bun'],['p03','Gutti Vankaya, our way'],['p08','Silent Succession'],['p01','Grilled creamy zucchini'],['p07','Crispy corn, our version'],['p09','Chicken biryani'],['p11','From the kitchen']];
+const PHOTO={'garden of eden':'p04','silent succession':'p08','sufi style chicken biryani':'p09','mutton mutti fry':'mutti-fry','indo-thai chicken dim sum':'dimsum','katsu chicken burger':'burger'};
+$('#strip').innerHTML=GALLERY.map(([f,c])=>`<figure><img src="media/photos/${f}.jpg" alt="${esc(c)}" loading="lazy" data-zoom="media/photos/${f}.jpg" data-cap="${esc(c)}"><figcaption>${esc(c)}</figcaption></figure>`).join('');
+const thumbOf=it=>PHOTO[it.name.toLowerCase()];
 
 // ---------- order ----------
 let ORDER=[]; const SENT=[];
@@ -429,7 +469,7 @@ function renderMenu(){
       const lo=Math.min(...it.prices.map(p=>p.price)), multi=it.prices.length>1;
       return `<div class="dish"><div><b>${it.mark?`<span class="mark ${it.mark}" aria-label="${it.mark==='v'?'Veg':it.mark==='e'?'Egg':'Non-veg'}"></span>`:''}<span>${esc(it.name)}</span>${SIG.has(it.name.toLowerCase())?'<span class="sig">SIGNATURE</span>':''}</b>
         ${it.desc?`<p data-more>${esc(it.desc)}</p>`:''}<div class="pr num">${multi?'<small>from </small>':''}${rupee(lo)}${multi?` <small>· ${it.prices.length} options</small>`:''}</div></div>
-        <div class="act" data-act="${it.id}">${actHTML(it)}</div></div>`; }).join('')+'</div>';
+        <div class="act">${thumbOf(it)?`<img class="thumb" src="media/thumbs/${thumbOf(it)}.jpg" alt="${esc(it.name)}" loading="lazy" data-zoom="media/${thumbOf(it).startsWith('p')||thumbOf(it)==='mutti-fry'?'photos/'+thumbOf(it):'thumbs/'+thumbOf(it)}.jpg" data-cap="${esc(it.name)}" data-item="${it.id}">`:''}<div data-act="${it.id}">${actHTML(it)}</div></div></div>`; }).join('')+'</div>';
   });
   $('#list').innerHTML=any?html:'<p class="empty">Nothing matches. Try another word.</p>'; $('#chips').innerHTML=chips;
   $('#vegBtn').hidden=group==='bar';
@@ -472,6 +512,8 @@ document.addEventListener('click',e=>{
   const dec=e.target.closest('[data-dec]'); if(dec) return changeQty(+dec.dataset.dec,-1);
   const c=e.target.closest('[data-sec]'); if(c){ document.getElementById(c.dataset.sec).scrollIntoView({behavior:REDUCED?'auto':'smooth'}); return; }
   const m=e.target.closest('[data-more]'); if(m) m.classList.toggle('open');
+  const z=e.target.closest('[data-zoom]'); if(z){ const id=z.dataset.item; return sheet(`<img class="bigphoto" src="${esc(z.dataset.zoom)}" alt="${esc(z.dataset.cap)}"><h3>${esc(z.dataset.cap)}</h3>`
+      +(id!=null&&ITEMS[+id]?`<p class="sub">${esc(ITEMS[+id].desc)}</p><button class="wide" data-add="${id}" data-x>Add · ${rupee(ITEMS[+id].prices[0].price)}</button>`:'')+`<button class="wide ghost" data-x>Close</button>`); }
 });
 $('#tray').addEventListener('click',orderSheet);
 $('#waiterBtn').addEventListener('click',waiterSheet);
@@ -507,11 +549,11 @@ renderMenu(); refresh();
     };
     send({type:'open'});
     const t0=Date.now(), menus=new Set(), sections=new Set();
-    const noteMenu=()=>{ const m=location.hash.match(/^#(s[1-4]|menu)()/); if(m) menus.add(m[1]+(m[2]?' / '+m[2]:'')); };
+    const noteMenu=()=>{ const m=location.hash.match(/^#(s[1-5]|kitchen|menu)()/); if(m) menus.add(m[1]+(m[2]?' / '+m[2]:'')); };
     noteMenu(); window.addEventListener('hashchange',noteMenu);
     if('IntersectionObserver' in window){
       const io=new IntersectionObserver(es=>es.forEach(en=>{ if(en.isIntersecting) sections.add(en.target.id); }),{threshold:.25});
-      ['s1','s2','s3','s4','menu'].forEach(id=>{ const el=document.getElementById(id); if(el) io.observe(el); });
+      ['s1','s2','s3','s4','s5','kitchen','menu'].forEach(id=>{ const el=document.getElementById(id); if(el) io.observe(el); });
     }
     let sent=false;
     const leave=()=>{ if(sent) return; sent=true; send({type:'left',seconds:Math.round((Date.now()-t0)/1000),menus:[...menus].join(', '),sections:[...sections].join(', ')}); };
