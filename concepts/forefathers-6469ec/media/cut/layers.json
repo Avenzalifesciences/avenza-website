@@ -1,0 +1,140 @@
+{
+ "biryani": [
+  {
+   "l": "bowl",
+   "f": "biryani-bowl.webp",
+   "x": 330,
+   "y": 551,
+   "w": 816,
+   "h": 628
+  },
+  {
+   "l": "dip1",
+   "f": "biryani-dip1.webp",
+   "x": 293,
+   "y": 342,
+   "w": 298,
+   "h": 233
+  },
+  {
+   "l": "dip2",
+   "f": "biryani-dip2.webp",
+   "x": 38,
+   "y": 486,
+   "w": 267,
+   "h": 225
+  }
+ ],
+ "confit": [
+  {
+   "l": "plate",
+   "f": "confit-plate.webp",
+   "x": 40,
+   "y": 464,
+   "w": 1047,
+   "h": 770
+  },
+  {
+   "l": "jug",
+   "f": "confit-jug.webp",
+   "x": 40,
+   "y": 110,
+   "w": 1047,
+   "h": 366
+  }
+ ],
+ "sukha": [
+  {
+   "l": "bowl",
+   "f": "sukha-bowl.webp",
+   "x": 438,
+   "y": 455,
+   "w": 685,
+   "h": 474
+  },
+  {
+   "l": "pao",
+   "f": "sukha-pao.webp",
+   "x": 39,
+   "y": 631,
+   "w": 397,
+   "h": 424
+  }
+ ],
+ "keema": [
+  {
+   "l": "bowl",
+   "f": "keema-bowl.webp",
+   "x": 57,
+   "y": 604,
+   "w": 588,
+   "h": 457
+  },
+  {
+   "l": "buns",
+   "f": "keema-buns.webp",
+   "x": 470,
+   "y": 311,
+   "w": 687,
+   "h": 459
+  }
+ ],
+ "gutti": [
+  {
+   "l": "bowl",
+   "f": "gutti-bowl.webp",
+   "x": 173,
+   "y": 606,
+   "w": 947,
+   "h": 556
+  }
+ ],
+ "eden": [
+  {
+   "l": "glass",
+   "f": "eden-glass.webp",
+   "x": 469,
+   "y": 650,
+   "w": 235,
+   "h": 576
+  }
+ ],
+ "silent": [
+  {
+   "l": "glass",
+   "f": "silent-glass.webp",
+   "x": 451,
+   "y": 391,
+   "w": 291,
+   "h": 918
+  }
+ ],
+ "corn": [
+  {
+   "l": "bowl",
+   "f": "corn-bowl.webp",
+   "x": 212,
+   "y": 603,
+   "w": 828,
+   "h": 606
+  }
+ ],
+ "zucchini": [
+  {
+   "l": "plate",
+   "f": "zucchini-plate.webp",
+   "x": 174,
+   "y": 641,
+   "w": 745,
+   "h": 648
+  },
+  {
+   "l": "drink",
+   "f": "zucchini-drink.webp",
+   "x": 737,
+   "y": 21,
+   "w": 321,
+   "h": 617
+  }
+ ]
+}

@@ -3,522 +3,503 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a09">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0e0b09">
 <title>Forefathers Table Menu</title>
-<meta name="description" content="Forefathers, Jubilee Hills: scan, browse and order from your table. Concept by Avenza Technologies.">
+<meta name="description" content="Forefathers, Jubilee Hills: scan the table code, watch tonight's plates and order. Concept by Avenza Technologies.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#0e0b09; --bg2:#17110d; --card:#1c1510; --line:#2e241c; --ink:#f4ece1; --muted:#b5a594; --dim:#7d6e60;
-    --terra:#CA6641; --terra-2:#e07c55; --teal:#0E3F3B; --teal-2:#1f6b63; --gold:#e3b062; --cream:#f6e7c4;
-    --veg:#2f9e44; --nonveg:#c0392b; --egg:#e0a800;
-    --serif:"Fraunces",Georgia,serif; --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
-    --safe-b:env(safe-area-inset-bottom,0px);
-  }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-  button{font:inherit;color:inherit;cursor:pointer}
-  img,svg{display:block}
-  [hidden]{display:none!important}
-  .num{font-variant-numeric:tabular-nums}
+:root{
+  --bg:#0b0a09; --ink:#f4ede2; --mute:#a99f90; --dim:#6f675c; --line:rgba(244,237,226,.12);
+  --gold:#d9a55a; --gold2:#f0c98a; --veg:#3fa34d; --nonveg:#c2412d;
+  --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{background:var(--bg);color-scheme:dark;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit}
+img{display:block;max-width:100%}
 
-  /* top bar */
-  .bar{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;gap:10px;padding:12px 16px;
-       background:linear-gradient(180deg,rgba(14,11,9,.92),rgba(14,11,9,.55) 70%,transparent);backdrop-filter:blur(6px)}
-  .brand{font-family:var(--serif);font-weight:600;letter-spacing:3px;font-size:15px;text-transform:uppercase}
-  .brand small{display:block;font-family:var(--sans);letter-spacing:1.5px;font-size:10.5px;color:var(--muted);font-weight:600}
-  .table{margin-left:auto;border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:700;color:var(--gold);background:rgba(23,17,13,.7)}
-  .waiter{border:0;border-radius:999px;background:var(--terra);color:#fff;font-weight:800;font-size:13px;height:36px;padding:0 13px;display:flex;align-items:center;gap:6px}
+/* ---------- loader ---------- */
+#loader{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-items:center;transition:opacity .9s ease .2s,visibility 0s 1.2s}
+#loader.done{opacity:0;visibility:hidden;pointer-events:none}
+#loader .count{font:300 clamp(72px,22vw,180px)/1 var(--serif);font-variation-settings:'opsz' 144;letter-spacing:-.04em;color:var(--ink);font-feature-settings:'tnum'}
+#loader .count small{font-size:.35em;color:var(--gold);margin-left:.05em}
+#loader .lbl{position:absolute;bottom:calc(36px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--mute)}
+#loader .bar{position:absolute;left:0;bottom:0;height:2px;background:var(--gold);width:0;transition:width .2s linear}
 
-  /* intro */
-  .intro{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:90px 22px 84px;position:relative;overflow:hidden;
-    background:radial-gradient(120% 70% at 70% 25%,rgba(202,102,65,.28),transparent 60%),radial-gradient(90% 60% at 10% 90%,rgba(31,107,99,.25),transparent 60%),var(--bg)}
-  .intro .kicker{color:var(--gold);font-weight:700;letter-spacing:2.5px;font-size:12px;text-transform:uppercase}
-  .intro h1{font-family:var(--serif);font-weight:400;font-size:clamp(46px,13vw,104px);line-height:.95;margin:14px 0 16px;letter-spacing:-1px}
-  .intro h1 em{font-style:italic;color:var(--terra-2)}
-  .intro p{color:var(--muted);font-size:16px;line-height:1.6;max-width:560px;margin:0 0 26px}
-  .intro .cta{display:flex;gap:10px;flex-wrap:wrap}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 20px;border-radius:999px;font-weight:800;font-size:15px;text-decoration:none;border:1.5px solid var(--line);background:transparent;color:var(--ink)}
-  .btn.pri{background:var(--terra);border-color:var(--terra);color:#fff}
-  .scrollhint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:11px;letter-spacing:2px;color:var(--dim);text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:6px}
-  .scrollhint i{width:1px;height:28px;background:linear-gradient(var(--gold),transparent);animation:drip 1.8s ease-in-out infinite}
-  @keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-  .introphoto{position:absolute;inset:0 0 auto 0;height:68%;width:100%;object-fit:cover;object-position:50% 35%;pointer-events:none}
-  .intro::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,11,9,.35) 0%,rgba(14,11,9,.1) 25%,rgba(14,11,9,.75) 55%,var(--bg) 70%);z-index:1;pointer-events:none}
-  .intro > :not(.introphoto){position:relative;z-index:2}
-  .intro .scrollhint{position:absolute}
-  .art canvas{display:block;margin:0 auto;border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.6);max-width:100%}
-  .art.frames{display:flex;justify-content:center;align-items:center;padding:0 18px}
-  .art .vignette{position:absolute;inset:0;border-radius:22px;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 60%,rgba(14,11,9,.55))}
-  .kitchen{padding:34px 0 26px;background:var(--bg)}
-  .kitchen h2{font-family:var(--serif);font-weight:400;font-size:34px;margin:0 18px 4px}
-  .kitchen p{color:var(--muted);margin:0 18px 14px;font-size:14px}
-  .strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 18px 6px;scroll-padding:0 18px;scrollbar-width:none}
-  .strip::-webkit-scrollbar{display:none}
-  .strip figure{flex:none;width:min(72vw,300px);margin:0;scroll-snap-align:start}
-  .strip img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:16px;display:block;cursor:zoom-in}
-  .strip figcaption{font-size:13px;color:var(--muted);margin-top:7px;font-weight:600}
-  .thumb{width:84px;height:84px;border-radius:12px;object-fit:cover;display:block;margin-bottom:-14px;cursor:zoom-in}
-  .act{display:flex;flex-direction:column;align-items:center}
-  .act .add,.act .stepper{position:relative;box-shadow:0 4px 14px rgba(0,0,0,.4);background:var(--bg2)}
-  .act .stepper{background:var(--terra)}
-  .bigphoto{width:100%;border-radius:16px;display:block;margin-bottom:14px}
+/* ---------- top bar ---------- */
+.top{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;pointer-events:none}
+.top>*{pointer-events:auto}
+.brand{font:600 17px/1 var(--serif);letter-spacing:.02em}
+.brand small{display:block;font:500 9.5px/1 var(--sans);letter-spacing:.28em;text-transform:uppercase;color:var(--mute);margin-top:5px}
+.tablechip{font-size:11px;letter-spacing:.16em;text-transform:uppercase;border:1px solid var(--line);border-radius:99px;padding:7px 12px;background:rgba(11,10,9,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.tablechip b{color:var(--gold2);font-weight:600}
 
-  /* cinematic scenes */
-  .scene{position:relative;height:260vh}
-  .stage{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;grid-template-rows:1fr auto}
-  .stage .glow{position:absolute;inset:0;pointer-events:none}
-  .giant{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-family:var(--serif);font-weight:800;font-size:clamp(86px,30vw,300px);line-height:.8;
-    letter-spacing:-3px;white-space:nowrap;color:transparent;background:linear-gradient(180deg,rgba(246,231,196,.95),rgba(227,176,98,.55));-webkit-background-clip:text;background-clip:text;
-    opacity:0;pointer-events:none;will-change:transform,opacity}
-  .art{position:relative;align-self:center;justify-self:center;width:min(100%,560px);margin-top:56px;z-index:2}
-  .art svg{width:100%;height:auto;overflow:visible}
-  .art video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .copy{position:relative;z-index:3;padding:0 22px calc(26px + var(--safe-b));background:linear-gradient(0deg,var(--bg) 55%,transparent)}
-  .copy .no{font-family:var(--serif);font-style:italic;color:var(--terra-2);font-size:30px}
-  .copy .no small{font-family:var(--sans);font-style:normal;font-size:11.5px;color:var(--dim);letter-spacing:2px;margin-left:8px;text-transform:uppercase}
-  .copy h2{font-family:var(--serif);font-weight:400;font-size:clamp(34px,9.5vw,64px);line-height:1;margin:6px 0 10px;letter-spacing:-.5px}
-  .copy h2 em{display:block;font-style:italic;color:var(--gold)}
-  .copy p{color:var(--muted);font-size:15px;line-height:1.55;margin:0 0 14px;max-width:520px}
-  .copy .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-  .copy .price{font-size:22px;font-weight:800}
-  .copy .step{font-size:12px;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;font-weight:700;margin-bottom:6px;min-height:15px;transition:opacity .3s}
-  .reveal{opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}
-  .reveal.on{opacity:1;transform:none}
-  .addbtn{border:0;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:800;font-size:14.5px;height:44px;padding:0 18px}
-  .addbtn.in{background:var(--terra);color:#fff}
-  .mark{display:inline-grid;place-items:center;width:15px;height:15px;border:1.5px solid currentColor;border-radius:3px;flex:none;vertical-align:-2px}
-  .mark::after{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-  .mark.v{color:var(--veg)} .mark.n{color:var(--nonveg)} .mark.n::after{border-radius:0;width:0;height:0;background:none;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:7px solid currentColor}
-  .mark.e{color:var(--egg)}
-  .progress{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:5}
-  .progress i{width:3px;height:22px;border-radius:2px;background:var(--line);overflow:hidden;position:relative}
-  .progress i b{position:absolute;left:0;right:0;top:0;height:0;background:var(--gold)}
+/* ---------- intro ---------- */
+#intro{position:relative;height:100svh;min-height:560px;display:flex;flex-direction:column;justify-content:flex-end;padding:0 16px calc(92px + env(safe-area-inset-bottom));overflow:hidden}
+#intro .glow{position:absolute;left:50%;top:38%;width:130vmax;height:130vmax;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(217,165,90,.16),rgba(217,165,90,.04) 45%,transparent 70%);pointer-events:none}
+#intro .hero{position:absolute;left:50%;top:40%;width:min(78vw,52svh,560px);transform:translate(-50%,-50%)}
+#intro .hero img{width:100%;filter:drop-shadow(0 40px 60px rgba(0,0,0,.8))}
+#intro .kick{font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;position:relative}
+#intro h1{font:400 clamp(44px,12vw,112px)/.92 var(--serif);letter-spacing:-.03em;position:relative;max-width:12ch}
+#intro h1 em{font-style:italic;color:var(--gold2)}
+#intro p{color:var(--mute);max-width:34ch;margin-top:16px;position:relative}
+.hint{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px;align-items:center;font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--mute)}
+.hint i{display:block;width:1px;height:28px;background:linear-gradient(var(--gold),transparent);animation:drip 1.8s ease-in-out infinite;transform-origin:top}
+@keyframes drip{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity 1s ease,transform 1.2s cubic-bezier(.2,.7,.1,1)}
+.ready .reveal{opacity:1;transform:none}
+.ready .reveal.d2{transition-delay:.15s}.ready .reveal.d3{transition-delay:.3s}.ready .reveal.d4{transition-delay:.45s}
 
-  /* idle motion (layered under scroll motion) */
-  .bob{animation:bob 3.6s ease-in-out infinite}
-  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-  .smoke{fill:none;stroke:rgba(246,231,196,.45);stroke-width:5;stroke-linecap:round;filter:url(#soft);animation:smoke 3.4s ease-in infinite;opacity:0}
-  @keyframes smoke{0%{transform:translateY(10px);opacity:0}25%{opacity:.75}100%{transform:translateY(-70px);opacity:0}}
-  .ember{animation:ember 2.6s ease-out infinite;opacity:0}
-  @keyframes ember{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx,10px),-120px);opacity:0}}
-  .flame{animation:flicker .18s ease-in-out infinite alternate;transform-origin:50% 100%;transform-box:fill-box}
-  @keyframes flicker{from{transform:scaleY(1) skewX(0)}to{transform:scaleY(1.08) skewX(2deg)}}
-  .bubble{animation:rise 2.8s linear infinite;opacity:0}
-  @keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.85}100%{transform:translateY(-150px);opacity:0}}
+/* ---------- reel (sticky stage) ---------- */
+#reel{position:relative}
+#stage{position:sticky;top:0;height:100svh;overflow:hidden;margin-bottom:-100svh;z-index:1;contain:strict}
+.spacer{height:170svh}
+.spacer.last{height:210svh}
+#stage .floor{position:absolute;inset:0;background:radial-gradient(ellipse 70% 45% at var(--fx,50%) 62%,rgba(160,110,50,.14),transparent 70%);pointer-events:none}
+.scene{position:absolute;inset:0;visibility:hidden;pointer-events:none}
+.scene.on{visibility:visible}
+.word{position:absolute;left:50%;top:var(--wy,34%);transform:translate(-50%,-50%);font:800 clamp(96px,30vw,360px)/.8 var(--serif);font-variation-settings:'opsz' 144;letter-spacing:-.05em;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(240,201,138,.22);will-change:transform,opacity}
+.dish{position:absolute;left:var(--cx,50%);top:var(--cy,43%);width:var(--bw);height:var(--bh);transform:translate(-50%,-50%);will-change:transform}
+.dish .lay{position:absolute;will-change:transform,opacity,filter}
+.dish .lay img{width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.dish .shadow{position:absolute;left:8%;right:8%;bottom:-2%;height:16%;background:radial-gradient(closest-side,rgba(0,0,0,.85),transparent);filter:blur(6px)}
+.dish .sheen{position:absolute;inset:-10%;mix-blend-mode:soft-light;background:radial-gradient(circle at var(--lx,30%) var(--ly,30%),rgba(255,236,200,.75),transparent 38%);opacity:0;pointer-events:none;-webkit-mask:var(--mask);mask:var(--mask)}
+.dish.full{left:50%!important;top:50%!important;width:100%!important;height:100%!important}
+.film{position:absolute;inset:0}
+.film canvas{width:100%;height:100%;object-fit:cover;display:block}
+.dish:not(.full) .film{border-radius:6px;overflow:hidden;-webkit-mask:radial-gradient(ellipse 58% 58% at 50% 50%,#000 45%,transparent 84%);mask:radial-gradient(ellipse 58% 58% at 50% 50%,#000 45%,transparent 84%)}
+.full .film:after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(11,10,9,.85),transparent 22%,transparent 45%,rgba(11,10,9,.75) 68%,var(--bg) 96%)}
+.steam{position:absolute;opacity:0;pointer-events:none;-webkit-mask:radial-gradient(closest-side,#000 35%,transparent);mask:radial-gradient(closest-side,#000 35%,transparent)}
+.steam canvas{width:100%;height:100%;display:block}
+.crumbs{position:absolute;inset:0;pointer-events:none}
+.crumbs i{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:var(--c);opacity:0;filter:blur(var(--b))}
 
-  /* menu */
-  .menu{position:relative;background:var(--bg2);border-top:1px solid var(--line);padding:26px 0 140px}
-  .menu header{padding:0 18px}
-  .menu h2{font-family:var(--serif);font-weight:400;font-size:40px;margin:0 0 4px}
-  .menu header p{color:var(--muted);margin:0 0 16px;font-size:14px}
-  .tabs{display:flex;gap:6px;padding:0 18px;margin-bottom:12px}
-  .tabs button{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:800;font-size:14.5px;color:var(--muted)}
-  .tabs button.on{background:var(--terra);border-color:var(--terra);color:#fff}
-  .tools{display:flex;gap:8px;padding:0 18px;margin-bottom:10px}
-  .tools input{flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:inherit;font-size:15px}
-  .tools input:focus{outline:none;border-color:var(--gold)}
-  .vegtgl{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:13.5px;white-space:nowrap}
-  .vegtgl.on{border-color:var(--veg);color:#8be09a}
-  .chips{position:sticky;top:58px;z-index:20;display:flex;gap:6px;overflow-x:auto;padding:10px 18px;background:rgba(23,17,13,.96);backdrop-filter:blur(6px);scrollbar-width:none;border-bottom:1px solid var(--line)}
-  .chips::-webkit-scrollbar{display:none}
-  .chips button{flex:none;height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:transparent;font-weight:700;font-size:13px;color:var(--muted)}
-  .chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-  .sec{padding:18px 18px 4px;scroll-margin-top:112px}
-  .sec h3{font-family:var(--serif);font-weight:600;font-size:24px;margin:0 0 6px;display:flex;align-items:baseline;gap:8px}
-  .sec h3 small{font-family:var(--sans);font-size:12px;color:var(--dim);font-weight:600}
-  .dish{display:grid;grid-template-columns:1fr auto;gap:12px;padding:14px 0;border-bottom:1px dashed var(--line)}
-  .dish:last-child{border-bottom:0}
-  .dish b{font-size:16px;font-weight:700;display:flex;gap:8px;align-items:flex-start;line-height:1.3}
-  .dish .sig{font-size:10.5px;font-weight:800;letter-spacing:1px;color:var(--gold);border:1px solid rgba(227,176,98,.45);border-radius:999px;padding:1px 7px;margin-left:4px;white-space:nowrap;align-self:center}
-  .dish p{color:var(--muted);font-size:13.5px;line-height:1.5;margin:5px 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .dish p.open{-webkit-line-clamp:unset}
-  .dish .pr{font-weight:800;font-size:15px}
-  .dish .pr small{color:var(--dim);font-weight:600;font-size:12px}
-  .dish .act{align-self:center}
-  .add{min-width:78px;height:38px;border-radius:10px;border:1.5px solid var(--terra);background:transparent;color:var(--terra-2);font-weight:800;font-size:14px}
-  .stepper{display:flex;align-items:center;height:38px;border-radius:10px;background:var(--terra);color:#fff}
-  .stepper button{width:34px;height:100%;border:0;background:none;font-size:18px;font-weight:700}
-  .stepper b{min-width:18px;text-align:center}
-  .empty{color:var(--muted);padding:30px 18px}
-  .foot{color:var(--dim);font-size:12px;text-align:center;padding:24px 18px 0;line-height:1.6}
+.card{position:absolute;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:440px;opacity:0;transform:translateY(18px);pointer-events:none}
+.card.live{pointer-events:auto}
+.card .num{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);display:flex;gap:10px;align-items:center}
+.card .num:after{content:'';flex:0 0 36px;height:1px;background:var(--gold);opacity:.6}
+.card h2{font:400 clamp(30px,8.4vw,52px)/1 var(--serif);letter-spacing:-.02em;margin:10px 0 8px}
+.card h2 em{font-style:italic;color:var(--gold2)}
+.card p{color:var(--mute);font-size:14px;max-width:38ch}
+.card .row{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.price{font:600 20px/1 var(--serif);font-feature-settings:'tnum'}
+.price small{font:500 11px var(--sans);color:var(--mute);letter-spacing:.06em;margin-left:4px}
+.price.tbc{font:500 12px var(--sans);color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+.add{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--gold);color:var(--gold2);border-radius:99px;padding:10px 18px;font-weight:600;font-size:13px;letter-spacing:.04em;transition:background .2s,color .2s}
+.add:hover,.add:active{background:var(--gold);color:#140e06}
+.add.small{padding:7px 13px;font-size:12px}
+.vg{display:inline-block;width:12px;height:12px;border:1.5px solid var(--nonveg);border-radius:2px;position:relative;flex:none}
+.vg:after{content:'';position:absolute;inset:2px;border-radius:50%;background:var(--nonveg)}
+.vg.v{border-color:var(--veg)}.vg.v:after{background:var(--veg)}
 
-  /* order tray & sheets */
-  .tray{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--safe-b));z-index:45;display:flex;align-items:center;gap:12px;height:58px;padding:0 8px 0 18px;border:0;
-    border-radius:16px;background:var(--terra);color:#fff;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .3s}
-  .tray.hide{transform:translateY(140%)}
-  .tray span{flex:1;text-align:left;font-size:15px}
-  .tray em{font-style:normal;background:rgba(0,0,0,.18);border-radius:10px;padding:9px 13px}
-  .veil{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
-  .sheet{width:min(560px,100%);max-height:88svh;overflow:auto;background:var(--bg2);border-radius:20px 20px 0 0;padding:20px 18px calc(22px + var(--safe-b));border-top:1px solid var(--line)}
-  .sheet h3{font-family:var(--serif);font-weight:600;font-size:24px;margin:0 0 4px}
-  .sheet .sub{color:var(--muted);font-size:13.5px;margin:0 0 14px}
-  .line{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
-  .line small{display:block;color:var(--dim);font-size:12px}
-  .opt{display:flex;justify-content:space-between;align-items:center;width:100%;height:52px;padding:0 14px;margin-bottom:8px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700}
-  .sheet textarea{width:100%;min-height:64px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 12px;font:inherit;font-size:14px;margin:12px 0}
-  .wide{width:100%;height:52px;border-radius:14px;border:0;background:var(--terra);color:#fff;font-weight:800;font-size:16px}
-  .wide.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);margin-top:8px}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .grid2 button{height:76px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-  .grid2 button span{font-size:22px}
-  .toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:80;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;padding:11px 16px;border-radius:12px;max-width:calc(100vw - 32px);box-shadow:0 8px 30px rgba(0,0,0,.4)}
-  .sent{background:var(--teal);border-radius:14px;padding:14px;margin:0 0 14px;font-size:14px;line-height:1.5}
-  .sent b{display:block;font-size:15px}
+.rail{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:3}
+.rail button{width:6px;height:6px;border-radius:99px;background:rgba(244,237,226,.25);transition:height .4s,background .4s;padding:0}
+.rail button.on{height:26px;background:var(--gold)}
+.rail button:before{content:'';display:block;position:relative;inset:-10px;width:26px;height:calc(100% + 20px);margin-left:-10px;margin-top:-10px}
+.grain{position:fixed;inset:-50%;z-index:30;pointer-events:none;opacity:.07;background-size:180px;animation:grain 1s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-5%,3%)}40%{transform:translate(4%,-4%)}60%{transform:translate(-3%,5%)}80%{transform:translate(5%,2%)}}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 85% 75% at 50% 45%,transparent 55%,rgba(0,0,0,.75))}
 
-  @media (min-width:900px){
-    .bar{padding:16px 32px}
-    .intro{padding:120px 8vw 70px}
-    .introphoto{inset:0 0 0 auto;width:52%;height:100%;object-position:50% 40%}
-    .intro::before{background:linear-gradient(90deg,var(--bg) 46%,rgba(14,11,9,.55) 60%,rgba(14,11,9,.1) 85%)}
-    .art canvas{max-height:78vh}
-    .strip{padding:0 8vw 6px;scroll-padding:0 8vw}.kitchen h2,.kitchen p{margin-left:8vw}
-    .stage{grid-template-columns:minmax(320px,0.9fr) 1.1fr;grid-template-rows:1fr}
-    .copy{grid-column:1;grid-row:1;align-self:center;background:none;padding:0 0 0 8vw}
-    .art{grid-column:2;grid-row:1;margin-top:40px}
-    .giant{top:auto;bottom:6%;left:62%}
-    .menu{display:grid;grid-template-columns:1fr;max-width:860px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}
-  }
-  @media (prefers-reduced-motion:reduce){
-    .bob,.smoke,.ember,.flame,.bubble,.scrollhint i{animation:none!important}
-    .scene{height:auto}.stage{position:relative;height:auto;min-height:100svh}
-  }
+/* ---------- menu ---------- */
+#menu{position:relative;z-index:2;background:var(--bg);padding:72px 16px calc(120px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+#menu .in{max-width:760px;margin:0 auto}
+#menu .kick{font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold)}
+#menu h2{font:400 clamp(36px,9vw,64px)/1 var(--serif);letter-spacing:-.02em;margin:10px 0 8px}
+#menu .lede{color:var(--mute);max-width:46ch}
+.tabs{display:flex;gap:8px;margin:26px 0 8px}
+.tabs button{border:1px solid var(--line);border-radius:99px;padding:8px 16px;font-size:13px;color:var(--mute)}
+.tabs button.on{border-color:var(--gold);color:var(--ink);background:rgba(217,165,90,.1)}
+.item{display:grid;grid-template-columns:88px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--line);align-items:center}
+.item .ph{width:88px;height:88px;border-radius:14px;background:radial-gradient(circle at 50% 60%,#2a2219,#120f0c 70%);display:grid;place-items:center;overflow:hidden;cursor:pointer}
+.item .ph img{width:92%;height:92%;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))}
+.item h3{font:500 17px/1.25 var(--serif);display:flex;gap:8px;align-items:baseline}
+.item h3 .vg{transform:translateY(1px)}
+.item p{color:var(--mute);font-size:13px;margin:3px 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.item .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.item .price{font-size:16px}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--gold);border-radius:99px}
+.qty button{width:32px;height:32px;color:var(--gold2);font-size:18px}
+.qty b{min-width:18px;text-align:center;font-size:13px}
+.note{margin-top:26px;padding:16px;border:1px dashed var(--line);border-radius:14px;color:var(--mute);font-size:13px}
+.note b{color:var(--ink);font-weight:600}
+.foot{margin-top:40px;color:var(--dim);font-size:12px;text-align:center}
+
+/* ---------- dock, sheets ---------- */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(11,10,9,.85) 40%);pointer-events:none}
+.dock>*{pointer-events:auto}
+.dock button{height:48px;border-radius:99px;font-weight:600;font-size:14px}
+#waiterBtn{padding:0 18px;border:1px solid var(--line);background:rgba(20,17,14,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#menuBtn{padding:0 18px;border:1px solid var(--line);background:rgba(20,17,14,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#tray{flex:1;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 20px;background:var(--gold);color:#140e06}
+#tray span b{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:99px;background:#140e06;color:var(--gold2);font-size:12px;margin-right:8px}
+#tray i{font-style:normal;background:rgba(20,14,6,.12);border-radius:99px;padding:8px 14px}
+#tray.bump{animation:bump .4s}
+@keyframes bump{40%{transform:scale(1.04)}}
+#layer{position:fixed;inset:0;z-index:50}
+#layer:empty{display:none}
+#layer .bd{position:absolute;inset:0;background:rgba(0,0,0,.6);animation:fade .25s}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:86svh;overflow:auto;background:#15120f;border-radius:22px 22px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));animation:up .35s cubic-bezier(.2,.8,.2,1);max-width:560px;margin:0 auto;border:1px solid var(--line);border-bottom:0}
+@keyframes up{from{transform:translateY(100%)}}@keyframes fade{from{opacity:0}}
+.sheet h3{font:500 24px/1.15 var(--serif)}
+.sheet .sub{color:var(--mute);font-size:13px;margin:6px 0 16px}
+.line{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.line .n{flex:1}.line .n small{display:block;color:var(--mute);font-size:12px}
+.tot{display:flex;justify-content:space-between;padding:14px 0 4px;font-weight:600}
+.wide{display:block;width:100%;height:50px;border-radius:99px;background:var(--gold);color:#140e06;font-weight:700;margin-top:14px}
+.wide.ghost{background:none;border:1px solid var(--line);color:var(--ink);font-weight:500}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2 button{border:1px solid var(--line);border-radius:16px;padding:18px 10px;display:flex;flex-direction:column;gap:6px;align-items:center;font-size:13px}
+.grid2 button span{font-size:24px}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:55;background:#f4ede2;color:#140e06;padding:11px 16px;border-radius:12px;font-size:13px;font-weight:500;width:max-content;max-width:calc(100vw - 32px);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+
+@media (min-width:900px){
+  .card{left:6vw;bottom:auto;top:50%;transform:translateY(-50%);max-width:400px}
+  #stage{--cx:62%;--cy:50%}
+  #intro{padding-left:6vw}
+  #intro .hero{left:64%;top:48%;width:min(46vw,72svh,640px)}
+  .dock{justify-content:flex-end}
+  #tray{flex:0 0 340px}
+}
+@media (prefers-reduced-motion:reduce){
+  .grain,.hint i{animation:none}
+}
 </style>
 </head>
 <body>
-<header class="bar">
+<div id="loader" role="status" aria-live="polite"><div class="count"><span id="pct">0</span><small>%</small></div><div class="lbl">Setting your table</div><div class="bar" id="bar"></div></div>
+
+<header class="top">
   <div class="brand">Forefathers<small>Jubilee Hills</small></div>
-  <span class="table" id="tableTag">Table IN-2</span>
-  <button class="waiter" id="waiterBtn" aria-label="Call waiter">🔔 <span>Waiter</span></button>
+  <div class="tablechip">Table <b id="tableNo">7</b></div>
 </header>
 
-<section class="intro" id="top">
-  <img class="introphoto" src="media/photos/p10.jpg" alt="A Forefathers chef holding a bowl of biryani">
-  <div class="kicker">Welcome to your table</div>
-  <h1>Good food,<br><em>slow told.</em></h1>
-  <p>Rustic corners and recipes from another era, cooked for today. Scroll to watch tonight's signatures come together, then order straight from your table. No app, no sign-up.</p>
-  <div class="cta"><a class="btn pri" href="#s1">Tonight's signatures</a><a class="btn" href="#menu">Full menu</a></div>
-  <div class="scrollhint" aria-hidden="true">Scroll<i></i></div>
+<section id="intro" aria-label="Welcome">
+  <div class="glow"></div>
+  <div class="hero reveal"><img src="media/cut/biryani-bowl.webp" alt=""></div>
+  <div class="kick reveal d2">Tonight at your table</div>
+  <h1 class="reveal d3">Cooked the <em>old way.</em></h1>
+  <p class="reveal d4">Scroll to see what's coming out of the kitchen, then order from right here.</p>
+  <div class="hint"><i></i>Scroll</div>
 </section>
 
-<div id="scenes"></div>
-
-<section class="kitchen" id="kitchen" aria-label="From our kitchen">
-  <h2>From the Forefathers kitchen</h2><p>Swipe through a few of tonight's plates.</p>
-  <div class="strip" id="strip"></div>
+<section id="reel" aria-label="Tonight's plates">
+  <div id="stage"><div class="floor"></div><div class="vignette"></div><nav class="rail" id="rail" aria-label="Jump to a dish"></nav></div>
 </section>
 
-<section class="menu" id="menu" aria-label="Menu">
-  <header><h2>The menu</h2><p>Tap Add, then send your order to the kitchen. Government taxes as applicable.</p></header>
-  <div class="tabs" role="tablist">
-    <button data-g="kitchen" class="on" role="tab">Kitchen</button><button data-g="bar" role="tab">Bar</button><button data-g="cafe" role="tab">Café</button>
+<section id="menu" aria-label="Menu">
+  <div class="in">
+    <div class="kick">The table menu</div>
+    <h2>Order from your seat</h2>
+    <p class="lede">Tap add, then send it to the kitchen. Your server sees the order with your table number.</p>
+    <div class="tabs" role="tablist"><button class="on" data-tab="kitchen" role="tab">Kitchen</button><button data-tab="bar" role="tab">Bar</button></div>
+    <div id="list"></div>
+    <div class="note"><b>Preview menu.</b> This demo shows a few of tonight's plates. The live version carries the full Forefathers menu, with prices synced from the restaurant's billing system.</div>
+    <div class="foot">Concept by Avenza Technologies · Photography: Forefathers</div>
   </div>
-  <div class="tools"><input type="search" id="q" placeholder="Search dishes, drinks…" aria-label="Search the menu"><button class="vegtgl" id="vegBtn" aria-pressed="false"><span class="mark v"></span>Veg only</button></div>
-  <nav class="chips" id="chips" aria-label="Sections"></nav>
-  <div id="list"></div>
-  <div class="foot">Prices in ₹. Government taxes as applicable. Please tell your server about allergies.<br>Table menu concept by Avenza Technologies: a demo, orders are not sent.</div>
 </section>
 
-<button class="tray hide" id="tray"><span id="trayTxt">Your order</span><em>View order</em></button>
+<div class="dock">
+  <button id="waiterBtn" aria-label="Call your server">Call server</button>
+  <button id="menuBtn" hidden>Menu</button>
+  <button id="tray" hidden><span><b id="trayN">0</b>Your order</span><i id="trayT">View</i></button>
+</div>
 <div id="layer"></div>
-<div class="toast" id="toast" hidden></div>
+<div id="toast" hidden role="status"></div>
+<div class="grain" aria-hidden="true"></div>
 
-<!-- ===== artwork: ingredient symbols (centered on 0,0) ===== -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <filter id="soft"><feGaussianBlur stdDeviation="2.2"/></filter>
-    <filter id="glowf" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
-    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".55"/></filter>
-    <linearGradient id="gTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd29a"/><stop offset="1" stop-color="#f29a4c"/></linearGradient>
-    <linearGradient id="gL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ec8a3c"/><stop offset="1" stop-color="#c65a1f"/></linearGradient>
-    <linearGradient id="gR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d16d2a"/><stop offset="1" stop-color="#a5441a"/></linearGradient>
-    <linearGradient id="gRed" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a4a"/><stop offset="1" stop-color="#a3150f"/></linearGradient>
-    <linearGradient id="gGreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7bd35a"/><stop offset="1" stop-color="#2a7a1c"/></linearGradient>
-    <linearGradient id="gYellow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe15a"/><stop offset="1" stop-color="#d79a00"/></linearGradient>
-    <linearGradient id="gLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6fcf5c"/><stop offset="1" stop-color="#22702a"/></linearGradient>
-    <linearGradient id="gMeat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8612c"/><stop offset=".6" stop-color="#7a3313"/><stop offset="1" stop-color="#4a1d08"/></linearGradient>
-    <linearGradient id="gCopper" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6e2a10"/><stop offset=".25" stop-color="#c9682f"/><stop offset=".45" stop-color="#f3a76b"/><stop offset=".6" stop-color="#c46030"/><stop offset="1" stop-color="#5a210c"/></linearGradient>
-    <linearGradient id="gSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f2f2"/><stop offset=".5" stop-color="#9aa0a6"/><stop offset="1" stop-color="#5b6168"/></linearGradient>
-    <linearGradient id="gSoup" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0a04a"/><stop offset="1" stop-color="#c2561c"/></linearGradient>
-    <linearGradient id="gGin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6f7c8" stop-opacity=".85"/><stop offset="1" stop-color="#9fd27a" stop-opacity=".9"/></linearGradient>
-    <radialGradient id="gMomo" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fffaf0"/><stop offset=".7" stop-color="#efe2c8"/><stop offset="1" stop-color="#c9b48d"/></radialGradient>
-    <radialGradient id="gEmber" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff2b0"/><stop offset=".4" stop-color="#ff9a2e"/><stop offset="1" stop-color="#ff5a00" stop-opacity="0"/></radialGradient>
-    <radialGradient id="gPlate" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#3a332e"/><stop offset="1" stop-color="#16120f"/></radialGradient>
-
-    <symbol id="paneer" viewBox="-34 -34 68 68" overflow="visible">
-      <path d="M0-28 27-14 0 0-27-14Z" fill="url(#gTop)"/><path d="M-27-14 0 0v28l-27-14Z" fill="url(#gL)"/><path d="M0 0 27-14v28L0 28Z" fill="url(#gR)"/>
-      <g fill="#4a1b07" opacity=".75"><ellipse cx="-6" cy="-15" rx="6" ry="2.4"/><ellipse cx="9" cy="-19" rx="4" ry="1.6"/><ellipse cx="-16" cy="4" rx="3" ry="5" transform="rotate(25 -16 4)"/><ellipse cx="15" cy="6" rx="3" ry="6" transform="rotate(-25 15 6)"/></g>
-      <path d="M0-28 27-14" stroke="#ffe2b8" stroke-width="1.5" opacity=".7"/>
-    </symbol>
-    <symbol id="pep-r" viewBox="-30 -30 60 60" overflow="visible"><path d="M-22-18Q0-26 22-18 26 0 22 18Q0 26-22 18-26 0-22-18Z" fill="url(#gRed)"/><path d="M-14-14Q0-19 13-14" stroke="#fff" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-18 10q2 8 10 9" stroke="#3a0602" stroke-opacity=".5" stroke-width="2" fill="none"/></symbol>
-    <symbol id="pep-g" viewBox="-30 -30 60 60" overflow="visible"><path d="M-22-18Q0-26 22-18 26 0 22 18Q0 26-22 18-26 0-22-18Z" fill="url(#gGreen)"/><path d="M-14-14Q0-19 13-14" stroke="#fff" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
-    <symbol id="pep-y" viewBox="-30 -30 60 60" overflow="visible"><path d="M-22-18Q0-26 22-18 26 0 22 18Q0 26-22 18-26 0-22-18Z" fill="url(#gYellow)"/><path d="M-14-14Q0-19 13-14" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
-    <symbol id="onion" viewBox="-30 -30 60 60" overflow="visible"><path d="M-24 8Q-20-22 0-24 20-22 24 8 14-6 0-7-14-6-24 8Z" fill="#a8457a"/><path d="M-17 6Q-13-14 0-15 13-14 17 6 9-1 0-2-9-1-17 6Z" fill="#f6e3ef"/><path d="M-10 4Q-7-6 0-7 7-6 10 4" stroke="#c97aa6" stroke-width="1.5" fill="none"/></symbol>
-    <symbol id="ring" viewBox="-30 -30 60 60" overflow="visible"><ellipse rx="22" ry="16" fill="none" stroke="#b3528a" stroke-width="5"/><ellipse rx="22" ry="16" fill="none" stroke="#f9e8f1" stroke-width="2" stroke-dasharray="6 5"/></symbol>
-    <symbol id="chili-r" viewBox="-40 -20 80 40" overflow="visible"><path d="M-30 2Q-10-14 22-6 30-3 34 2 18 2 0 8-18 12-30 2Z" fill="url(#gRed)"/><path d="M22-6q8-8 14-6" stroke="#3d8a2a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M-14-3Q4-9 18-5" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none"/></symbol>
-    <symbol id="chili-g" viewBox="-40 -20 80 40" overflow="visible"><path d="M-30 2Q-10-14 22-6 30-3 34 2 18 2 0 8-18 12-30 2Z" fill="url(#gGreen)"/><path d="M22-6q8-8 14-6" stroke="#2c6a20" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M-14-3Q4-9 18-5" stroke="#fff" stroke-opacity=".45" stroke-width="2" fill="none"/></symbol>
-    <symbol id="leaf" viewBox="-30 -20 60 40" overflow="visible"><path d="M-26 0Q-6-18 26 0-6 18-26 0Z" fill="url(#gLeaf)"/><path d="M-22 0H22" stroke="#bff0a8" stroke-width="1.6" opacity=".8"/><path d="M-6 0-12-7M2 0-4-8M10 0 4-7M-6 0-12 7M2 0-4 8M10 0 4 7" stroke="#bff0a8" stroke-width="1" opacity=".6"/></symbol>
-    <symbol id="cori" viewBox="-24 -24 48 48" overflow="visible"><g fill="url(#gLeaf)"><circle cx="-8" cy="-4" r="9"/><circle cx="8" cy="-4" r="9"/><circle cx="0" cy="-14" r="9"/></g><path d="M0 18V-8" stroke="#3b8a2c" stroke-width="2.5"/></symbol>
-    <symbol id="lemon" viewBox="-30 -20 60 40" overflow="visible"><path d="M-26 4A26 22 0 0 1 26 4Z" fill="#f2d21b"/><path d="M-21 4A21 17 0 0 1 21 4Z" fill="#fbf0a2"/><path d="M0 4V-13M0 4-12-9M0 4 12-9M0 4-19-2M0 4 19-2" stroke="#f2d21b" stroke-width="1.5"/></symbol>
-    <symbol id="chutney" viewBox="-36 -24 72 48" overflow="visible"><ellipse cy="6" rx="32" ry="14" fill="#2a2622"/><ellipse cy="0" rx="32" ry="12" fill="#45403a"/><ellipse cy="0" rx="26" ry="9" fill="#5fb04a"/><ellipse cx="-6" cy="-2" rx="8" ry="2.5" fill="#a5e08c" opacity=".7"/></symbol>
-    <symbol id="rice" viewBox="-6 -10 12 20" overflow="visible"><ellipse rx="3.2" ry="9" fill="#fffdf5"/><ellipse cx="-1" cy="-2" rx="1" ry="5" fill="#fff" opacity=".9"/></symbol>
-    <symbol id="rice-s" viewBox="-6 -10 12 20" overflow="visible"><ellipse rx="3.2" ry="9" fill="#ffb53a"/></symbol>
-    <symbol id="meat" viewBox="-30 -26 60 52" overflow="visible"><path d="M-24-6Q-20-22 0-20 22-22 24-4 26 14 6 18-18 22-24 8Z" fill="url(#gMeat)"/><path d="M-12-12Q0-16 12-12" stroke="#e0915a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/><circle cx="8" cy="4" r="2" fill="#2e0f03" opacity=".6"/></symbol>
-    <symbol id="birista" viewBox="-24 -16 48 32" overflow="visible"><path d="M-20 4Q-10-12 0 0 10 12 20-4" stroke="#8a4512" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-20 4Q-10-12 0 0" stroke="#d48a3a" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
-    <symbol id="anise" viewBox="-26 -26 52 52" overflow="visible"><g fill="#6b3416"><path d="M0-2 6-22 0-24-6-22Z" transform="rotate(0)"/><path d="M0-2 6-22 0-24-6-22Z" transform="rotate(45)"/><path d="M0-2 6-22 0-24-6-22Z" transform="rotate(90)"/><path d="M0-2 6-22 0-24-6-22Z" transform="rotate(135)"/><path d="M0-2 6-22 0-24-6-22Z" transform="rotate(180)"/><path d="M0-2 6-22 0-24-6-22Z" transform="rotate(225)"/><path d="M0-2 6-22 0-24-6-22Z" transform="rotate(270)"/><path d="M0-2 6-22 0-24-6-22Z" transform="rotate(315)"/></g><circle r="5" fill="#8c4a22"/><g fill="#c98a4a"><circle cy="-13" r="2"/><circle cx="13" r="2"/><circle cy="13" r="2"/><circle cx="-13" r="2"/></g></symbol>
-    <symbol id="cardamom" viewBox="-14 -20 28 40" overflow="visible"><ellipse rx="9" ry="16" fill="#8fb25a"/><path d="M0-15V15M-5-12Q-8 0-5 12M5-12Q8 0 5 12" stroke="#5e7d34" stroke-width="1.3" fill="none"/></symbol>
-    <symbol id="bay" viewBox="-34 -14 68 28" overflow="visible"><path d="M-30 0Q-4-14 30 0-4 14-30 0Z" fill="#7d8a3c"/><path d="M-26 0H26" stroke="#c9d38a" stroke-width="1.2"/></symbol>
-    <symbol id="cinnamon" viewBox="-30 -10 60 20" overflow="visible"><rect x="-28" y="-7" width="56" height="14" rx="5" fill="#8a4a24"/><path d="M-28-2H28M-28 3H28" stroke="#5e2c10" stroke-width="1.2"/><ellipse cx="28" rx="4" ry="7" fill="#b9733f"/></symbol>
-    <symbol id="momo" viewBox="-34 -34 68 68" overflow="visible"><path d="M-28 14Q-30-6-12-18 0-30 12-18 30-6 28 14 0 24-28 14Z" fill="url(#gMomo)" filter="url(#shadow)"/><path d="M0-26V-8M-10-20Q-6-10-2-8M10-20Q6-10 2-8M-18-12Q-10-6-4-6M18-12Q10-6 4-6" stroke="#cdb994" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="-10" cy="2" rx="7" ry="4" fill="#fff" opacity=".55"/></symbol>
-    <symbol id="sesame" viewBox="-4 -6 8 12" overflow="visible"><path d="M0-5Q4 0 0 5-4 0 0-5Z" fill="#f5e6c4"/></symbol>
-    <symbol id="peanut" viewBox="-14 -9 28 18" overflow="visible"><path d="M-11-2Q-12-8-6-8-1-8 0-5 1-8 6-8 12-8 11-2 12 6 6 7 1 7 0 4-1 7-6 7-12 6-11-2Z" fill="#d9a35f"/><path d="M-6-4Q-2 0 0-2" stroke="#a8743a" stroke-width="1" fill="none"/></symbol>
-    <symbol id="ice" viewBox="-24 -24 48 48" overflow="visible"><rect x="-19" y="-19" width="38" height="38" rx="9" fill="#e9f8ff" fill-opacity=".55" stroke="#ffffff" stroke-opacity=".85" stroke-width="2"/><path d="M-11-12 0-14M-12-6V6" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/></symbol>
-    <symbol id="cucumber" viewBox="-26 -26 52 52" overflow="visible"><circle r="23" fill="#2f7a2a"/><circle r="19" fill="#d8f0b8"/><g fill="#b9dc8c"><ellipse cx="0" cy="-7" rx="2" ry="4"/><ellipse cx="6" cy="4" rx="2" ry="4" transform="rotate(120 6 4)"/><ellipse cx="-6" cy="4" rx="2" ry="4" transform="rotate(240 -6 4)"/></g></symbol>
-    <symbol id="ember" viewBox="-6 -6 12 12" overflow="visible"><circle r="5" fill="url(#gEmber)"/></symbol>
-  </defs>
-</svg>
-
-<script>const MENU=[{"n":"Soup","g":"kitchen","d":[["Laksa Soup (V/N) Asian","Aromatic coconut curry broth with noodles, fresh herbs, and a choice of chicken or prawns","v",[["",349.0]]],["Creamy Broccoli","Creamy Broccoli Soup Blended To Perfection, Served With Golden, Crispy Croutons,","v",[["",399.0]]],["Manchow Soup With Fried Noodle","","v",[["",349.0]]]]},{"n":"Salad","g":"kitchen","d":[["Desi Vegetable Salad / Chicken","Fresh garden vegetables tossed in an Indian lemon-chaat masala dressing","n",[["",499.0]]],["Vietnamese Honey Chilli Quinoa Salad","Colorful bell peppers, fresh green chili, and quinoa tossed in a honey chili lemon dressing.","v",[["",399.0]]],["Caesar Salad","Crisp romaine and iceberg lettuce with grilled chicken, confit garlic mayo, golden croutons, and delicate seasoning","n",[["",499.0]]],["Korean Avocado Salad","Creamy avocado and fresh lettuce tossed in a spicy-sweet Korean gochujang dressing","v",[["",399.0]]],["MUSK MELON","Water melon and orange and plum acharu with feta cheese and almond slice","v",[["",390.0]]],["Small Onion Plate","","v",[["",1.0]]],["Green Salad","","v",[["Small",180.0],["Full",380.0]]]]},{"n":"Appetizers","g":"kitchen","d":[["Classic Paneer Tikka","Timeless flavours of classic paneer tikka, served with tangy pickled onions & refreshing raw mango mint chutney.","v",[["",560.0]]],["Pan-Seared Broccoli","Broccoli-on roasted bell pepper romesco, finished with creamy garlic sauce , chilli flakes, almond flakes, red rogan & microgreens.","v",[["",560.0]]],["Salt & Pepper Cottage Cheese","Savour the bold flavours of wok-tossed cottage cheese seasoned with salt & pepper for a simple yet satisfying snack.","v",[["",460.0]]],["Mirpakaya Bombas","Diced bhaji chilli cooked with local spices and Amul cheese, served with tomato chutney and peanut chutney","v",[["",430.0]]],["Kung Pao Potato","Potato wedges tossed in a tangy kung pao sauce and topped with roasted cashews.","v",[["",430.0]]],["Mutton Seekh Kebab","Succulent minced lamb kebab, served with buttery achari pyaz & refreshing raw mango mint chutney","n",[["",680.0]]],["Ghee Roast Prawns","Indulge in succulent, ghee-roasted prawns, topped with cashew & tanuki crunch.","n",[["",640.0]]],["Techa Prawn","Delight in garlic prawns served with chilli peanut thecha & serve with butter pav","n",[["",590.0]]],["Koliwada Spiced Prawns","Spicy goodness of Koliwada spiced prawns served with prawn crackers, pickled mayo & mint chutney","n",[["",640.0]]],["Malvani Style Tawa Machi","Fresh fish marinated in authentic Malvani masala, coastal spices and herbs, pan-seared on a hot tawa until perfectly crisp and flavourful.","n",[["",699.0]]],["Kung Pao Chicken","Savour the bold flavours of kung pao chicken, tossed with crunchy vegetables & cashew nuts.","n",[["",570.0]]],["Murgh Malai Tikka","Good ol’ creamy murgh malai tikka, served with buttery emulsion, tangy achari pyaz, & raw mango.","v",[["",570.0]]],["Classic Chicken Tikka","Classic chicken tikka, served with buttery emulsion, tangy achari pyaz & refreshing raw mango mint chutney","n",[["",570.0]]],["Thai Chilli Chicken","Fiery flavours of Thai cuisine with our tantalising chicken, infused with aromatic Thai spices.","n",[["",570.0]]],["Pepper Fry Chicken","Relish in the flavours of pepper fry chicken, paired with bhaji chilli podi powder & mint chutney","n",[["",570.0]]],["Coriander Chicken","Tender chicken marinated in a zesty blend of fresh chilli & coriander paste.","n",[["",570.0]]],["Chicken 65","Spicy, marinated chicken fried to perfection & coated with tangy yoghurt","n",[["",570.0]]],["Andhra Chilli Chicken Bombas","Experience the explosion of flavours with tender Andhra chilli & chicken bombas, served with chive aioli","n",[["",570.0]]],["Bombay Tawa Andda","Served With Garlic Chutney","n",[["",390.0]]],["Andhra Style Andaa Chilly","","e",[["",390.0]]],["Paneer Shukka","SMALL PANEER CHUNKS TOSSED IN KOLAPURI MASALA SERVED WITH MINT CHUTNEY LACCHA PYAAZ","v",[["",560.0]]],["Chicken Shukka","SMALL CHICKEN CHUNKS TOSSED IN KOLAPURI MASALA SERVED WITH MINT CHUTNEY LACCHA PYAZ BUTTER PAO","v",[["",570.0]]],["Lose Prawns Shukka","LOSE PRWANS TOSSED COOKED IN KOLAPURI MASALA SERVED WITH CHUTNEY LACCHA PYAAZ BUTTER PAO","v",[["",640.0]]],["Mutton Shukka","SMALL MUTTON CHUNKS TOSSED IN KOLAPURI MASALA SEREVED WITH MINT CHUTNEY LACCHA PYAAZ BUTTER PAO","v",[["",680.0]]],["Burnt Garlic And Chilli Basil Paneer","","v",[["",560.0]]],["Spice Glazed Water Chestnut","","v",[["",430.0]]],["Bombay Style Chilli Paneer","","v",[["",560.0]]],["Nawabi Murgh Tikka","With Green Chilli Mayo & Onion Salad","n",[["",570.0]]],["MY VILLAGE TANDOORI CHICKEN","CHICKEN DRUMSTIC MARINATED WITH HOUSE SPICES AND COOKED ON TANDOOR","n",[["",620.0]]],["My Village tandoori Murrel Fish","Murrel fish marinated with house spice and cooked ON tandoor .","n",[["",640.0]]],["SALT & PEPPER CRISPY CORN","Golden Fried Corn Kernels tossed with crunchy bell peppers, Spring onions, and a fiery hit of cracked black peppers.","v",[["",430.0]]],["Gochujang Broccoli","Broccoli coated in spicy Gochujang yogurt, served with a sesame-garlic curd dip.","v",[["",499.0]]],["Grilled Pineapple & Cheese","Honey-chilli glazed grilled pineapple served with a refreshing mint-chilli curd dip.","v",[["",449.0]]],["Herb Grilled Mushroom","Smoky herb-marinated grilled mushrooms served with mint-coriander chutney.","v",[["",489.0]]],["Cottage Cheese Iguru","Soft paneer cubes cooked Andhra-style with local spices and fresh curry leaves.","v",[["",479.0]]],["Mala Tofu","Asian-style tofu tossed in chilli and garlic oil and roasted almond flakes.","v",[["",375.0]]],["Asian Style Banana Stem","Deep-fried banana stem tossed in sriracha-plum sauce and spicy chilli oil.","v",[["",399.0]]],["Wok-Tossed Potato","• Crispy golden potatoes tossed in hot and tangy Asian spices.","v",[["",399.0]]],["Tri-Mushroom Sesame Chilli","Button and wild mushrooms tossed in a sesame-soy chilli sauce with roasted peanuts.","v",[["",399.0]]],["Cantonese Cauliflower Wings","Crispy cauliflower florets coated in a classic Chinese chilli-garlic sauce.","v",[["",399.0]]],["Wok-Tossed Vegetables","Fresh seasonal vegetables flash-fried on high heat with garlic and Chinese spices.","v",[["",449.0]]],["Chef's Special Roll","Crispy spring rolls packed with vegetables and glass noodles, served with hot garlic sauce.","v",[["",349.0]]],["Chipotle Crispy Corn","Deep-fried corn kernels seasoned with smoky chipotle spices and spicy mayo.","v",[["",349.0]]],["Mexican Potato wedges","Baby potatoes coated in bold Mexican sauce, finished with sour cream and cheddar cheese dust.","v",[["",349.0]]],["Lamb Chop","Juicy lamb chops marinated overnight in hung curd and spices, finished over a charcoal grill.","n",[["",799.0]]],["Chicken Iguru","Slow-cooked Andhra-style chicken prepared in a rich, spicy onion gravy with curry leaves.","n",[["",449.0]]],["Chicken Wings Sandgon","Crispy fried chicken wings tossed in a spicy, garlic-infused Sichuan chilli sauce.","n",[["",449.0]]],["Harlock Prawns","Succulent prawns cooked in a sweet and savory Cantonese sauce flavored with ginger and garlic.","n",[["",549.0]]],["Xing Xing Chicken","Stir-fried chicken infused with hoisin sauce, chilli-garlic, fresh coriander, and cumin powder.","n",[["",449.0]]],["• Tai Pai Chicken","Crispy chicken pieces coated evenly in a vibrant, aromatic chilli-garlic glaze.","n",[["",499.0]]],["Thai Chicken Satay","Sautéed chicken chunks tossed with aromatic Thai basil, fresh garlic, and hot chillis.","n",[["",449.0]]],["Chicken Yakitori","Japanese-style skewered chicken glazed with a smoky-sweet sauce and a touch of Indian spices.","n",[["",449.0]]],["Chongqing Chicken","Super crispy chicken tossed with a generous amount of dry red chillies, garlic, and Sichuan peppercorns.","n",[["",499.0]]],["Jiang's Chicken","Crispy fried chicken stir-fried with capsicum, spring onions, and a pungent chilli-garlic sauce.","n",[["",499.0]]],["Chef's Special Himalayan Chilli Chicken","Extra crispy chicken stir-fried with green chillies, garlic, and rustic Himalayan spices.","n",[["",499.0]]],["Ocean Crumb Fish & Chips","Crispy, golden crumb-coated fish fillets served with french fries and tartar sauce.","n",[["",459.0]]],["Vietnam Chicken","Fragrant chicken dish loaded with fresh Vietnamese herbs, garlic ,chilis, and warm spices.","n",[["",499.0]]],["Malaysian Lamb","Tender lamb tossed in a rich Malaysian style kam heong sauce with aromatic curry leaves, dried spices, chili, and Savoury asian flavours","n",[["",675.0]]],["Black Pepper Prawn","Prawns tossed in a bold cracked black pepper sauce with garlic, fresh peppers, and spring onions.","n",[["",640.0]]],["Oriental Chilli Fish","Crispy golden-fried fish tossed in a flavourful Oriental chilli sauce with garlic, fresh chillies, spring onions and aromatic Asian seasonings.","n",[["",599.0]]],["Peri Peri Chicken Wings","Golden deep-fried chicken Wellington Peri bites tossed with peri-peri seasoning, served with spicy chilli mayo.","n",[["",575.0]]],["Cajun Chicken Tenders","Premium chicken breast tenders coated in bold Cajun spices, served with crispy potato wedges and chilli mayo.","n",[["",549.0]]],["Thecha Prawn with Maska Pao","A spicy, coastal dish featuring prawns tossed in a fiery Maharashtrian green chilli-garlic paste (thecha) and served with heavily buttered buns (maska pao).","n",[["",699.0]]],["Mediterranean Prawn Roll","Herb-marinated prawns wrapped in crispy spring roll sheets, served with sweet chilli sauce.","n",[["",559.0]]],["Plantain Chips","Crispy banana chips tossed in peri-peri seasoning and served with curry leaf mayo.","v",[["",299.0]]],["TEX-MEX NACHO","Crispy Tex-Mex Nachos Served With Fresh Mexican Salsa And Creamy Guacamole.","v",[["",399.0]]],["Thai Lotus Chips with curry leaves mayo","Crispy lotus root chips tossed in aromatic Thai spices, served with curry leaves mayo","v",[["",349.0]]],["Crinkle Fries","Served With Ranch Mayo","v",[["PERI PERI",420.0],["SALT",420.0]]],["Lobiya Masala","Nutritious avarakai beans cooked with traditional Indian spices and fresh herbs.","v",[["",439.0]]],["Fresh Water Chestnut & Edamame","Water chestnuts and edamame beans tossed gently with mild spices and herbs.","v",[["",449.0]]],["LOADED NACHOS","Loaded Nachos Topped With Cheese Sauce Guacamole Mexican Salsa Sour Cream Jalapenos And Olives.","v",[["",449.0]]],["Potato Wedges with Chilli Mayo","Crispy seasoned potato wedges served with a spicy chilli mayo dip.","v",[["",449.0]]],["Spiced Makhana","A light, crispy, and mildly spiced roasted foxnut snack.","v",[["",459.0]]]]},{"n":"Dim Sum & Bao","g":"kitchen","d":[["Indo-Thai Chicken Dim Sum","Delicate steamed chicken dumplings infused with aromatic Indo-Thai spices, served with a flavourful spicy Thai dipping sauce.","n",[["",499.0]]],["Nepali Chicken Zhol Momos","Authentic chicken momos served submerged in a tangy, nutty Himalayan soup made of sesame and peanuts.","n",[["",549.0]]],["Fresh Water Chestnut & Tofu Baozi","Soft and fluffy baozi filled with fresh water chestnut and tofu, seasoned with aromatic Asian spices and served with a flavorful dipping sauce.","v",[["",449.0]]],["Chicken Krapow Baozi","Soft and fluffy baozi stuffed with minced chicken stir-fried in authentic Thai Pad Krapow sauce with holy basil, garlic, fresh chilli, fish sauce and oyster sauce.","n",[["",549.0]]],["Wild Mushroom & Truffle Oil Dumpling","Gourmet dim sums filled with wild mushrooms and truffle oil, served with spicy chilli-oil.","v",[["",499.0]]],["Spinach & Corn Cheese Dumpling [V]","Creamy spinach, corn, and cheese filled dim sums served with a chilli-oil dip.","v",[["",499.0]]],["• 4 Season Dumpling [V]","Delicate dim sums filled with seasonal vegetables, served with a signature homemade dip.","v",[["",399.0]]],["Tan Tan Chicken [N]","Seasoned chicken wontons served in a savory, Japanese-style Tan Tan broth.","n",[["",549.0]]]]},{"n":"Toasties & Burgers","g":"kitchen","d":[["Thai Chilli Cheese Toast","Crispy toasted bread topped with melted cheese and aromatic Thai spices.","v",[["",449.0]]],["Avocado Bruschetta","Toasted bread topped with fresh guacamole-style avocado and a drizzle of balsamic dressing.","v",[["",499.0]]],["Paneer Tikka Bruschetta","Crispy toast topped with smoky paneer tikka and Indian spiced dressing.","v",[["",499.0]]],["Mutton Keema Sliders.","Mini burgers stuffed with spiced mutton minced meat, served with potato fries and mint chutney.","n",[["",620.0]]],["Chicken Tikka Bruschetta","Crispy toasted bread slices topped with charcoal-grilled chicken tikka and creamy dressing.","n",[["",549.0]]],["Katsu Chicken Burger","Crispy fried chicken breast, caramelized onions, and chilli mayo in a bun, served with fries.","n",[["",549.0]]]]},{"n":"Puff Pizzas","g":"kitchen","d":[["BBQ Chicken","Tender chicken coated in smoky barbecue sauce, topped with cheese. Allergens: Gluten, Dairy; may contain Soy (depending on BBQ sauce)","n",[["THIN CRUST",649.0],["PUFF BASE",699.0]]],["Margherita pizza","A classic combination of pizza sauce, mozzarella cheese and fragrant herbs. Allergens: Gluten, Dairy","v",[["THIN CRUST",499.0],["PUFF BASE",599.0]]],["Peri Peri Chicken Pizza","Juicy chicken tossed in peri-peri seasoning, layered with pizza sauce and cheese. Allergens: Gluten, Dairy","n",[["THIN CRUST",649.0],["PUFF BASE",699.0]]],["Gourmet Veg","A colorful mix of fresh vegetables layered over pizza sauce and topped with melted cheese. Allergens: Gluten, Dairy","v",[["THIN CRUST",549.0],["PUFF BASE",599.0]]],["Paneer Tikka Pizza","Tandoori-style paneer with aromatic tikka spices, pizza sauce and melted cheese. Allergens: Gluten, Dairy","v",[["THIN CRUST",559.0],["PUFF BASE",599.0]]],["Mexican Corn & Jalapeño","Sweet corn and spicy jalapeños with pizza sauce and melted cheese. Allergens: Gluten, Dairy","v",[["THIN CRUST",559.0],["PUFF BASE",599.0]]],["Chicken Tikka Pizza","Chicken tikka pieces with aromatic spices, pizza sauce and melted cheese. Allergens: Gluten, Dairy","v",[["THIN CRUST",649.0],["PUFF BASE",699.0]]],["Ghee Roast Chicken","Chicken tossed in a rich, aromatic ghee-roast masala and finished with cheese. Allergens: Gluten, Dairy","v",[["THIN CRUST",649.0],["PUFF BASE",699.0]]]]},{"n":"Pasta","g":"kitchen","d":[["Garlic Bread","","v",[["",149.0]]],["Penne Arrabbiata","A fiery red sauce pasta prepared with tangy tomatoes, garlic, and dried chilli flakes.","v",[["",549.0]]],["Penne Alfredo","Creamy and rich white sauce pasta tossed with parmesan cheese and Italian herbs.","v",[["",549.0]]],["Fettuccine Pink Sauce","Silky fettuccine pasta served in a harmonious blend of creamy cheese and tangy tomato pink sauce.","v",[["",599.0]]],["Spaghetti Aglio E Olio","Classic, simple pasta tossed in extra virgin olive oil, golden garlic, and dry red chilli flakes.","v",[["",599.0]]],["Penne / Spaghetti Pesto","Pasta tossed in a vibrant green sauce made of fresh basil, garlic, cashews, and olive oil.","v",[["",599.0]]],["Veg Lasagna","Layers of pasta, tomato sauce, spinach, bell peppers, & mozzarella cheese baked to perfection.","v",[["",590.0]]],["Chicken Lasagna","Layers of tender chicken, rich marinara sauce, creamy sauce, & melted mozzarella cheese, baked to perfection","n",[["",620.0]]],["Pasta","Make Your Own Pasta","n",[["",430.0]]]]},{"n":"Telugu Pandaga","g":"kitchen","d":[["Prawn Pachi Mirchi Masala Fry","Spiced basmati pulao served alongside a hot green chilli prawn fry, curry, egg, and traditional sides.","n",[["",799.0]]],["Chicken Pachi Mirchi Masala Fry","Fragrant basmati pulao paired with fiery Andhra green chilli chicken fry, curry, salad, raita, and an egg","n",[["",699.0]]],["Mutton Mutti Fry","A wholesome platter featuring basmati rice, spiced minced mutton fry, salad, raita, papad, curry, and an egg.","n",[["",690.0]]]]},{"n":"Main Course","g":"kitchen","d":[["Prawn Masala with Butter Naan","A thick, semi-dry, heavily spiced prawn curry served with hot, soft buttered naan bread.","n",[["",675.0]]],["Paneer Chettinad with MalabarParatha","Paneer chunks cooked with chettinad masala with malabar paratha.","v",[["",620.0]]],["Mix Veg Kadai With Laccha Paratha","Assorted vegetable cooked withg onion tomato and kadai masala with tandoor lachha paratha.","v",[["",620.0]]],["Mutton Ghee Roasts With Malabar Paratha","Rich and slow-roasted Mangalorean style mutton ghee roast paired with layered, flaky parathas.","n",[["",699.0]]],["Chicken Ghee Roast With Malabar Paratha","","n",[["",620.0]]],["Mutton Dum Biryani","Traditional mutton dum biryani, prepared with tender marinated mutton, fragrant basmati rice, aromatic Indian spices and herbs, slow-cooked on dum and finished with a rich garnish of roasted cashews and aromatic ghee for an authentic royal flavour.","n",[["",749.0]]],["Paneer Tikka Masala","Delight in creamy paneer tikka masala paired with fluffy cheese naan.","v",[["",620.0]]],["Curd Rice","Authentic Karnataka-style creamy curd rice, delicately tempered with mustard seeds, curry leaves and traditional spices, served with crispy papad and pickle, finished with roasted cashew garnish.","v",[["",549.0]]],["Veg Tehri","A comforting, flavorful spiced rice and vegetable dish served with onion-cucumber raita.","v",[["",590.0]]],["Mushroom Chettinad with Malabar Parotta","Earthy mushrooms cooked in fiery South Indian Chettinad spices, served with soft parotta.","v",[["",675.0]]],["FF Dal Makhani","Slow-cooked black lentils topped with smoked butter and served with garlic naan.","v",[["",590.0]]],["Dal Khichdi / Paneer","Italian arborio rice with Indian flavours, masala paneer bhurji, pickle pachadi, & papad.","v",[["",549.0]]],["Dal Khichdi Kheema","A fusion comfort meal combining arborio rice dal khichdi topped with a layer of spicy mutton minced meat.","n",[["",690.0]]],["Sufi Style Chicken Biryani","Fragrant basmati rice layered with tender marinated chicken, aromatic whole spices, rich herbs, nuts and dairy, slow-cooked to perfection for a delicate and flavourful biryani experience.","n",[["",699.0]]],["Chicken Chettinad & Parotta","Bold flavours of chicken heightened by local fiery spices, served with cocktail onions & fluffy Malabar parotta.","n",[["",620.0]]],["Chicken Tikka Masala & Cheese Naan","Goodness of tandoor grilled chicken in a creamy curry, perfectly complemented by cheesy naan bread.","n",[["",620.0]]],["Butter Chicken","The OG.","n",[["",620.0]]],["Home Style Mutton Curry with Bagara rice","A comforting, rustic mutton gravy served with traditional Hyderabadi aromatic bagara rice.","n",[["",699.0]]],["Grilled Chicken Breast","Herb-Marinated Chicken Breast Perfectly Grilled And Served With Creamy Mushroom Sauce, Seasonal Grilled Vegetables, And Smooth Green Pea Mousse. Allergens : Dairy , Mushroom","n",[["",649.0]]]]},{"n":"Asian Main Course","g":"kitchen","d":[["Truffle Oil Scented Blue Pea Rice","Fragrant blue pea rice infused with tru_x001B_e oil, accompanied by your choice of edamame & shiitake mushroom, chicken, or prawns","v",[["",520.0]]],["Pad Thai Noodles","Authentic Pad Thai noodles served with your choice of Asian vegetables, chicken, or prawns","n",[["",520.0]]],["Thai Curry with Jasmine Rice","A rich & aromatic curry served with fragrant jasmine rice.","v",[["",499.0]]],["Dragon Fire Sichuan Style Chilli Sauce","","v",[["",520.0]]],["Wok Fried With Spicy Thai Basil Sauce","","v",[["",520.0]]],["kar Pao Fried Rice With Your Choice","","v",[["",520.0]]],["Schezwan Fried Rice.","Spicy & flavourful schezwan fried rice served with your choice of Asian vegetables, chicken, or prawns","v",[["",570.0]]],["Exotic Pan-Fried Noodles Veg","Wok-tossed noodles with exotic seasonal vegetables, infused with aromatic Asian sauces and a smoky wok flavor.","v",[["",599.0]]],["Japanese Golden Curry with Katsu Tofu","Velvety Japanese golden curry served with crispy Katsu tofu for a flavor-packed experience.","v",[["",655.0]]],["Bombay Street-Style Veg Fried Rice","Wok-tossed rice with fresh vegetables, bold street-style spices, and a punchy garlic-chilli flavor.","v",[["",575.0]]],["Hakka Noodles","Traditional stir-fried Chinese noodles served with your choice of asian vegetables, chicken, scrambled eggs.","n",[["VEG",520.0],["CHICKEN",675.0],["EGG",675.0]]],["Chicken Kaphrao","Classic Thai-style minced chicken stir-fried with fresh basil, garlic, hot chillies, and light soy sauce.","n",[["",695.0]]],["Ocean Bounty Fried Rice","Premium basmati fried rice tossed with a combination of fish, prawns,","n",[["",749.0]]],["Chicken Triple Rice","A massive combination of fried rice, noodles, and egg served along with a spicy Sichuan chicken gravy.","n",[["",649.0]]],["China Noodles Chicken","Traditional stir-fried Chinese street-style noodles tossed with seasoned chicken and fresh vegetables.","n",[["",649.0]]],["Bombay Street-Style Chicken & Egg Fried Rice","Spicy street-style fried rice tossed with chicken, egg, and a pungent garlic-chilli paste. [Allergens: Egg, Soy]","n",[["",675.0]]],["Mix Meat Golden Fried Rice","Fragrant basmati rice fried with eggs, an assortment of meats, and warm Indian spices. [Allergens: Egg]","n",[["",699.0]]],["Japanese Golden Curry with Katsu Chicken","A comforting bowl of velvety Japanese golden curry paired with crispy, breaded Katsu chicken. [Allergens: Gluten, Soy]","n",[["",699.0]]],["Exotic Pan-Fried Noodles Chicken","Crispy pan-fried noodles topped with tender chicken, exotic greens, and a savory Asian sauce. [Allergens: Gluten, Soy]","n",[["",699.0]]]]},{"n":"Choice of Sauce & Protein","g":"kitchen","d":[["Kung Pao Tofu","Crispy tofu tossed with roasted peanuts, dried red chillies, and a bold, umami Kung Pao sauce.","v",[["",575.0]]],["Hot Basil Cottage Cheese","Soft cottage cheese tossed in fragrant Thai basil, fiery chillies, and a bold, savory Asian sauce.","v",[["",575.0]]],["Black Pepper Chicken","Juicy chicken infused with freshly cracked black pepper, aromatic garlic, and bold Asian spices.","n",[["",675.0]]],["Sichuan Fish","Succulent fish infused with fiery Sichuan chillies, fragrant peppercorns, and aromatic spices with deep umami richness.","n",[["",675.0]]],["Mala Chicken","Juicy chicken tossed in a fiery Mala chilli sauce with aromatic spices, delivering a bold, smoky heat.","n",[["",675.0]]],["Seafood in XO Sauce","Tender fish and juicy prawns tossed in rich, fermented XO sauce infused with dried seafood, garlic, and chilli.","n",[["",675.0]]]]},{"n":"Accompaniments","g":"kitchen","d":[["plain Naan","Traditional soft tandoori flatbread.","v",[["",139.0]]],["Malabar Parotta","Multi-layered, flaky, and soft South Indian flatbread.","v",[["",120.0]]],["Burani/Onion Cucumber Raita","Cooling, seasoned yogurt dip flavored with garlic or cucumber and onion.","v",[["",120.0]]],["Cheese Naan","Soft tandoori flatbread stuffed with melted cheese.","v",[["",159.0]]],["Jasmine Rice","Fragrant, sticky Thai style steamed rice.","v",[["",200.0]]],["Steam Rice","Simple, hot, and fluffy steamed white rice.","v",[["",150.0]]],["Butter naan","Traditional soft tandoori flatbread","v",[["",149.0]]],["Laccha Paratha","Multi-layered crispy tandoori flatbread","v",[["",159.0]]],["Garlic Naan","Soft tandoori flatbread flavored with garlic","v",[["",159.0]]],["Bagara Rice","Hyderabadi style light, aromatic tempered rice.","v",[["",220.0]]],["Mirch Paratha","Spicy tandoori layered paratha laced with green chillies.","v",[["",150.0]]],["Pita Bread","Soft, hollow Mediterranean flatbread.","v",[["",119.0]]],["Tandoori Roti","Traditional whole wheat flatbread baked in a clay oven.","v",[["",90.0]]]]},{"n":"Desserts","g":"kitchen","d":[["F.F. Cake","A decadent dark sponge cake featuring a molten hazelnut chocolate center, served with vanilla ice cream","v",[["",520.0]]],["F.F. Apricot Delight","A popular, sweet, and comforting Hyderabadi stewed apricot dessert.","v",[["",440.0]]],["Ice Cream Single scoop -Vanilla/Chocolate/mango","Simple, Classic, and creamy scoop of ice cream","v",[["1 Scoop",110.0],["2 Scoop",220.0]]],["Tiramisu With Chocolate Milk","The classic Italian coffee dessert served with a unique, creamy chocolate milk twist.","v",[["",560.0]]],["Death By Chocolate","An incredibly rich, dark, and heavy chocolate cake layered for chocolate lovers","v",[["",580.0]]],["Mawa Jalebi","Distinct dark, small mawa jalebis served with rich rabdi and delicate mawa floss.","v",[["",520.0]]]]},{"n":"Signature Cocktails","g":"bar","d":[["Garden of Eden","A refreshing Blend of Coriander Infused Gin with cucumber & Green chilli Cordial topped up With Soda Water for a crisp Herbal Finish","",[["LONDON DRY GIN",800.0]]],["Gengis Goblet","A world beating chalice of London Dry Gin, elegantly combined with Lavender & clarified Green Apple juice.","",[["LONDON DRY GIN",800.0]]],["Silent Succession","tequila tamarind guntur chilli &coriander cordial spice rim","",[["TEQUILA",950.0]]],["Sin of Man","An exquisite blend of Vodka, infused with house-made Sweet Lime & Kafir Lime cordial, topped with soda & kafir lime salt rim for a sublime finish.","",[["VODKA",850.0]]],["Wolfsbane Potion","A bold, aromatic cocktail where pineapple juice meet the warm spice of cinnamon-infused Dewar's 12yo whiskey. the drink is gently kissed with apple wood smoke,","",[["",1050.0]]],["Beethovens Symphony","London Dry Gin ,pandan &coconut malai cordial,waffle with coconut malai cream","",[["LONDON DRY GIN",800.0]]],["Devil's margarita","An exquisite blend of tequila. agave & lime top with red wine","",[["",950.0]]],["The Destroyer","A destructive blend of Blended scotch Whiskey & house-made Apple Cinnamon Cordial for a formidable yet balanced prowess.","",[["",850.0]]],["Caribbean mango chill Splash","(RUM)A bold tropical delight that perfectly balances sweet and heat. it's a vibrant, spicy-sweet Drink.","",[["",850.0]]],["Midnight berry lager","Modules with fresh blueberry with vodka and sweet and sour top up with lager.","",[["",950.0]]],["Golden Basil Lager","Fresh orange juice and aromatic basil shaken with vodka and sweet & sour topped with golden lager for crispy & refreshing .","",[["",950.0]]],["Velvet Hibiscus","A vibrant vodka infused with the delicate floral character of hibiscus & rosemary adds an aromatic, Balanced with a gentle sweetness and refreshing citrus notes.","",[["VODKA",950.0]]]]},{"n":"Classic Cocktails","g":"bar","d":[["Aperol Spritz","Aperol, Prossecco & Topped up with Soda","",[["",1200.0]]],["Bramble","London Dry Gin, Lime Juice, Sugar & Housemade Blackberry Liqueur","",[["",799.0]]],["Cosmopolitan","Vodka, Triple sec, Lime Juice & Cranberry Juice","",[["",899.0]]],["Daiquiri","White Rum, Lime Juice & Sugar Syrup","",[["",799.0]]],["Hot Toddy","Brandy, Indian Spices, Ginger Honey Syrup & Hot water","",[["",799.0]]],["Long Iced Tea","Five White Siprits with lime and topped up with Cola","",[["",1299.0]]],["Mai Tai","White rum, Lime Juice, Triple sec, Oregat Syrup & Dark rum Float","",[["",850.0]]],["Manhattan","Whiskey, Sweet Vermouth & Orange Bitters","",[["",799.0]]],["Mimosa","Freshly Squeezed Orange Juice & Topped up with Sparkling Wine","",[["",950.0]]],["Mojito","White Rum, Lime Juice, Sugar Syrup, Mint Lime & Topped with Soda","",[["",899.0]]],["Negroni","London Dry Gin, Sweet Vermouth & Campari","",[["",850.0]]],["Old Fashioned","Whiskey, Aromatic Bitters & Sugar","",[["",799.0]]],["Sangria Red","Fresh cut fruits Soaked in brandy and Red Wine","",[["",1199.0]]],["Twisted Moscow Mule","Vodka, Lime Juice, Ginger Honey Syrup & Topped up with Ginger Ale","",[["",799.0]]],["Margarita","Tequila, lime juice, triple sec","",[["",799.0]]],["Martini","gin, dry vermouth, orange bitter, green olives","",[["",850.0]]],["Whiskey Sour","whiskey ,lemon juice, simple syrup, egg white","",[["",799.0]]],["Penicilin","Whisky, lime juice, honey and ginger syrup.","",[["",799.0]]],["Sangria White","Fresh cut fruits Soaked and White Wine","",[["",1199.0]]]]},{"n":"Shooters","g":"bar","d":[["Drunk Dynasty Serves 6","A powerful assembly of 5 white spirits harmoniously blended with orange & pineapple cordial, made drunker with a touch of dark rum for a majestic touch","",[["",1500.0]]],["B-52","A delicious spectacle of liqueurs for a coffee like Refinement","",[["",749.0]]],["Kamikaze","A daring blend of vodka & triple sec with splash of lime for a zesty finish","",[["",799.0]]],["Jager Energy","Energetic fusion of Jagermeister & Red Bull for a wired feel","",[["",849.0]]]]},{"n":"Beers & Breezers","g":"bar","d":[["Budweiser","","",[["330ml",384.0],["Bucket of 6",2249.0]]],["Corona","","",[["Bottle",649.0],["Bucket of 6",3799.0]]],["Breezer","","",[["",319.0]]]]},{"n":"Tap Beers","g":"bar","d":[["Kingfisher Premium (Pitcher)","","",[["",1399.0]]],["Kingfisher Draught(330 Ml)","","",[["Bottle",310.0]]]]},{"n":"Vodka","g":"bar","d":[["Absolut","","",[["30ml",449.0],["Bottle",8999.0]]],["Greygoose","","",[["30ml",549.0],["Bottle",12999.0]]]]},{"n":"Gin","g":"bar","d":[["Roku - The Japanese craft Gin","","",[["30ml",989.0],["Bottle",20999.0]]],["Beefeater","","",[["30ml",449.0],["Bottle",7999.0]]],["Bombay Sapphire","","",[["30ml",549.0],["Bottle",7999.0]]]]},{"n":"Rum","g":"bar","d":[["Bacardi Ocho 8 Yrs.","","",[["30ml",679.0],["Bottle",11999.0]]],["Bacardi White","","",[["30ml",329.0],["Bottle",5999.0]]],["Old Monk","","",[["30ml",329.0],["Bottle",5999.0]]],["Ron Diplomatico","","",[["30ml",799.0],["Bottle",16999.0]]],["Bacardi Cuatro 4 Yrs.","","",[["30ml",549.0],["Bottle",10999.0]]]]},{"n":"Agave Spirits","g":"bar","d":[["CreyenteMezcal","","",[["30ml",1199.0],["Bottle",19999.0]]],["Desmondji","","",[["30ml",419.0],["Bottle",7999.0]]],["Jose Cuervo Silver","","",[["30ml",679.0],["Bottle",10799.0]]],["Patron Repasado","","",[["30ml",1499.0],["Bottle",21999.0]]],["patron silver","","",[["30ml",1799.0],["Bottle",25999.0]]]]},{"n":"World Spirits","g":"bar","d":[["Mansion House","","",[["30ml",329.0],["Bottle",6499.0]]]]},{"n":"World Whisky","g":"bar","d":[["Bushmills Original","","",[["30ml",499.0],["Bottle",9999.0]]],["Jameson","","",[["30ml",499.0],["Bottle",9999.0]]],["Jameson Triple Edition","","",[["30ml",549.0],["Bottle",11999.0]]]]},{"n":"Single Malts","g":"bar","d":[["The Ardmore Legacy","","",[["30ml",649.0],["Bottle",12999.0]]],["Bushmills Irish 12 YO","","",[["30ml",1299.0],["Bottle",24999.0]]],["The Glenlivet 12 YO","","",[["30ml",799.0],["Bottle",16999.0]]],["Longitude 77 (Single Malt)","","",[["Small",649.0],["Bottle",12999.0]]]]},{"n":"Blended Scotch","g":"bar","d":[["Ballantine's finest","","",[["30ml",499.0],["Bottle",9999.0]]],["Chivas 18 YO","","",[["30ml",899.0],["Bottle",17999.0]]],["Chivas Regal 12 YO","","",[["30ml",549.0],["Bottle",10199.0]]],["Dewars 12 YO","","",[["30ml",549.0],["Bottle",10999.0]]],["Dewars 15 YO","","",[["30ml",599.0],["Bottle",11999.0]]],["Dewars 18 YO","","",[["30ml",899.0],["Bottle",17999.0]]],["Johnnie Walker Black Label","","",[["30ml",549.0],["Bottle",11999.0]]]]},{"n":"Liqueurs & Aperitifs","g":"bar","d":[["Absente 49","","",[["30ml",939.0]]],["Aperol","","",[["30ml",499.0]]],["Baileys","","",[["30ml",549.0],["Bottle",10999.0]]],["Campari","","",[["30ml",499.0]]],["Jagermeister","","",[["30ml",799.0],["Bottle",12990.0]]],["Kahlua","","",[["30ml",499.0]]],["Martini Exrta Dry","","",[["30ml",349.0]]]]},{"n":"Sparkling","g":"bar","d":[["Sula Brut","","",[["Glass",849.0],["Bottle",4999.0]]]]},{"n":"Red Wines","g":"bar","d":[["Sula Dindori Shiraz","","",[["Glass",849.0],["Bottle",3999.0]]]]},{"n":"White Wines","g":"bar","d":[["Jacob'S Creek Chardonnay","","",[["Glass",1199.0],["Bottle",5999.0]]],["Sula Dindori Chardonnay","","",[["Glass",849.0],["Bottle",3999.0]]]]},{"n":"Aeropress","g":"cafe","d":[["Nirvana Black","","v",[["",250.0]]],["Caarabi","","v",[["",250.0]]]]},{"n":"Signature Hot Coffee","g":"cafe","d":[["Peppermint Mocha","Rich chocolate infused with cool peppermint in steamed milk and espresso, topped with whipped cream and a sprinkle of cocoa for a festive twist.","v",[["",249.0]]],["Apple Pie Latte","Sweet apple and warm spices mixed with creamy steamed milk and espresso, reminiscent of freshly baked apple pie in a comforting latte.","v",[["",249.0]]],["Vanilla Mint Latte","Smooth vanilla blended with refreshing mint in creamy steamed milk and espresso, creating a soothing and aromatic latte","v",[["",239.0]]],["Saffron Latte","A luxurious latte infused with saffron, offering a delicate floral aroma and a touch of exotic flavor to creamy steamed milk and espresso","v",[["",249.0]]],["Coorgi Americano","A unique twist on the classic Americano with rich coffee, sweetened by jaggery syrup, and topped with water for a refreshing and distinctly Coorgi flavor.","v",[["",199.0]]]]},{"n":"Signature Cold Coffee","g":"cafe","d":[["Blended Americano","","v",[["",199.0]]],["Rose Butter Latte","Floral notes of rose combined with creamy butter in steamed milk and espresso, offering a unique and fragrant latte experience.","v",[["",279.0]]],["Peachicano","A refreshing summer beverage featuring espresso, peach syrup, and sparkling water, combining the boldness of coffee with the fruity sweetness of peach for a unique and revitalizing drink.","v",[["",299.0]]],["Lavender Espresso Tonic","A refreshing and aromatic drink featuring espresso infused with lavender syrup, topped with tonic water for a sparkling and floral twist on a classic espresso beverage.","v",[["",249.0]]],["Very Berry Cold Brew","A refreshing cold brew coffee infused with mixed berry flavors, offering a fruity and invigorating twist on a classic cold brew.","v",[["",279.0]]],["RaspberryY Latte","A delightful latte combining the richness of espresso with the fruity sweetness of raspberry syrup and creamy steamed milk, perfect for a flavorful coffee experience.","v",[["",279.0]]],["Spiced Maple Latte","Warm spices and maple syrup blended with espresso and steamed milk, delivering a cozy and aromatic latte experience.","v",[["",344.1]]],["Iced Banoffee Latte","A chilled delight with flavors of banana and caramel in espresso and milk, topped with whipped cream, reminiscent of banoffee pie in a refreshing latte form.","v",[["",299.0]]]]},{"n":"Milkshakes","g":"cafe","d":[["Bonaffee And Chocolate","","v",[["",350.0]]],["Popcorn","","v",[["",350.0]]]]},{"n":"Cold Brew","g":"cafe","d":[["Orange Cold Brew","","v",[["",240.0]]]]},{"n":"Classic Cold Coffee","g":"cafe","d":[["Iced Cafe Latte","","v",[["",370.0]]],["Iced Americano","","v",[["",370.0]]],["Iced Spanish Latte","","v",[["",370.0]]],["Espresso Tonic","","v",[["",370.0]]],["Iced Matcha Latte","","v",[["",370.0]]]]},{"n":"Classic Coffee","g":"cafe","d":[["Spanish Latte","A sweet and creamy coffee drink made with espresso and steamed milk, infused with a hint of vanilla or sweetened condensed milk, popular for its rich and indulgent taste.","v",[["",249.0]]],["Americano","Espresso diluted with hot water, creating a bold and smooth coffee with a lighter body","v",[["",189.0]]],["Cortado","A balanced coffee beverage featuring a shot of espresso \"cut\" with an equal amount of steamed milk, known for its smooth texture and bold flavor profile.","v",[["",189.0]]],["Flat White","A velvety espresso-based coffee with a creamy texture, topped with microfoam milk, creating a smooth and balanced flavor experience.","v",[["",189.0]]],["Matcha latte","","v",[["",249.0]]],["Cappuccino","A classic espresso-based drink with equal parts of espresso, steamed milk, and milk foam, known for its creamy texture and strong coffee flavor","v",[["",189.0]]]]},{"n":"Hand-Brewed Coffee","g":"cafe","d":[["POUR OVER","","v",[["",280.0]]],["Nirvana","","v",[["",280.0]]],["Zoya Black","","v",[["",280.0]]],["Ratngiri","","v",[["",280.0]]]]},{"n":"Berliners","g":"cafe","d":[["Dark Chocolate Cream","Rich, velvety dark chocolate ganache nestled inside a fluffy Berliner","e",[["",199.0]]]]},{"n":"Mocktails","g":"cafe","d":[["Aam Rasna","A refreshing mix of Raw Mango Puree & Exotic Spices topped up with soda for a sparkling , zesty escape","v",[["Glass",399.0]]],["Jamun Cranberry Spritz","Refreshing Tangy & Fizzy Blends vibrant Jamun with tart Cranberry and lime with sparkling soda for the perfect Afternoon Drink","v",[["Glass",399.0]]],["Orange & Thyme Spritz","A Vibrant Blend of Orange & Thyme Cordial with Soda, offering a refreshing burst of citrus with a HerbaceousTwist","v",[["Glass",399.0]]],["Watermelon Mint Cooler","Refresh yourself with the zesty watermelon mint cooler, a vibrant blend of fresh watermelon, mint and lime topped up with sparkling soda","v",[["Glass",399.0]]],["Virgin Mojito","","v",[["",399.0]]]]},{"n":"Soft Drinks","g":"cafe","d":[["Water","","v",[["Glass",50.0]]],["Soda","","v",[["Glass",149.0]]],["Tonic Water","","v",[["Glass",149.0]]],["Ginger Ale","","v",[["Glass",149.0]]],["Red Bull","","v",[["Glass",319.0]]],["Perrier","","v",[["Glass",319.0]]],["Canned Juice","","v",[["Glass",149.0]]],["fresh Watermelon Juice","","v",[["Glass",249.0]]],["Fresh Lime Soda","","v",[["Glass",149.0]]],["Fresh Lime Water","","v",[["Glass",149.0]]],["Coke","","v",[["Glass",149.0]]],["Diet Coke","","v",[["Glass",149.0]]],["Sprite","","v",[["Glass",149.0]]]]},{"n":"Cookies","g":"cafe","d":[["Chocolate Cookie With Chocolate Ganache","Decadent chocolate cookie filled with luscious chocolate ganache.","v",[["",169.0]]]]},{"n":"Sandwiches","g":"cafe","d":[["Falafel Sandwich","Crispy falafel balls nestled in warm pita bread with fresh vegetables, Hummus, and creamy tahini sauce, a Middle Eastern delight packed with flavor and texture","v",[["",299.0]]]]}];</script>
 <script>
 (function(){
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const rupee=n=>'₹'+Number(n).toLocaleString('en-IN',{minimumFractionDigits:0,maximumFractionDigits:2});
-const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
-const ease=t=>1-Math.pow(1-t,3), easeIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-const lerp=(a,b,t)=>a+(b-a)*t;
 const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let rs=1; const rnd=()=>{ rs=(rs*16807)%2147483647; return (rs-1)/2147483646; };   // fixed random, same every load
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rupee=n=>'₹'+Number(n).toLocaleString('en-IN');
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>1-Math.pow(1-clamp(t,0,1),3);
+const easeIn=t=>Math.pow(clamp(t,0,1),2.2);
+const seg=(p,a,b)=>clamp((p-a)/(b-a),0,1);
+const LAYERS={"biryani":[{"l":"bowl","f":"biryani-bowl.webp","x":330,"y":551,"w":816,"h":628},{"l":"dip1","f":"biryani-dip1.webp","x":293,"y":342,"w":298,"h":233},{"l":"dip2","f":"biryani-dip2.webp","x":38,"y":486,"w":267,"h":225}],"confit":[{"l":"plate","f":"confit-plate.webp","x":40,"y":464,"w":1047,"h":770},{"l":"jug","f":"confit-jug.webp","x":40,"y":110,"w":1047,"h":366}],"sukha":[{"l":"bowl","f":"sukha-bowl.webp","x":438,"y":455,"w":685,"h":474},{"l":"pao","f":"sukha-pao.webp","x":39,"y":631,"w":397,"h":424}],"keema":[{"l":"bowl","f":"keema-bowl.webp","x":57,"y":604,"w":588,"h":457},{"l":"buns","f":"keema-buns.webp","x":470,"y":311,"w":687,"h":459}],"gutti":[{"l":"bowl","f":"gutti-bowl.webp","x":173,"y":606,"w":947,"h":556}],"eden":[{"l":"glass","f":"eden-glass.webp","x":469,"y":650,"w":235,"h":576}],"silent":[{"l":"glass","f":"silent-glass.webp","x":451,"y":391,"w":291,"h":918}],"corn":[{"l":"bowl","f":"corn-bowl.webp","x":212,"y":603,"w":828,"h":606}],"zucchini":[{"l":"plate","f":"zucchini-plate.webp","x":174,"y":641,"w":745,"h":648},{"l":"drink","f":"zucchini-drink.webp","x":737,"y":21,"w":321,"h":617}]};
+let TABLE='7';
+try{ const t=new URLSearchParams(location.search).get('table'); if(t&&/^[A-Za-z0-9 -]{1,8}$/.test(t)) TABLE=t.replace(/^IN-/i,''); }catch(_){}
+$('#tableNo').textContent=TABLE;
 
-// table from the QR code (?table=IN-2)
-const TABLE=(new URLSearchParams(location.search).get('table')||'IN-2').toUpperCase().slice(0,12);
-$('#tableTag').textContent='Table '+TABLE;
-
-// ---------- menu index ----------
-const ITEMS=[]; MENU.forEach((s,si)=>s.d.forEach(d=>ITEMS.push({id:ITEMS.length,sec:si,name:d[0],desc:d[1],mark:d[2],prices:d[3].map(p=>({label:p[0],price:p[1]}))})));
-const findItem=n=>ITEMS.find(i=>i.name.toLowerCase()===n.toLowerCase());
-
-// ---------- scenes ----------
-// Each scene: ingredients start "exploded" in the air and fly into the dish as you scroll.
-// video: drop an AI-generated clip here later (mp4/webm); the page then scrubs it with scroll instead of the drawing.
-const W=400, H=440;
-function burst(list,cx,cy,spread){ // give each target a start point flung outward
-  return list.map((s,i)=>{ const a=Math.atan2(s.y-cy,s.x-cx)+(rnd()-.5)*1.2, d=spread*(.75+rnd()*.6);
-    // start positions stay on screen: the ingredients hang in the air around the dish
-    return Object.assign({fx:clamp(s.x+Math.cos(a)*d,28,W-28), fy:clamp(s.y+Math.sin(a)*d*.8-60*rnd(),40,H-80),fr:(rnd()-.5)*360+(s.r||0), fs:(s.s||1)*(.7+rnd()*.7), delay:s.delay!=null?s.delay:rnd()*.28},s); });
-}
-const SCENES=[
-  { key:'tikka', item:'Classic Paneer Tikka', word:'Tikka', cat:'Appetizers · from the tandoor',
-    title:['Classic','Paneer Tikka'], steps:['Fresh paneer, peppers & onion','Marinated in hung curd & spice','Charred in the tandoor','Served with raw-mango mint chutney'],
-    glow:'radial-gradient(60% 45% at 60% 45%,rgba(255,120,40,.32),transparent 70%)',
-    build(){ const pts=[]; const x0=70,y0=262,x1=340,y1=222; const seq=['onion','paneer','pep-r','paneer','pep-g','paneer','onion','paneer','pep-y'];
-      seq.forEach((k,i)=>{ const t=.08+i*(.84/(seq.length-1)); pts.push({sym:k,x:lerp(x0,x1,t),y:lerp(y0,y1,t)-2,r:(k==='paneer'?-8:rnd()*30-15),s:k==='paneer'?1.15:.95,size:k==='paneer'?64:52}); });
-      pts.push({sym:'chutney',x:300,y:312,s:1,size:70,r:0},{sym:'lemon',x:88,y:318,s:.9,size:54,r:-12},{sym:'ring',x:150,y:330,s:.9,size:50,r:10},{sym:'ring',x:205,y:338,s:.75,size:50,r:-20},
-               {sym:'leaf',x:250,y:300,s:.7,size:50,r:30},{sym:'leaf',x:120,y:300,s:.6,size:50,r:-40},{sym:'chili-g',x:345,y:282,s:.7,size:70,r:-20});
-      return burst(pts,205,260,230); },
-    back:`<ellipse cx="205" cy="322" rx="182" ry="50" fill="url(#gPlate)" filter="url(#shadow)"/><ellipse cx="205" cy="316" rx="168" ry="42" fill="none" stroke="#4a423b" stroke-width="2"/>
-      <g class="skewer" opacity="0"><line x1="44" y1="268" x2="372" y2="218" stroke="url(#gSteel)" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="269" r="9" fill="none" stroke="url(#gSteel)" stroke-width="4"/></g>`,
-    front:`<g class="fx" opacity="0">${[0,1,2,3,4].map(i=>`<path class="smoke" style="animation-delay:${i*.6}s" d="M${120+i*45} 230q-12-20 4-38t-4-40"/>`).join('')}
-      ${[0,1,2,3,4,5,6,7].map(i=>`<use href="#ember" class="ember" width="12" height="12" x="${110+i*30}" y="240" style="animation-delay:${i*.32}s;--dx:${(i%2?1:-1)*(8+i*3)}px"/>`).join('')}
-      <ellipse cx="205" cy="240" rx="150" ry="22" fill="#ff7a1a" opacity=".22" filter="url(#glowf)"/></g>`,
-    tick(p,svg){ svg.querySelector('.skewer').setAttribute('opacity',clamp((p-.25)/.2)); svg.querySelector('.fx').setAttribute('opacity',clamp((p-.62)/.2)); } },
-
-  { key:'dimsum', item:'Indo-Thai Chicken Dim Sum', word:'Dim Sum', cat:'Dim sum & bao · steamed to order', title:['Chicken','Dim Sum'],
-    steps:['Hand-pleated, one at a time','Into the bamboo steamer','Steamed till glossy','With chilli oil & a green dip'],
-    glow:'radial-gradient(60% 45% at 50% 45%,rgba(240,170,90,.22),transparent 70%)', frames:{dir:'media/dimsum/',n:77,w:540,h:960} },
-  { key:'biryani', item:'Mutton Dum Biryani', word:'Dum', cat:'Main course · Hyderabadi',
-    title:['Mutton','Dum Biryani'], steps:['Long-grain basmati & saffron','Tender marinated mutton','Whole spices, mint & fried onion','Sealed with dough, slow-cooked on dum'],
-    glow:'radial-gradient(60% 45% at 55% 50%,rgba(227,176,98,.28),transparent 70%)',
-    build(){ const pts=[];
-      for(let i=0;i<34;i++){ const a=rnd()*Math.PI, r=rnd(); pts.push({sym:i%5===0?'rice-s':'rice',x:200+Math.cos(a)*r*95,y:210-Math.sin(a)*r*34,r:rnd()*180,s:1,size:12,delay:rnd()*.3}); }
-      [[165,198],[232,196],[198,186],[262,206],[140,208]].forEach(([x,y],i)=>pts.push({sym:'meat',x,y,r:rnd()*60-30,s:.85,size:56,delay:.05+i*.03}));
-      [[180,182],[226,184],[150,196],[250,192]].forEach(([x,y])=>pts.push({sym:'birista',x,y,r:rnd()*90,s:.8,size:44}));
-      pts.push({sym:'leaf',x:205,y:176,s:.75,size:52,r:-20},{sym:'leaf',x:244,y:178,s:.6,size:52,r:35},{sym:'anise',x:170,y:180,s:.7,size:46,r:0},{sym:'anise',x:268,y:196,s:.55,size:46,r:20},
-               {sym:'cardamom',x:130,y:200,s:.7,size:30,r:60},{sym:'cardamom',x:222,y:200,s:.6,size:30,r:-30},{sym:'bay',x:110,y:206,s:.8,size:60,r:-30},{sym:'cinnamon',x:290,y:210,s:.7,size:56,r:25});
-      return burst(pts,205,200,240); },
-    back:`<ellipse cx="205" cy="388" rx="150" ry="26" fill="#000" opacity=".5" filter="url(#glowf)"/>
-      <path d="M78 226Q66 300 108 352 150 396 205 396 260 396 302 352 344 300 332 226Z" fill="url(#gCopper)"/>
-      <path d="M98 252Q110 330 205 352" stroke="#ffd2a8" stroke-width="5" fill="none" opacity=".35" stroke-linecap="round"/>
-      <ellipse cx="205" cy="224" rx="132" ry="26" fill="#5a210c"/><ellipse cx="205" cy="220" rx="128" ry="22" fill="#2a0f05"/>
-      <ellipse cx="205" cy="220" rx="140" ry="28" fill="none" stroke="url(#gCopper)" stroke-width="9"/>`,
-    front:`<g class="lid" transform="translate(0,-260)"><ellipse cx="205" cy="212" rx="140" ry="28" fill="url(#gCopper)"/><ellipse cx="205" cy="206" rx="118" ry="20" fill="#b4592a" opacity=".6"/>
-        <path d="M66 218q10 10 20 2t20 4 20-2 20 4 20-2 20 4 20-2 20 4 20-2 20 4 20-2 20 4 20-2 20 2" stroke="#e8cf9c" stroke-width="9" fill="none" stroke-linecap="round"/>
-        <ellipse cx="205" cy="190" rx="18" ry="10" fill="url(#gCopper)"/></g>
-      <g class="fx" opacity="0">${[0,1,2,3,4,5].map(i=>`<path class="smoke" style="animation-delay:${i*.5}s" d="M${100+i*42} 200q-14-24 4-44t-4-46"/>`).join('')}</g>`,
-    tick(p,svg){ const t=easeIO(clamp((p-.7)/.2)); svg.querySelector('.lid').setAttribute('transform',`translate(0,${lerp(-260,0,t)})`); svg.querySelector('.fx').setAttribute('opacity',clamp((p-.86)/.1));
-      const hide=1-clamp((p-.8)/.08); svg.querySelectorAll('.pt').forEach(g=>g.setAttribute('opacity',hide)); } },   // under the lid now
-
-  { key:'burger', item:'Katsu Chicken Burger', word:'Katsu', cat:'Toasties & burgers', title:['Katsu','Chicken Burger'],
-    steps:['Crisp, golden fried chicken','Crunchy purple slaw','Soft toasted bun','Fries on the side'],
-    glow:'radial-gradient(60% 45% at 50% 45%,rgba(247,180,40,.25),transparent 70%)', frames:{dir:'media/burger/',n:73,w:600,h:600} },
-  { key:'eden', item:'Garden of Eden', word:'Eden', cat:'Signature cocktail · gin',
-    title:['Garden','of Eden'], steps:['Coriander-infused London dry gin','Cucumber & green-chilli cordial','Over ice','Topped with soda, garnished green'],
-    glow:'radial-gradient(55% 45% at 55% 45%,rgba(140,210,110,.24),transparent 70%)',
-    build(){ const pts=[]; [[190,300],[224,270],[188,236],[222,206]].forEach(([x,y],i)=>pts.push({sym:'ice',x,y,r:rnd()*40-20,s:1,size:52,delay:.15+i*.06}));
-      pts.push({sym:'cucumber',x:206,y:322,s:.9,size:52,r:0},{sym:'cucumber',x:198,y:254,s:.8,size:52,r:0,delay:.3},
-               {sym:'chili-g',x:262,y:150,s:.7,size:70,r:-60,delay:.45},{sym:'cori',x:176,y:146,s:.85,size:44,r:-10,delay:.5},{sym:'cori',x:196,y:138,s:.7,size:44,r:20,delay:.52},
-               {sym:'leaf',x:230,y:142,s:.55,size:50,r:-50,delay:.5});
-      return burst(pts,206,250,230); },
-    back:`<ellipse cx="206" cy="402" rx="90" ry="14" fill="#000" opacity=".55" filter="url(#glowf)"/>
-      <defs><clipPath id="glassClip"><path d="M138 160h136l-10 232q-1 8-9 8H157q-8 0-9-8Z"/></clipPath></defs>
-      <g clip-path="url(#glassClip)"><rect class="liquid" x="130" y="400" width="160" height="260" fill="url(#gGin)"/>
-        <g class="bubbles">${[0,1,2,3,4,5,6,7,8].map(i=>`<circle class="bubble" cx="${155+i*12}" cy="${380-(i%3)*10}" r="${1.5+(i%3)}" fill="#fff" style="animation-delay:${i*.31}s"/>`).join('')}</g></g>`,
-    front:`<path d="M138 160h136l-10 232q-1 8-9 8H157q-8 0-9-8Z" fill="none" stroke="#e8f4ff" stroke-opacity=".65" stroke-width="3"/>
-      <path d="M150 176 160 380" stroke="#fff" stroke-opacity=".35" stroke-width="6" stroke-linecap="round"/><ellipse cx="206" cy="160" rx="68" ry="7" fill="none" stroke="#e8f4ff" stroke-opacity=".7" stroke-width="2.5"/>`,
-    tick(p,svg){ const lvl=easeIO(clamp((p-.05)/.55)); const y=lerp(400,186,lvl); const l=svg.querySelector('.liquid'); l.setAttribute('y',y); svg.querySelector('.bubbles').setAttribute('opacity',lvl>0.3?1:0); } },
+/* Dishes. from: where each layer starts (fractions of the dish box), r: degrees, s: scale, d: parallax depth. */
+const DISHES=[
+ {id:'biryani', word:'Dum', item:'Sufi Style Chicken Biryani', title:'Sufi <em>biryani</em>', veg:false, price:699, tab:'kitchen', hot:true,
+  line:'Basmati layered with marinated chicken, whole spices, nuts and dairy, sealed and slow-cooked on dum.',
+  from:{bowl:{y:.22,s:.86},dip1:{x:-.25,y:-.35,r:-24},dip2:{x:-.45,y:.1,r:18}}, depth:{bowl:1,dip1:2,dip2:2.4},
+  steam:{x:.62,y:.08,w:.7,h:.7}, crumbs:['#e9d6a8','#c97b3c','#f3ead3']},
+ {id:'confit', word:'Pour', item:'Half Confit Chicken', title:'Half confit <em>chicken</em>', veg:false, price:null, tab:'kitchen', hot:true,
+  line:'Slow-confit chicken over buttery mash and greens, finished with a mushroom jus poured at the table.',
+  from:{plate:{y:.2,s:.9},jug:{x:.12,y:-.55,r:-16}}, depth:{plate:1,jug:2.2}, steam:{x:.5,y:.32,w:.7,h:.6}},
+ {id:'sukha', word:'Coast', item:'Lose Prawns Shukka', title:'Prawns <em>shukka</em>', veg:false, price:640, tab:'kitchen', hot:true,
+  line:'Prawns cooked down in Kolhapuri masala, with chutney, laccha pyaaz and butter pao.',
+  from:{bowl:{x:.35,y:.05,r:10},pao:{x:-.4,y:.15,r:-14}}, depth:{bowl:1,pao:2}, steam:{x:.68,y:.02,w:.55,h:.6}, crumbs:['#d2542b','#f1e2c0','#7a9a3a']},
+ {id:'dimsum', word:'Steam', item:'Indo-Thai Chicken Dim Sum', title:'Indo-Thai <em>dim sum</em>', veg:false, price:499, tab:'kitchen',
+  line:'Steamed chicken dumplings with Indo-Thai spices and a spicy Thai dipping sauce. Filmed in our kitchen.',
+  film:{dir:'media/dimsum/',n:77,w:540,h:960}},
+ {id:'keema', word:'Green', item:'Hari Mirch ka Keema & Mangalore Buns', title:'Hari mirch <em>keema</em>', veg:false, price:null, tab:'kitchen', hot:true,
+  line:'Minced meat cooked green with chilli and herbs, served with soft, golden Mangalore buns.',
+  from:{bowl:{x:-.35,y:.12,r:-8},buns:{x:.35,y:-.3,r:16}}, depth:{bowl:1,buns:2.2}, steam:{x:.32,y:.28,w:.55,h:.55}},
+ {id:'gutti', word:'Home', item:'Gutti Vankaya', title:'Gutti <em>vankaya</em>', veg:true, price:null, tab:'kitchen', hot:true,
+  line:'Baby brinjals stuffed with a roasted peanut and sesame masala, the way Telugu homes make it.',
+  from:{bowl:{y:.3,r:10,s:.8}}, depth:{bowl:1}, steam:{x:.5,y:.2,w:.65,h:.6}, crumbs:['#7fb24a','#e6c36a','#b5402a']},
+ {id:'bar', word:'Spirit', item:'From the bar', title:'From the <em>bar</em>', tab:'bar',
+  line:'Garden of Eden: coriander gin, cucumber and green chilli. Silent Succession: tequila, tamarind and Guntur chilli.',
+  layersFrom:[['eden','glass',-200],['silent','glass',200]],
+  from:{eden:{x:-.6,y:.1,r:-10},silent:{x:.6,y:-.05,r:10}}, depth:{eden:1.6,silent:1},
+  buy:[{name:'Garden of Eden',price:800,note:'London dry gin'},{name:'Silent Succession',price:950,note:'Tequila'}]}
 ];
+/* Menu items (what can be ordered). */
+const ITEMS=[];
+DISHES.forEach(d=>{ if(d.buy) d.buy.forEach((b,i)=>ITEMS.push({id:d.id+i,dish:d.id,name:b.name,note:b.note,price:b.price,veg:true,tab:'bar',img:'media/cut/'+(i?'silent':'eden')+'-glass.webp',desc:i?'Tequila, tamarind, Guntur chilli and coriander cordial with a spice rim.':'Coriander-infused gin, cucumber and green chilli cordial, topped with soda.'}));
+  else ITEMS.push({id:d.id,dish:d.id,name:d.item,price:d.price,veg:d.veg,tab:d.tab,desc:d.line,img:d.film?'media/thumbs/dimsum.jpg':'media/cut/'+LAYERS[d.id][0].f}); });
+const byId=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
 
-// ---------- build scene DOM ----------
-const host=$('#scenes');
-SCENES.forEach((sc,i)=>{
-  rs=11+i*97; sc.parts=sc.build?sc.build():[]; const it=findItem(sc.item); sc.it=it;
-  const parts=sc.parts.map((s,j)=>`<g class="pt" data-j="${j}"><g class="bob" style="animation-delay:${(j%7)*.37}s;animation-duration:${3+(j%5)*.4}s"><use href="#${s.sym}" x="${-s.size/2}" y="${-s.size/2}" width="${s.size}" height="${s.size}"/></g></g>`).join('');
-  const el=document.createElement('section'); el.className='scene'; el.id='s'+(i+1); el.setAttribute('aria-label',sc.item);
-  el.innerHTML=`<div class="stage"><div class="glow" style="background:${sc.glow}"></div><div class="giant">${esc(sc.word)}</div>
-    ${sc.frames?`<div class="art frames"><canvas width="${sc.frames.w}" height="${sc.frames.h}" role="img" aria-label="${esc(sc.item)}, filmed in the Forefathers kitchen"></canvas></div>`
-      :`<div class="art">${sc.video?`<video muted playsinline preload="auto" src="${esc(sc.video)}"></video>`:''}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sc.item)} coming together">${sc.back}${parts}${sc.front}</svg></div>`}
-    <div class="copy"><div class="no">0${i+1}<small>${esc(sc.cat)}</small></div>
-      <h2>${esc(sc.title[0])} <em>${esc(sc.title[1])}</em></h2>
-      <div class="step" aria-live="polite"></div>
-      <p>${esc(it?it.desc:'')}</p>
-      <div class="row reveal">${it?`<span class="mark ${it.mark}" ${it.mark?'':'hidden'} aria-label="${it.mark==='v'?'Vegetarian':'Non-vegetarian'}"></span><span class="price num">${rupee(it.prices[0].price)}</span><button class="addbtn" data-add="${it.id}">Add to order</button>`:''}</div></div>
-    <div class="progress" aria-hidden="true">${SCENES.map((_,k)=>`<i><b data-k="${k}"></b></i>`).join('')}</div></div>`;
-  host.appendChild(el); sc.el=el; sc.svg=el.querySelector('svg'); sc.pts=[...el.querySelectorAll('.pt')]; sc.vid=el.querySelector('video');
-  if(sc.frames){ sc.cv=el.querySelector('canvas'); sc.ctx=sc.cv.getContext('2d'); sc.imgs=[]; sc.cv.style.aspectRatio=sc.frames.w+'/'+sc.frames.h; loadFrame(sc,0,true); }
+/* ---------- build scenes ---------- */
+const stage=$('#stage'), reel=$('#reel');
+DISHES.forEach((d,i)=>{
+  let lays;
+  if(d.layersFrom) lays=d.layersFrom.map(([k,l,dx])=>{ const L=LAYERS[k].find(o=>o.l===l); return {...L,key:k,x:L.x+dx}; });
+  else lays=d.film?[]:LAYERS[d.id].map(L=>({...L,key:L.l}));
+  if(!d.film){
+    const ux0=Math.min(...lays.map(l=>l.x)), uy0=Math.min(...lays.map(l=>l.y)), ux1=Math.max(...lays.map(l=>l.x+l.w)), uy1=Math.max(...lays.map(l=>l.y+l.h));
+    d.box={w:ux1-ux0,h:uy1-uy0}; d.lays=lays.map(l=>({...l,px:(l.x-ux0)/d.box.w,py:(l.y-uy0)/d.box.h,pw:l.w/d.box.w,ph:l.h/d.box.h}));
+  } else d.box={w:d.film.w,h:d.film.h};
+  const sc=document.createElement('div'); sc.className='scene'; sc.dataset.id=d.id;
+  const titleText=d.title.replace(/<[^>]+>/g,'');
+  sc.innerHTML=`<div class="word" aria-hidden="true">${esc(d.word)}</div>
+   <div class="dish" role="img" aria-label="${esc(d.item)}">
+     ${d.film?`<div class="film"><canvas width="${d.film.w}" height="${d.film.h}"></canvas></div>`
+      :`<div class="shadow"></div>`+d.lays.map(l=>`<div class="lay" data-k="${l.key}" style="left:${l.px*100}%;top:${l.py*100}%;width:${l.pw*100}%;height:${l.ph*100}%"><img src="media/cut/${l.f}" alt="" decoding="async"></div>`).join('')
+       +`<div class="sheen"></div>`}
+     ${d.hot?`<div class="steam" style="left:${(d.steam.x-d.steam.w/2)*100}%;top:${(d.steam.y-d.steam.h/2)*100}%;width:${d.steam.w*100}%;height:${d.steam.h*100}%"><canvas></canvas></div>`:''}
+     ${d.crumbs?`<div class="crumbs">${Array.from({length:14},(_,k)=>`<i data-k="${k}"></i>`).join('')}</div>`:''}
+   </div>
+   <div class="card">
+     <div class="num">${String(i+1).padStart(2,'0')} / ${String(DISHES.length).padStart(2,'0')}</div>
+     <h2>${d.title}</h2>
+     <p>${esc(d.line)}</p>
+     <div class="row">${d.buy?d.buy.map((b,k)=>`<button class="add small" data-add="${d.id+k}">${esc(b.name)} · ${rupee(b.price)}</button>`).join('')
+       :`<span class="vg${d.veg?' v':''}" aria-label="${d.veg?'Vegetarian':'Non-vegetarian'}"></span>${d.price?`<span class="price">${rupee(d.price)}</span>`:`<span class="price tbc">Price on menu</span>`}<button class="add" data-add="${d.id}" aria-label="Add ${esc(titleText)}">Add +</button>`}</div>
+   </div>`;
+  stage.insertBefore(sc,$('#rail'));
+  d.el=sc; d.dish=sc.querySelector('.dish'); d.word_=sc.querySelector('.word'); d.card=sc.querySelector('.card');
+  d.layEls=[...sc.querySelectorAll('.lay')]; d.sheen=sc.querySelector('.sheen'); d.steamEl=sc.querySelector('.steam');
+  d.crumbEls=[...sc.querySelectorAll('.crumbs i')];
+  // random-but-stable crumbs: little specks of spice that settle onto the plate
+  let seed=i*97+13; const rnd=()=>((seed=(seed*16807)%2147483647)/2147483647);
+  d.crumbData=d.crumbEls.map(el=>{ const c=d.crumbs[Math.floor(rnd()*d.crumbs.length)], s=2+rnd()*5;
+    el.style.setProperty('--c',c); el.style.setProperty('--s',s+'px'); el.style.setProperty('--b',(s<3?0:rnd()*1.2)+'px');
+    return {x0:.5+(rnd()-.5)*1.6,y0:-.2-rnd()*.6,x1:.25+rnd()*.5,y1:.35+rnd()*.4,delay:rnd()*.12}; });
+  const sp=document.createElement('div'); sp.className='spacer'+(i===DISHES.length-1?' last':''); sp.id=d.id; sp.setAttribute('aria-hidden','true'); reel.appendChild(sp);
+  const rb=document.createElement('button'); rb.setAttribute('aria-label',d.item); rb.dataset.go=d.id; $('#rail').appendChild(rb);
 });
-// intro art: the finished paneer tikka, idling
-(function(){ const sc=SCENES[0]; const g=document.createElementNS('http://www.w3.org/2000/svg','symbol'); g.id='scene-tikka-still'; g.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  g.innerHTML=sc.back.replace('opacity="0"','')+sc.parts.map(s=>`<g transform="translate(${s.x} ${s.y}) rotate(${s.r||0}) scale(${s.s||1})"><use href="#${s.sym}" x="${-s.size/2}" y="${-s.size/2}" width="${s.size}" height="${s.size}"/></g>`).join('')+sc.front.replace('class="fx" opacity="0"','class="fx"');
-  document.querySelector('svg defs').appendChild(g); })();
+const railBtns=$$('#rail button');
 
-// real footage: a sequence of still frames scrubbed by the scroll (smooth on every phone, unlike seeking a video)
-function loadFrame(sc,k,first){ if(sc.imgs[k]) return; const im=new Image(); im.decoding='async'; im.src=sc.frames.dir+'f'+String(k+1).padStart(3,'0')+'.webp';
-  sc.imgs[k]=im; im.onload=()=>{ im.ok=true; if(first||sc.want===k) paint(sc,k); }; }
-function loadAll(sc){ if(sc.loading) return; sc.loading=true; for(let k=0;k<sc.frames.n;k++) loadFrame(sc,k); }
-function paint(sc,k){ let im=sc.imgs[k]; if(!im||!im.ok){ for(let d=1;d<sc.frames.n;d++){ const a=sc.imgs[k-d]; if(a&&a.ok){ im=a; break; } const b=sc.imgs[k+d]; if(b&&b.ok){ im=b; break; } } }
-  if(im&&im.ok) sc.ctx.drawImage(im,0,0,sc.frames.w,sc.frames.h); }
-function sizeCanvas(sc){ const st=sc.el.querySelector('.stage'), copyH=sc.el.querySelector('.copy').offsetHeight, wide=innerWidth>=900;
-  const maxH=wide?innerHeight*.78:Math.max(220,innerHeight-copyH-90), maxW=wide?st.clientWidth*.5:innerWidth-36;
-  const r=sc.frames.w/sc.frames.h; let h=maxH, w=h*r; if(w>maxW){ w=maxW; h=w/r; } sc.cv.style.width=Math.round(w)+'px'; sc.cv.style.height=Math.round(h)+'px'; }
-function sceneProgress(sc){ const r=sc.el.getBoundingClientRect(), span=r.height-innerHeight; return clamp(-r.top/span); }
-function draw(sc,p){
-  sc.parts.forEach((s,j)=>{ const t=ease(clamp((p-s.delay)/.42));
-    sc.pts[j].setAttribute('transform',`translate(${lerp(s.fx,s.x,t).toFixed(1)} ${lerp(s.fy,s.y,t).toFixed(1)}) rotate(${lerp(s.fr,s.r||0,t).toFixed(1)}) scale(${lerp(s.fs,s.s||1,t).toFixed(3)})`); });
-  sc.tick&&sc.tick(p,sc.svg);
-  if(sc.frames){ const k=Math.round(p*(sc.frames.n-1)); sc.want=k; if(sc.lastK!==k){ sc.lastK=k; paint(sc,k); } }
-  const giant=sc.el.querySelector('.giant'); giant.style.opacity=clamp(p*3)*.42; giant.style.transform=`translateX(-50%) translateY(${lerp(40,-20,p)}px) scale(${lerp(.92,1.04,p)})`;
-  const step=Math.min(sc.steps.length-1,Math.floor(p*sc.steps.length*1.05)); const st=sc.el.querySelector('.step'); if(st.dataset.k!==String(step)){ st.dataset.k=step; st.textContent=(step+1)+' · '+sc.steps[step]; }
-  sc.el.querySelector('.reveal').classList.toggle('on',p>.62||REDUCED);
-  sc.el.querySelectorAll('.progress b').forEach(b=>{ const k=+b.dataset.k, me=SCENES.indexOf(sc); b.style.height=(k<me?100:k>me?0:p*100)+'%'; });
-  if(sc.vid&&sc.vid.duration) sc.vid.currentTime=p*sc.vid.duration*.999;
+/* Steam: soft wisps drawn on a canvas over whichever hot dish is on stage. */
+const PUFF=(()=>{ const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d');
+  let sd=7; const r=()=>((sd=(sd*16807)%2147483647)/2147483647);
+  for(let k=0;k<60;k++){ const cx=64+(r()-.5)*60, cy=64+(r()-.5)*60, rad=8+r()*22, g=x.createRadialGradient(cx,cy,0,cx,cy,rad);
+    g.addColorStop(0,'rgba(255,250,240,.10)'); g.addColorStop(1,'rgba(255,250,240,0)'); x.fillStyle=g; x.beginPath(); x.arc(cx,cy,rad,0,7); x.fill(); }
+  x.globalCompositeOperation='destination-in'; const m=x.createRadialGradient(64,64,10,64,64,64); m.addColorStop(0,'#000'); m.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=m; x.fillRect(0,0,128,128);
+  return c; })();
+let steamHost=null, steamRaf=0, steamLast=0;
+function steamTo(d){ if(steamHost===d) return; steamHost=d; cancelAnimationFrame(steamRaf); if(d) steamRaf=requestAnimationFrame(steamLoop); }
+function steamLoop(now){
+  const d=steamHost; if(!d) return; const cv=d.steamEl.firstElementChild, ctx=cv.getContext('2d');
+  const W=d.steamEl.clientWidth, H=d.steamEl.clientHeight, dpr=Math.min(2,devicePixelRatio||1);
+  if(cv.width!==Math.round(W*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
+  if(!d.puffs){ let sd=3; const r=()=>((sd=(sd*16807)%2147483647)/2147483647); d.puffs=Array.from({length:22},()=>({ph:r(),sp:.07+r()*.06,x:(r()-.5)*.5,sw:.04+r()*.08,f:r()*6,rot:r()*6,sz:.25+r()*.25})); }
+  const t=now/1000; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  for(const q of d.puffs){ const life=(q.ph+t*q.sp)%1, y=H*(1-life), x=W*(.5+q.x*(1+life)+Math.sin(t*.7+q.f)*q.sw*(.3+life));
+    const s=W*q.sz*(.5+life*1.3), a=Math.sin(Math.PI*life)*(life<.2?life*5:1)*.9;
+    ctx.globalAlpha=a; ctx.save(); ctx.translate(x,y); ctx.rotate(q.rot+t*.15); ctx.drawImage(PUFF,-s/2,-s/2,s,s); ctx.restore(); }
+  steamRaf=requestAnimationFrame(steamLoop);
 }
-let ticking=false;
-function frame(){ ticking=false; SCENES.forEach(sc=>{ const r=sc.el.getBoundingClientRect();
-  if(sc.frames&&r.top<innerHeight*2.5&&r.bottom>-innerHeight) loadAll(sc);       // fetch the frames shortly before the scene
-  if(r.bottom<-50||r.top>innerHeight+50) return; draw(sc,REDUCED?1:sceneProgress(sc)); }); }
-const sizeAll=()=>SCENES.forEach(sc=>{ if(sc.frames) sizeCanvas(sc); });
-addEventListener('scroll',()=>{ if(!ticking){ ticking=true; requestAnimationFrame(frame); } },{passive:true});
-addEventListener('resize',()=>{ sizeAll(); frame(); }); sizeAll(); frame();
-SCENES.forEach(sc=>draw(sc,REDUCED?1:0));
 
-// ---------- their photos ----------
-const GALLERY=[['p04','Garden of Eden'],['p10','Biryani, from the pass'],['p02','Prawns Sukha with butter pao'],['p05','Half confit chicken, mushroom sauce'],
-  ['p06','Hari mirch ka keema, Mangalore bun'],['p03','Gutti Vankaya, our way'],['p08','Silent Succession'],['p01','Grilled creamy zucchini'],['p07','Crispy corn, our version'],['p09','Chicken biryani'],['p11','From the kitchen']];
-const PHOTO={'garden of eden':'p04','silent succession':'p08','sufi style chicken biryani':'p09','mutton mutti fry':'mutti-fry','indo-thai chicken dim sum':'dimsum','katsu chicken burger':'burger'};
-$('#strip').innerHTML=GALLERY.map(([f,c])=>`<figure><img src="media/photos/${f}.jpg" alt="${esc(c)}" loading="lazy" data-zoom="media/photos/${f}.jpg" data-cap="${esc(c)}"><figcaption>${esc(c)}</figcaption></figure>`).join('');
-const thumbOf=it=>PHOTO[it.name.toLowerCase()];
-
-// ---------- order ----------
-let ORDER=[]; const SENT=[];
-try{ ORDER=JSON.parse(sessionStorage.getItem('ff-order-'+TABLE)||'[]'); }catch(_){}
-const saveOrder=()=>{ try{ sessionStorage.setItem('ff-order-'+TABLE,JSON.stringify(ORDER)); }catch(_){} };
-const qtyOf=id=>ORDER.filter(o=>o.id===id).reduce((a,o)=>a+o.q,0);
-function addItem(id,label){
-  const it=ITEMS[id]; if(!it) return;
-  if(label==null&&it.prices.length>1) return pickServing(it);
-  const pr=it.prices.find(p=>p.label===(label||''))||it.prices[0];
-  const ex=ORDER.find(o=>o.id===id&&o.label===pr.label); if(ex) ex.q++; else ORDER.push({id,label:pr.label,price:pr.price,q:1});
-  saveOrder(); refresh(); toast('Added: '+it.name+(pr.label?' · '+pr.label.toLowerCase():''));
+/* Dim sum film: real frames, scrubbed by scroll. */
+const film=DISHES.find(d=>d.film);
+film.frames=[]; film.ctx=film.el.querySelector('canvas').getContext('2d'); film.shown=-1;
+function frameUrl(k){ return film.film.dir+'f'+String(k+1).padStart(3,'0')+'.webp'; }
+function loadFrame(k){ if(film.frames[k]) return film.frames[k]; const im=new Image(); im.decoding='async'; im.src=frameUrl(k); film.frames[k]=im; return im; }
+function drawFrame(k){
+  k=clamp(Math.round(k),0,film.film.n-1); if(k===film.shown) return;
+  // draw the nearest frame that has arrived
+  for(let j=k;j>=0;j--){ const im=film.frames[j]; if(im&&im.complete&&im.naturalWidth){ film.ctx.drawImage(im,0,0,film.film.w,film.film.h); film.shown=(j===k)?k:-1; return; } }
 }
-function changeQty(id,d){ const ex=[...ORDER].reverse().find(o=>o.id===id); if(!ex) return; ex.q+=d; if(ex.q<=0) ORDER.splice(ORDER.indexOf(ex),1); saveOrder(); refresh(); }
-function refresh(){
-  const n=ORDER.reduce((a,o)=>a+o.q,0), tot=ORDER.reduce((a,o)=>a+o.q*o.price,0);
-  $('#tray').classList.toggle('hide',!n&&!SENT.length); $('#trayTxt').textContent=n?n+' item'+(n>1?'s':'')+' · '+rupee(tot):'Your table\'s orders';
-  $$('[data-act]').forEach(el=>{ const id=+el.dataset.act; el.innerHTML=actHTML(ITEMS[id]); });
-  SCENES.forEach(sc=>{ const b=sc.el.querySelector('[data-add]'); if(b&&sc.it){ const q=qtyOf(sc.it.id); b.textContent=q?'In your order · '+q+'  +':'Add to order'; b.classList.toggle('in',!!q); } });
-}
-function actHTML(it){ const q=qtyOf(it.id); return q?`<span class="stepper"><button data-dec="${it.id}" aria-label="One less">−</button><b class="num">${q}</b><button data-inc="${it.id}" aria-label="One more">+</button></span>`:`<button class="add" data-add="${it.id}">Add</button>`; }
 
-// ---------- menu list ----------
-let group='kitchen', vegOnly=false, query='';
-const SIG=new Set(SCENES.map(s=>s.item.toLowerCase()));
-function renderMenu(){
-  const secs=MENU.map((s,i)=>({s,i})).filter(x=>x.s.g===group);
-  const q=query.trim().toLowerCase();
-  let html='', chips='', any=false;
-  secs.forEach(({s,i})=>{
-    const list=ITEMS.filter(it=>it.sec===i&&(!vegOnly||it.mark==='v'||it.mark==='')&&(!q||(it.name+' '+it.desc).toLowerCase().includes(q)));
-    if(!list.length) return; any=true;
-    chips+=`<button data-sec="sec${i}">${esc(s.n)}</button>`;
-    html+=`<div class="sec" id="sec${i}"><h3>${esc(s.n)} <small>${list.length}</small></h3>`+list.map(it=>{
-      const lo=Math.min(...it.prices.map(p=>p.price)), multi=it.prices.length>1;
-      return `<div class="dish"><div><b>${it.mark?`<span class="mark ${it.mark}" aria-label="${it.mark==='v'?'Veg':it.mark==='e'?'Egg':'Non-veg'}"></span>`:''}<span>${esc(it.name)}</span>${SIG.has(it.name.toLowerCase())?'<span class="sig">SIGNATURE</span>':''}</b>
-        ${it.desc?`<p data-more>${esc(it.desc)}</p>`:''}<div class="pr num">${multi?'<small>from </small>':''}${rupee(lo)}${multi?` <small>· ${it.prices.length} options</small>`:''}</div></div>
-        <div class="act">${thumbOf(it)?`<img class="thumb" src="media/thumbs/${thumbOf(it)}.jpg" alt="${esc(it.name)}" loading="lazy" data-zoom="media/${thumbOf(it).startsWith('p')||thumbOf(it)==='mutti-fry'?'photos/'+thumbOf(it):'thumbs/'+thumbOf(it)}.jpg" data-cap="${esc(it.name)}" data-item="${it.id}">`:''}<div data-act="${it.id}">${actHTML(it)}</div></div></div>`; }).join('')+'</div>';
+/* ---------- layout ---------- */
+let VW=0,VH=0,WIDE=false;
+function layout(){
+  VW=innerWidth; VH=stage.clientHeight||innerHeight; WIDE=VW>=900;
+  DISHES.forEach(d=>{
+    const a=d.box.w/d.box.h;
+    let h=WIDE?VH*.74:Math.min(VH*(d.buy?.42:.5),VW*.92/a);
+    if(d.film){ d.dish.classList.toggle('full',!WIDE); if(!WIDE) return; h=VH*.88; }
+    let w=h*a; if(!WIDE&&w>VW*.94){ w=VW*.94; h=w/a; }
+    if(WIDE&&w>VW*.56){ w=VW*.56; h=w/a; }
+    d.dish.style.setProperty('--bw',w+'px'); d.dish.style.setProperty('--bh',h+'px');
+    d.dish.style.setProperty('--cy',WIDE?'50%':(d.buy?'33%':'40%'));
+    d.word_.style.setProperty('--wy',WIDE?'50%':'30%');
+    if(d.sheen) d.sheen.style.setProperty('--mask','none');
   });
-  $('#list').innerHTML=any?html:'<p class="empty">Nothing matches. Try another word.</p>'; $('#chips').innerHTML=chips;
-  $('#vegBtn').hidden=group==='bar';
+  measure(); tick(true);
 }
-$('.tabs').addEventListener('click',e=>{ const b=e.target.closest('[data-g]'); if(!b) return; group=b.dataset.g; $$('.tabs button').forEach(x=>x.classList.toggle('on',x===b)); renderMenu(); });
-$('#vegBtn').addEventListener('click',()=>{ vegOnly=!vegOnly; $('#vegBtn').classList.toggle('on',vegOnly); $('#vegBtn').setAttribute('aria-pressed',vegOnly); renderMenu(); });
-$('#q').addEventListener('input',e=>{ query=e.target.value; renderMenu(); });
-const io=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(en=>{ if(en.isIntersecting){ $$('#chips button').forEach(b=>b.classList.toggle('on',b.dataset.sec===en.target.id)); const on=$('#chips .on'); on&&on.scrollIntoView({inline:'center',block:'nearest'}); } }),{rootMargin:'-120px 0px -70% 0px'}):null;
-const observe=()=>{ if(io){ io.disconnect(); $$('.sec').forEach(s=>io.observe(s)); } };
-const _render=renderMenu; renderMenu=function(){ _render(); observe(); };
+let reelTop=0, reelLen=1, spacerH=1;
+function measure(){ const r=reel.getBoundingClientRect(); reelTop=r.top+scrollY; spacerH=$('.spacer').offsetHeight; reelLen=spacerH; }
 
-// ---------- sheets ----------
+/* ---------- the animation ---------- */
+// Each dish owns one spacer. Local progress p: 0 when its spacer reaches the top.
+// Enter  p -0.30..0.25 : rises out of the dark, blur to sharp, parts land.
+// Hold   0.25..0.72    : slow push-in, light moves across, steam, card.
+// Exit   0.72..1.10    : pushes past the camera and dissolves into the next.
+let lastY=-1, active=-1, raf=0;
+function tick(force){
+  raf=0;
+  const y=scrollY; if(!force&&y===lastY) return; lastY=y;
+  const t=(y-reelTop+VH*.05)/spacerH; // in dish units
+  let best=-1,bestV=0;
+  DISHES.forEach((d,i)=>{
+    const p=t-i, first=i===0, last=i===DISHES.length-1;
+    const inA=first?seg(p,-.85,.05):seg(p,-.3,.25), outA=last?0:seg(p,.72,1.1);
+    const vis=REDUCED?(p>-.5&&p<.5?1:0):inA*(1-outA);
+    const on=vis>.001; d.el.classList.toggle('on',on);
+    if(!on){ if(d.card.classList.contains('live')) d.card.classList.remove('live'); return; }
+    if(vis>bestV){bestV=vis;best=i;}
+    const ei=ease(inA), eo=easeIn(outA), hold=seg(p,.1,.9);
+    // whole dish: dark->lit, soft->sharp, far->near, then fly past camera
+    const sc=lerp(1.16,1,ei)*lerp(1,1.07,hold)*lerp(1,1.55,eo);
+    const ty=lerp(9,0,ei)+lerp(0,-4,eo);
+    const rot=lerp(-3,0,ei)+lerp(0,2.5,hold)-1.25;
+    d.dish.style.transform=d.film?`translate(-50%,-50%) scale(${lerp(1.12,1,ei)*lerp(1,1.08,hold)*lerp(1,1.3,eo)})`:`translate(-50%,calc(-50% + ${ty}%)) scale(${sc}) rotate(${REDUCED?0:rot}deg)`;
+    const blur=REDUCED?0:lerp(14,0,ei)+lerp(0,18,eo), bright=lerp(.15,1,ei)*lerp(1,.6,eo);
+    d.dish.style.filter=(blur>.4?`blur(${blur.toFixed(1)}px) `:'')+`brightness(${bright.toFixed(3)})`;
+    d.dish.style.opacity=Math.min(1,ei*1.4)*(1-eo);
+    // parts land one after another
+    d.layEls.forEach((el,k)=>{
+      const key=el.dataset.k, f=(d.from&&d.from[key])||{}, dep=(d.depth&&d.depth[key])||1;
+      const li=ease(seg(inA,k*.12,.85+k*.05));
+      const par=(hold-.5)*dep*-14;
+      const x=lerp(f.x||0,0,li)*100, yy=lerp(f.y||0,0,li)*100+par*(WIDE?.6:1)*.6;
+      const r=lerp(f.r||0,0,li), s=lerp(f.s||1,1,li);
+      el.style.transform=`translate(${x.toFixed(2)}%,${yy.toFixed(2)}%) rotate(${r.toFixed(2)}deg) scale(${s.toFixed(3)})`;
+      el.style.opacity=Math.min(1,li*1.6);
+    });
+    if(d.sheen){ const lp=seg(p,0,.9); d.sheen.style.setProperty('--lx',lerp(10,90,lp)+'%'); d.sheen.style.setProperty('--ly',lerp(15,55,lp)+'%'); d.sheen.style.opacity=(Math.sin(Math.PI*lp)*.7).toFixed(3); }
+    if(d.steamEl) d.steamEl.style.opacity=(seg(p,-.05,.3)*(1-seg(p,.6,.9))*.85).toFixed(3);
+    d.crumbEls.forEach((el,k)=>{ const c=d.crumbData[k], q=ease(seg(inA,.25+c.delay,.95));
+      el.style.left=lerp(c.x0,c.x1,q)*100+'%'; el.style.top=lerp(c.y0,c.y1,q)*100+'%'; el.style.opacity=(q>0&&q<1?Math.min(1,q*3)*(1-q*.6):0).toFixed(3); });
+    // big word behind: drifts the other way
+    d.word_.style.transform=`translate(calc(-50% + ${lerp(12,-12,seg(p,-.3,1.1))}vw),-50%)`;
+    d.word_.style.opacity=(seg(p,-.15,.2)*(1-seg(p,.7,.95))).toFixed(3);
+    // card
+    const ca=d.film?seg(p,.3,.45)*(1-seg(p,.75,.88)):seg(p,first?-.25:.12,first?.05:.32)*(last?1:1-seg(p,.68,.82));
+    d.card.style.opacity=ca.toFixed(3);
+    d.card.style.transform=WIDE?`translateY(calc(-50% + ${lerp(18,0,ca)}px))`:`translateY(${lerp(18,0,ca)}px)`;
+    d.card.classList.toggle('live',ca>.6);
+    // lid off, steam clears, then the finished basket holds under the text
+    if(d.film) drawFrame(p<.38?lerp(6,68,seg(p,-.3,.38)):lerp(68,d.film.n-1,seg(p,.38,1)));
+  });
+  if(best!==active){ active=best; railBtns.forEach((b,i)=>b.classList.toggle('on',i===best)); stage.style.setProperty('--fx',WIDE?'62%':'50%'); }
+  const cur=DISHES[best]; steamTo(cur&&cur.hot&&!REDUCED&&cur.steamEl.style.opacity>.02?cur:null);
+  $('#rail').style.opacity=(t>-.6&&t<DISHES.length-.1)?1:0;
+}
+addEventListener('scroll',()=>{ if(!raf) raf=requestAnimationFrame(()=>tick()); },{passive:true});
+addEventListener('resize',()=>{ clearTimeout(layout.t); layout.t=setTimeout(layout,120); });
+$('#rail').addEventListener('click',e=>{ const b=e.target.closest('[data-go]'); if(!b) return; const i=DISHES.findIndex(d=>d.id===b.dataset.go);
+  scrollTo({top:reelTop+i*spacerH+spacerH*.45,behavior:REDUCED?'auto':'smooth'}); });
+
+/* ---------- loader: count real bytes in ---------- */
+(function load(){
+  const urls=[...new Set(DISHES.flatMap(d=>d.lays?d.lays.map(l=>'media/cut/'+l.f):[]))];
+  const firstFrames=Array.from({length:film.film.n},(_,k)=>k).filter(k=>k%4===0);
+  let done=0; const total=urls.length+firstFrames.length; let shown=0, finished=false;
+  const bump=()=>{ done++; };
+  urls.forEach(u=>{ const im=new Image(); im.onload=im.onerror=bump; im.src=u; });
+  firstFrames.forEach(k=>{ const im=loadFrame(k); im.addEventListener('load',bump,{once:true}); im.addEventListener('error',bump,{once:true}); });
+  const t0=performance.now();
+  (function step(){
+    const target=Math.min(100,Math.round(done/total*100)), minT=Math.min(100,(performance.now()-t0)/14);
+    shown=Math.min(target,Math.max(shown+1,Math.floor(minT)));
+    if(shown>target) shown=target;
+    $('#pct').textContent=shown; $('#bar').style.width=shown+'%';
+    if(shown>=100||performance.now()-t0>9000){ if(!finished){ finished=true; $('#pct').textContent='100'; $('#bar').style.width='100%';
+      setTimeout(()=>{ $('#loader').classList.add('done'); document.body.classList.add('ready');
+        for(let k=0;k<film.film.n;k++) loadFrame(k); },250); } return; }
+    requestAnimationFrame(step);
+  })();
+})();
+
+/* ---------- order ---------- */
+let ORDER=[], TAB='kitchen';
+try{ ORDER=JSON.parse(sessionStorage.getItem('ff-order')||'[]').filter(o=>byId[o.id]); }catch(_){ ORDER=[]; }
+const save=()=>{ try{ sessionStorage.setItem('ff-order',JSON.stringify(ORDER)); }catch(_){} };
+const qtyOf=id=>(ORDER.find(o=>o.id===id)||{q:0}).q;
+function change(id,dq){ let o=ORDER.find(o=>o.id===id); if(!o){ if(dq<=0) return; o={id,q:0}; ORDER.push(o); } o.q+=dq; if(o.q<=0) ORDER=ORDER.filter(x=>x!==o); save(); refresh(); }
+function totals(){ let n=0,sum=0,tbc=0; ORDER.forEach(o=>{ const it=byId[o.id]; n+=o.q; if(it.price) sum+=it.price*o.q; else tbc+=o.q; }); return {n,sum,tbc}; }
+function refresh(){
+  const {n,sum,tbc}=totals(); $('#tray').hidden=!n; $('#trayN').textContent=n;
+  $('#trayT').textContent=sum?rupee(sum)+(tbc?' +':''):'View';
+  renderList();
+}
+function renderList(){
+  $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB));
+  $('#list').innerHTML=ITEMS.filter(i=>i.tab===TAB).map(it=>{ const q=qtyOf(it.id);
+    return `<div class="item"><button class="ph" data-see="${it.dish}" aria-label="See ${esc(it.name)}"><img src="${esc(it.img)}" alt="" loading="lazy"></button>
+     <div><h3><span class="vg${it.veg?' v':''}"></span>${esc(it.name)}</h3><p>${esc(it.desc)}</p>
+     <div class="row">${it.price?`<span class="price">${rupee(it.price)}${it.note?`<small>${esc(it.note)}</small>`:''}</span>`:`<span class="price tbc">Price on menu</span>`}
+     ${q?`<span class="qty"><button data-dec="${it.id}" aria-label="One less">−</button><b>${q}</b><button data-inc="${it.id}" aria-label="One more">+</button></span>`:`<button class="add small" data-add="${it.id}">Add +</button>`}</div></div></div>`; }).join('');
+}
 const layer=$('#layer');
-function sheet(html,after){ layer.innerHTML=`<div class="veil" data-close><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`; document.body.style.overflow='hidden'; after&&after(); }
-function closeSheet(){ layer.innerHTML=''; document.body.style.overflow=''; }
-layer.addEventListener('click',e=>{ if(e.target.matches('[data-close]')||e.target.closest('[data-x]')) closeSheet(); });
-function pickServing(it){ sheet(`<h3>${esc(it.name)}</h3><p class="sub">Choose one</p>`+it.prices.map(p=>`<button class="opt" data-serv="${esc(p.label)}"><span>${esc(p.label||'Regular')}</span><span class="num">${rupee(p.price)}</span></button>`).join('')+`<button class="wide ghost" data-x>Cancel</button>`,
-  ()=>layer.querySelector('.sheet').addEventListener('click',e=>{ const b=e.target.closest('[data-serv]'); if(b){ closeSheet(); addItem(it.id,b.dataset.serv); } })); }
+function sheet(html,after){ layer.innerHTML=`<div class="bd" data-x></div><div class="sheet" role="dialog" aria-modal="true">${html}</div>`; layer.querySelector('.sheet').focus?.(); after&&after(); }
+function closeSheet(){ layer.innerHTML=''; }
+layer.addEventListener('click',e=>{ if(e.target.closest('[data-x]')) closeSheet(); });
 function orderSheet(){
-  const tot=ORDER.reduce((a,o)=>a+o.q*o.price,0);
-  sheet(`<h3>Table ${esc(TABLE)}</h3><p class="sub">${ORDER.length?'Check your order, then send it to the kitchen.':'Nothing new to send.'}</p>`
-    +SENT.map(s=>`<div class="sent"><b>✓ Sent to the kitchen at ${s.at}</b>${s.lines.map(l=>esc(l.q+' × '+ITEMS[l.id].name)).join(', ')}<br><span style="opacity:.8">Status: being prepared</span></div>`).join('')
-    +ORDER.map((o,k)=>`<div class="line"><div><b>${esc(ITEMS[o.id].name)}</b><small>${esc(o.label||'')}${o.label?' · ':''}${rupee(o.price)} each</small></div><span class="stepper"><button data-ld="${k}" aria-label="One less">−</button><b class="num">${o.q}</b><button data-li="${k}" aria-label="One more">+</button></span><b class="num">${rupee(o.q*o.price)}</b></div>`).join('')
-    +(ORDER.length?`<div class="line" style="border:0"><b>Total</b><span></span><b class="num">${rupee(tot)}</b></div><p class="sub" style="margin:0">+ government taxes as applicable</p>
-      <textarea id="note" placeholder="Anything for the kitchen? Less spicy, no onion, allergies…"></textarea><button class="wide" id="send">Send to kitchen</button>`:'')
-    +`<button class="wide ghost" data-x>${ORDER.length?'Add more':'Close'}</button>`,()=>{
-    layer.querySelector('.sheet').addEventListener('click',e=>{ const d=e.target.closest('[data-ld]'), i=e.target.closest('[data-li]');
-      if(d){ const o=ORDER[+d.dataset.ld]; o.q--; if(o.q<=0) ORDER.splice(+d.dataset.ld,1); saveOrder(); refresh(); orderSheet(); }
-      if(i){ ORDER[+i.dataset.li].q++; saveOrder(); refresh(); orderSheet(); }
-      if(e.target.id==='send'){ SENT.push({at:new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}),lines:ORDER.map(o=>({id:o.id,q:o.q}))}); ORDER=[]; saveOrder(); refresh(); orderSheet(); toast('Sent to the kitchen (demo). We\'ll bring it to table '+TABLE+'.'); } }); });
+  const {sum,tbc}=totals();
+  if(!ORDER.length) return closeSheet();
+  sheet(`<h3>Table ${esc(TABLE)}</h3><p class="sub">Check it over, then send it to the kitchen.</p>
+   ${ORDER.map(o=>{ const it=byId[o.id]; return `<div class="line"><div class="n">${esc(it.name)}<small>${it.price?rupee(it.price)+' each':'Price on menu'}</small></div>
+     <span class="qty"><button data-dec="${o.id}" aria-label="One less">−</button><b>${o.q}</b><button data-inc="${o.id}" aria-label="One more">+</button></span></div>`; }).join('')}
+   <div class="tot"><span>Total${tbc?' (so far)':''}</span><span>${rupee(sum)}</span></div>
+   ${tbc?`<p class="sub">Plus ${tbc} item${tbc>1?'s':''} priced on the full menu. Your bill comes from your server.</p>`:''}
+   <button class="wide" id="send">Send to kitchen</button><button class="wide ghost" data-x>Keep browsing</button>`);
 }
-function waiterSheet(){ sheet(`<h3>How can we help?</h3><p class="sub">Your server sees this on their tablet with your table number.</p><div class="grid2">
-  ${[['🙋','Call server'],['💧','Water'],['🧾','Bill, please'],['🍴','Cutlery & napkins']].map(x=>`<button data-help="${esc(x[1])}"><span>${x[0]}</span>${esc(x[1])}</button>`).join('')}</div><button class="wide ghost" data-x>Close</button>`,
-  ()=>layer.querySelector('.sheet').addEventListener('click',e=>{ const b=e.target.closest('[data-help]'); if(b){ closeSheet(); toast(b.dataset.help+': your server is on the way (demo)'); } })); }
+function waiterSheet(){
+  sheet(`<h3>How can we help?</h3><p class="sub">Your server sees this on their tablet with table ${esc(TABLE)}.</p><div class="grid2">
+   ${[['🙋','Call server'],['💧','Water'],['🧾','Bill, please'],['🍴','Cutlery']].map(x=>`<button data-help="${esc(x[1])}"><span>${x[0]}</span>${esc(x[1])}</button>`).join('')}</div>
+   <button class="wide ghost" data-x>Close</button>`);
+}
 let tt; function toast(m){ const t=$('#toast'); t.textContent=m; t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true,2600); }
-
 document.addEventListener('click',e=>{
-  const a=e.target.closest('[data-add]'); if(a){ return addItem(+a.dataset.add); }
-  const inc=e.target.closest('[data-inc]'); if(inc){ const id=+inc.dataset.inc; const it=ITEMS[id]; return it.prices.length>1?pickServing(it):addItem(id,''); }
-  const dec=e.target.closest('[data-dec]'); if(dec) return changeQty(+dec.dataset.dec,-1);
-  const c=e.target.closest('[data-sec]'); if(c){ document.getElementById(c.dataset.sec).scrollIntoView({behavior:REDUCED?'auto':'smooth'}); return; }
-  const m=e.target.closest('[data-more]'); if(m) m.classList.toggle('open');
-  const z=e.target.closest('[data-zoom]'); if(z){ const id=z.dataset.item; return sheet(`<img class="bigphoto" src="${esc(z.dataset.zoom)}" alt="${esc(z.dataset.cap)}"><h3>${esc(z.dataset.cap)}</h3>`
-      +(id!=null&&ITEMS[+id]?`<p class="sub">${esc(ITEMS[+id].desc)}</p><button class="wide" data-add="${id}" data-x>Add · ${rupee(ITEMS[+id].prices[0].price)}</button>`:'')+`<button class="wide ghost" data-x>Close</button>`); }
+  const a=e.target.closest('[data-add]'); if(a){ const it=byId[a.dataset.add]; change(it.id,1); $('#tray').classList.remove('bump'); void $('#tray').offsetWidth; $('#tray').classList.add('bump'); toast(it.name+' added'); return; }
+  const inc=e.target.closest('[data-inc]'); if(inc){ change(inc.dataset.inc,1); if(layer.innerHTML) orderSheet(); return; }
+  const dec=e.target.closest('[data-dec]'); if(dec){ change(dec.dataset.dec,-1); if(layer.innerHTML) orderSheet(); return; }
+  const tb=e.target.closest('[data-tab]'); if(tb){ TAB=tb.dataset.tab; renderList(); return; }
+  const see=e.target.closest('[data-see]'); if(see){ const i=DISHES.findIndex(d=>d.id===see.dataset.see); scrollTo({top:reelTop+i*spacerH+spacerH*.45,behavior:'auto'}); return; }
+  if(e.target.id==='send'){ ORDER=[]; save(); refresh(); closeSheet(); toast('Sent to the kitchen (demo). It will come to table '+TABLE+'.'); return; }
+  const h=e.target.closest('[data-help]'); if(h){ closeSheet(); toast(h.dataset.help+': your server is on the way (demo)'); return; }
 });
 $('#tray').addEventListener('click',orderSheet);
 $('#waiterBtn').addEventListener('click',waiterSheet);
+$('#menuBtn').addEventListener('click',()=>$('#menu').scrollIntoView({behavior:REDUCED?'auto':'smooth'}));
+addEventListener('scroll',()=>{ const m=$('#menu').getBoundingClientRect().top; $('#menuBtn').hidden=!(scrollY>VH*.5&&m>VH*.6); },{passive:true});
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&layer.innerHTML) closeSheet(); });
-renderMenu(); refresh();
+
+/* film grain, drawn once */
+(function(){ const c=document.createElement('canvas'); c.width=c.height=180; const x=c.getContext('2d'), im=x.createImageData(180,180);
+  for(let i=0;i<im.data.length;i+=4){ const v=Math.random()*255; im.data[i]=im.data[i+1]=im.data[i+2]=v; im.data[i+3]=255; } x.putImageData(im,0,0);
+  $('.grain').style.backgroundImage=`url(${c.toDataURL()})`; })();
+
+refresh(); layout();
+addEventListener('load',()=>{ measure(); tick(true); });
 })();
 
   // ===== Visit tracker: tells Avenza when this concept is opened =====
@@ -549,11 +530,11 @@ renderMenu(); refresh();
     };
     send({type:'open'});
     const t0=Date.now(), menus=new Set(), sections=new Set();
-    const noteMenu=()=>{ const m=location.hash.match(/^#(s[1-5]|kitchen|menu)()/); if(m) menus.add(m[1]+(m[2]?' / '+m[2]:'')); };
+    const noteMenu=()=>{ const m=location.hash.match(/^#(menu)()/); if(m) menus.add(m[1]+(m[2]?' / '+m[2]:'')); };
     noteMenu(); window.addEventListener('hashchange',noteMenu);
     if('IntersectionObserver' in window){
       const io=new IntersectionObserver(es=>es.forEach(en=>{ if(en.isIntersecting) sections.add(en.target.id); }),{threshold:.25});
-      ['s1','s2','s3','s4','s5','kitchen','menu'].forEach(id=>{ const el=document.getElementById(id); if(el) io.observe(el); });
+      ['biryani','confit','sukha','dimsum','keema','gutti','bar','menu'].forEach(id=>{ const el=document.getElementById(id); if(el) io.observe(el); });
     }
     let sent=false;
     const leave=()=>{ if(sent) return; sent=true; send({type:'left',seconds:Math.round((Date.now()-t0)/1000),menus:[...menus].join(', '),sections:[...sections].join(', ')}); };
