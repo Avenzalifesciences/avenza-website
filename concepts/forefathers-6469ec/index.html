@@ -69,7 +69,7 @@ img{display:block;max-width:100%}
 .dish .lay{position:absolute;will-change:transform,opacity,filter}
 .dish .lay img{width:100%;height:100%;user-select:none;-webkit-user-drag:none}
 .dish .shadow{position:absolute;left:8%;right:8%;bottom:-2%;height:16%;background:radial-gradient(closest-side,rgba(0,0,0,.85),transparent);filter:blur(6px)}
-.dish .sheen{position:absolute;inset:-10%;mix-blend-mode:soft-light;background:radial-gradient(circle at var(--lx,30%) var(--ly,30%),rgba(255,236,200,.75),transparent 38%);opacity:0;pointer-events:none;-webkit-mask:var(--mask);mask:var(--mask)}
+.dish .sh{position:absolute;inset:0;mix-blend-mode:soft-light;background:radial-gradient(circle at var(--lx,30%) var(--ly,30%),rgba(255,236,200,.85),transparent 45%);opacity:var(--so,0);-webkit-mask-size:100% 100%;mask-size:100% 100%;pointer-events:none}
 .dish.full{left:50%!important;top:50%!important;width:100%!important;height:100%!important}
 .film{position:absolute;inset:0}
 .film canvas{width:100%;height:100%;object-fit:cover;display:block}
@@ -278,8 +278,7 @@ DISHES.forEach((d,i)=>{
   sc.innerHTML=`<div class="word" aria-hidden="true">${esc(d.word)}</div>
    <div class="dish" role="img" aria-label="${esc(d.item)}">
      ${d.film?`<div class="film"><canvas width="${d.film.w}" height="${d.film.h}"></canvas></div>`
-      :`<div class="shadow"></div>`+d.lays.map(l=>`<div class="lay" data-k="${l.key}" style="left:${l.px*100}%;top:${l.py*100}%;width:${l.pw*100}%;height:${l.ph*100}%"><img src="media/cut/${l.f}" alt="" decoding="async"></div>`).join('')
-       +`<div class="sheen"></div>`}
+      :`<div class="shadow"></div>`+d.lays.map(l=>`<div class="lay" data-k="${l.key}" style="left:${l.px*100}%;top:${l.py*100}%;width:${l.pw*100}%;height:${l.ph*100}%"><img src="media/cut/${l.f}" alt="" decoding="async"><i class="sh" style="-webkit-mask-image:url(media/cut/${l.f});mask-image:url(media/cut/${l.f})"></i></div>`).join('')}
      ${d.hot?`<div class="steam" style="left:${(d.steam.x-d.steam.w/2)*100}%;top:${(d.steam.y-d.steam.h/2)*100}%;width:${d.steam.w*100}%;height:${d.steam.h*100}%"><canvas></canvas></div>`:''}
      ${d.crumbs?`<div class="crumbs">${Array.from({length:14},(_,k)=>`<i data-k="${k}"></i>`).join('')}</div>`:''}
    </div>
@@ -292,7 +291,7 @@ DISHES.forEach((d,i)=>{
    </div>`;
   stage.insertBefore(sc,$('#rail'));
   d.el=sc; d.dish=sc.querySelector('.dish'); d.word_=sc.querySelector('.word'); d.card=sc.querySelector('.card');
-  d.layEls=[...sc.querySelectorAll('.lay')]; d.sheen=sc.querySelector('.sheen'); d.steamEl=sc.querySelector('.steam');
+  d.layEls=[...sc.querySelectorAll('.lay')]; d.steamEl=sc.querySelector('.steam');
   d.crumbEls=[...sc.querySelectorAll('.crumbs i')];
   // random-but-stable crumbs: little specks of spice that settle onto the plate
   let seed=i*97+13; const rnd=()=>((seed=(seed*16807)%2147483647)/2147483647);
@@ -349,7 +348,6 @@ function layout(){
     d.dish.style.setProperty('--bw',w+'px'); d.dish.style.setProperty('--bh',h+'px');
     d.dish.style.setProperty('--cy',WIDE?'50%':(d.buy?'33%':'40%'));
     d.word_.style.setProperty('--wy',WIDE?'50%':'30%');
-    if(d.sheen) d.sheen.style.setProperty('--mask','none');
   });
   measure(); tick(true);
 }
@@ -393,7 +391,7 @@ function tick(force){
       el.style.transform=`translate(${x.toFixed(2)}%,${yy.toFixed(2)}%) rotate(${r.toFixed(2)}deg) scale(${s.toFixed(3)})`;
       el.style.opacity=Math.min(1,li*1.6);
     });
-    if(d.sheen){ const lp=seg(p,0,.9); d.sheen.style.setProperty('--lx',lerp(10,90,lp)+'%'); d.sheen.style.setProperty('--ly',lerp(15,55,lp)+'%'); d.sheen.style.opacity=(Math.sin(Math.PI*lp)*.7).toFixed(3); }
+    if(!d.film){ const lp=seg(p,0,.9); d.dish.style.setProperty('--lx',lerp(10,90,lp).toFixed(1)+'%'); d.dish.style.setProperty('--ly',lerp(15,55,lp).toFixed(1)+'%'); d.dish.style.setProperty('--so',(Math.sin(Math.PI*lp)*.8).toFixed(3)); }
     if(d.steamEl) d.steamEl.style.opacity=(seg(p,-.05,.3)*(1-seg(p,.6,.9))*.85).toFixed(3);
     d.crumbEls.forEach((el,k)=>{ const c=d.crumbData[k], q=ease(seg(inA,.25+c.delay,.95));
       el.style.left=lerp(c.x0,c.x1,q)*100+'%'; el.style.top=lerp(c.y0,c.y1,q)*100+'%'; el.style.opacity=(q>0&&q<1?Math.min(1,q*3)*(1-q*.6):0).toFixed(3); });
