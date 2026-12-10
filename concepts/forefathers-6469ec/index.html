@@ -56,7 +56,7 @@ img{display:block;max-width:100%}
 
 /* ---------- reel (sticky stage) ---------- */
 #reel{position:relative}
-#stage{position:sticky;top:0;height:100svh;overflow:hidden;margin-bottom:-100svh;z-index:1;contain:strict;touch-action:pan-y;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#stage{position:sticky;top:0;height:100svh;overflow:hidden;margin-bottom:-100svh;z-index:1;contain:strict;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .burst{position:absolute;inset:0;pointer-events:none}
 .burst img{position:absolute;opacity:0;will-change:transform,opacity;filter:drop-shadow(0 8px 8px rgba(0,0,0,.55))}
 .touchhint{position:absolute;left:50%;top:var(--hy,40%);transform:translate(-50%,-50%);z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;transition:opacity .6s}
@@ -64,7 +64,8 @@ img{display:block;max-width:100%}
 .touchhint i{width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(240,201,138,.9);box-shadow:0 0 0 0 rgba(240,201,138,.5);animation:ping 1.6s ease-out infinite}
 .touchhint span{font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold2);background:rgba(11,10,9,.6);padding:6px 10px;border-radius:99px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 @keyframes ping{0%{transform:scale(.7);box-shadow:0 0 0 0 rgba(240,201,138,.55)}70%{transform:scale(1);box-shadow:0 0 0 22px rgba(240,201,138,0)}100%{box-shadow:0 0 0 0 rgba(240,201,138,0)}}
-.spacer{height:170svh}
+.spacer{height:170svh;position:relative}
+
 .spacer.last{height:210svh}
 .spacer.lead{height:100svh}
 #stage .floor{position:absolute;inset:0;background:radial-gradient(ellipse 70% 45% at var(--fx,50%) 62%,rgba(160,110,50,.14),transparent 70%);pointer-events:none}
@@ -498,7 +499,43 @@ function tick(force){
 addEventListener('scroll',()=>{ if(!raf) raf=requestAnimationFrame(()=>tick()); },{passive:true});
 addEventListener('resize',()=>{ clearTimeout(layout.t); layout.t=setTimeout(layout,120); });
 $('#rail').addEventListener('click',e=>{ const b=e.target.closest('[data-go]'); if(!b) return; const i=DISHES.findIndex(d=>d.id===b.dataset.go);
-  scrollTo({top:reelTop+i*spacerH+spacerH*.45,behavior:REDUCED?'auto':'smooth'}); });
+  glideTo(Math.round(reelTop+i*spacerH+spacerH*.45-VH*.05)); });
+
+/* ---------- paging: one swipe (or one wheel flick) = one dish ----------
+   Inside the dish reel the page moves itself: a swipe glides to the next or previous dish and always stops
+   with a dish in place. The menu below scrolls normally. */
+const PAGE={busy:false,raf:0,rest:0};
+function stops(){ const a=[0]; for(let i=0;i<DISHES.length;i++) a.push(Math.round(reelTop+i*spacerH+spacerH*.45-VH*.05)); a.push(Math.round($('#menu').getBoundingClientRect().top+scrollY)); return a; }
+function nearest(y){ const S=stops(); let k=0; S.forEach((v,i)=>{ if(Math.abs(v-y)<Math.abs(S[k]-y)) k=i; }); return k; }
+function glideTo(y){
+  cancelAnimationFrame(PAGE.raf); const y0=scrollY, dy=y-y0;
+  if(REDUCED||Math.abs(dy)<2){ scrollTo(0,y); PAGE.rest=y; PAGE.busy=false; return; }
+  const dur=Math.min(1100,520+Math.abs(dy)*.28), t0=performance.now(); PAGE.busy=true;
+  const io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  (function f(now){ const k=Math.min(1,(now-t0)/dur); scrollTo(0,y0+dy*io(k)); if(k<1) PAGE.raf=requestAnimationFrame(f); else { PAGE.rest=y; setTimeout(()=>PAGE.busy=false,120); } })(t0);
+}
+function step(dir){ const S=stops(), y=scrollY; let k=nearest(y);
+  if(dir>0&&S[k]<y-4) k++; else if(dir<0&&S[k]>y+4) k--; else k+=dir;
+  k=clamp(k,0,S.length-1); glideTo(S[k]); }
+const inReel=()=>scrollY<$('#menu').getBoundingClientRect().top+scrollY-4;
+// touch: the stage takes the swipe (touch-action:none), the menu keeps native scrolling
+let sw=null;
+stage.addEventListener('touchstart',e=>{ const t=e.touches[0]; sw={x:t.clientX,y:t.clientY,t:performance.now()}; },{passive:true});
+stage.addEventListener('touchend',e=>{ if(!sw) return; const t=e.changedTouches[0], dx=t.clientX-sw.x, dy=t.clientY-sw.y; sw=null;
+  if(PAGE.busy||Math.abs(dy)<28||Math.abs(dy)<Math.abs(dx)*1.2) return; step(dy<0?1:-1); },{passive:true});
+// wheel / trackpad: one step per gesture, trackpad momentum is ignored while gliding
+let wAcc=0, wLast=0, wArmed=true;
+addEventListener('wheel',e=>{ if(!inReel()||e.ctrlKey) return; e.preventDefault(); const now=performance.now();
+  if(now-wLast>200){ wAcc=0; wArmed=true; } wLast=now;   // a new gesture only after the wheel/trackpad has gone quiet
+  if(PAGE.busy||!wArmed) return; wAcc+=e.deltaY; if(Math.abs(wAcc)>24){ wArmed=false; wAcc=0; step(e.deltaY>0?1:-1); } },{passive:false});
+addEventListener('keydown',e=>{ if(!inReel()||layer.innerHTML||e.target.closest('input,textarea')) return;
+  const k={ArrowDown:1,PageDown:1,' ':1,ArrowUp:-1,PageUp:-1}[e.key]; if(k){ e.preventDefault(); if(!PAGE.busy) step(e.shiftKey&&e.key===' '?-1:k); } });
+// coming back up from the menu (or dragging the scrollbar): settle on the nearest dish once scrolling stops
+let idle=0;
+addEventListener('scroll',()=>{ clearTimeout(idle); idle=setTimeout(()=>{ if(PAGE.busy||sw) return; if(!inReel()){ PAGE.rest=scrollY; return; }
+  const moved=scrollY-PAGE.rest, S=stops(), k=nearest(scrollY); if(Math.abs(S[k]-scrollY)<=3){ PAGE.rest=scrollY; return; }
+  // keep going the way they were scrolling, so coming back up from the menu reaches the last dish
+  if(Math.abs(moved)>20) step(Math.sign(moved)); else glideTo(S[k]); },160); },{passive:true});
 
 /* ---------- loader: count real bytes in ---------- */
 (function load(){
