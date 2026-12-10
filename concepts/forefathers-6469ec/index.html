@@ -81,6 +81,17 @@ img{display:block;max-width:100%}
 .dish.full{left:50%!important;top:50%!important;width:100%!important;height:100%!important}
 .film{position:absolute;inset:0}
 .film canvas{width:100%;height:100%;object-fit:cover;display:block}
+.film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s ease}
+.film video.on{opacity:1}
+.full .film video{transform:scale(1.18);transform-origin:50% 78%}
+.dish:not(.full) .film video{transform:scale(1.4);transform-origin:50% 86%}
+.scene.rolling .dish:not(.full) .film{-webkit-mask:radial-gradient(ellipse 52% 48% at 50% 60%,#000 40%,transparent 100%);mask:radial-gradient(ellipse 52% 48% at 50% 60%,#000 40%,transparent 100%)}
+/* while the momos roll, nothing sits on top of the footage */
+.scene.rolling .card{opacity:0!important;pointer-events:none!important;transition:opacity .4s}
+.scene.rolling .word{opacity:0!important}
+.full .film:after{transition:opacity .5s}
+.scene.rolling .full .film:after{opacity:.25}
+.film video.out{transition:opacity .9s ease}
 .dish:not(.full) .film{border-radius:6px;overflow:hidden;-webkit-mask:radial-gradient(ellipse 58% 58% at 50% 50%,#000 45%,transparent 84%);mask:radial-gradient(ellipse 58% 58% at 50% 50%,#000 45%,transparent 84%)}
 .full .film:after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(11,10,9,.85),transparent 22%,transparent 45%,rgba(11,10,9,.75) 68%,var(--bg) 96%)}
 .steam{position:absolute;opacity:0;pointer-events:none;-webkit-mask:radial-gradient(closest-side,#000 35%,transparent);mask:radial-gradient(closest-side,#000 35%,transparent)}
@@ -247,7 +258,7 @@ const DISHES=[
   from:{bowl:{x:.35,y:.05,r:10},pao:{x:-.4,y:.15,r:-14}}, depth:{bowl:1,pao:2}, steam:{x:.68,y:.02,w:.55,h:.6}, crumbs:['#d2542b','#f1e2c0','#7a9a3a']},
  {id:'dimsum', word:'Steam', item:'Indo-Thai Chicken Dim Sum', title:'Indo-Thai <em>dim sum</em>', veg:false, price:499, tab:'kitchen',
   line:'Steamed chicken dumplings with Indo-Thai spices and a spicy Thai dipping sauce. Filmed in our kitchen.',
-  film:{dir:'media/dimsum/',n:77,w:540,h:960}},
+  film:{dir:'media/dimsum/',n:77,w:540,h:960,roll:'media/dimsum-roll.mp4'}, tapText:'Tap to roll the momos'},
  {id:'keema', word:'Green', item:'Hari Mirch ka Keema & Mangalore Buns', title:'Hari mirch <em>keema</em>', veg:false, price:null, tab:'kitchen', hot:true,
   line:'Minced meat cooked green with chilli and herbs, served with soft, golden Mangalore buns.',
   from:{bowl:{x:-.35,y:.12,r:-8},buns:{x:.35,y:-.3,r:16}}, depth:{bowl:1,buns:2.2}, steam:{x:.32,y:.28,w:.55,h:.55}},
@@ -280,7 +291,7 @@ DISHES.forEach((d,i)=>{
   const titleText=d.title.replace(/<[^>]+>/g,'');
   sc.innerHTML=`<div class="word" aria-hidden="true">${esc(d.word)}</div>
    <div class="dish" role="img" aria-label="${esc(d.item)}">
-     ${d.film?`<div class="film"><canvas width="${d.film.w}" height="${d.film.h}"></canvas></div>`
+     ${d.film?`<div class="film"><canvas width="${d.film.w}" height="${d.film.h}"></canvas>${d.film.roll?`<video muted playsinline preload="none"><source src="${d.film.roll}" type="video/mp4"><source src="${d.film.roll.replace('.mp4','.webm')}" type="video/webm"></video>`:''}</div>`
       :`<div class="shadow"></div>`+d.lays.map(l=>`<div class="lay" data-k="${l.key}" style="left:${l.px*100}%;top:${l.py*100}%;width:${l.pw*100}%;height:${l.ph*100}%"><img src="media/cut/${l.f}" alt="" decoding="async"><i class="sh" style="-webkit-mask-image:url(media/cut/${l.f});mask-image:url(media/cut/${l.f})"></i></div>`).join('')+`<div class="burst"></div>`}
      ${d.hot?`<div class="steam" style="left:${(d.steam.x-d.steam.w/2)*100}%;top:${(d.steam.y-d.steam.h/2)*100}%;width:${d.steam.w*100}%;height:${d.steam.h*100}%"><canvas></canvas></div>`:''}
      ${d.crumbs?`<div class="crumbs">${Array.from({length:14},(_,k)=>`<i data-k="${k}"></i>`).join('')}</div>`:''}
@@ -353,16 +364,26 @@ function burst(d,fx,fy){
   d.jump.forEach((j,k)=>{ const L=d.lays[k], near=1-Math.min(1,Math.hypot(L.px+L.pw/2-fx,L.py+L.ph/2-fy));
     j.vy-=(220+260*near)*(W/400); j.vr+=(Math.random()-.5)*50; });
   try{ navigator.vibrate&&navigator.vibrate(12); }catch(_){}
-  if(!touched){ touched=true; hint.classList.remove('show'); }
+  d.touched=true; hint.classList.remove('show');
   physKick();
 }
+/* Dim sum: tap plays their real kitchen footage, the momo dropping onto the mat and rolling into its pleats, the steamer filling and steaming,
+   then fades back to the finished basket. */
+function roll(d){ const v=d.el.querySelector('.film video'); if(!v) return; d.touched=true; hint.classList.remove('show');
+  if(!v.paused&&!v.ended&&v.currentTime>.3) return;
+  v.classList.remove('out'); v.currentTime=0; v.preload='auto';
+  const go=()=>{ v.classList.add('on'); d.el.classList.add('rolling'); }; v.play().then(go).catch(()=>{ v.classList.remove('on'); });
+  v.onended=()=>{ v.classList.add('out'); v.classList.remove('on'); d.el.classList.remove('rolling'); };
+  try{ navigator.vibrate&&navigator.vibrate(10); }catch(_){} }
+function stopRoll(d){ const v=d.el.querySelector('.film video'); if(v&&!v.paused){ v.pause(); v.classList.remove('on'); } d.el.classList.remove('rolling'); }
 function localPoint(d,e){ const r=d.dish.getBoundingClientRect();
   return {fx:(e.clientX-r.left)/r.width, fy:(e.clientY-r.top)/r.height, inside:e.clientX>r.left-20&&e.clientX<r.right+20&&e.clientY>r.top-20&&e.clientY<r.bottom+20}; }
 function aim(d,fx,fy){ if(!d) return; d.tilt.tx=clamp((fx-.5)*16,-9,9); d.tilt.ty=clamp(-(fy-.5)*12,-6,6); physKick(); }
 let down=null;
 stage.addEventListener('pointerdown',e=>{
   if(e.target.closest('.card,.rail,button,a')) return;
-  const d=DISHES[active]; if(!d||d.film) return; const P=localPoint(d,e); if(!P.inside) return;
+  const d=DISHES[active]; if(!d) return; const P=localPoint(d,e); if(!P.inside) return;
+  if(d.film){ roll(d); return; }
   down={x:e.clientX,t:performance.now()}; aim(d,P.fx,P.fy); burst(d,P.fx,P.fy); askGyro();
 });
 stage.addEventListener('pointermove',e=>{
@@ -450,7 +471,7 @@ function tick(force){
     const inA=first?seg(p,-.45,-.05):seg(p,-.3,.25), outA=last?0:seg(p,.72,1.1);
     const vis=first?(1-outA):REDUCED?(p>-.5&&p<.5?1:0):inA*(1-outA);
     const on=vis>.001; d.el.classList.toggle('on',on);
-    if(!on){ if(d.card.classList.contains('live')) d.card.classList.remove('live'); return; }
+    if(!on){ if(d.card.classList.contains('live')) d.card.classList.remove('live'); if(d.film) stopRoll(d); return; }
     if(vis>bestV){bestV=vis;best=i;}
     const ei=ease(inA), eo=easeIn(outA), hold=seg(p,.1,.9);
     // whole dish: dark->lit, soft->sharp, far->near, then fly past camera
@@ -488,7 +509,11 @@ function tick(force){
     if(d.film) drawFrame(p<.38?lerp(6,68,seg(p,-.3,.38)):lerp(68,d.film.n-1,seg(p,.38,1)));
   });
   if(best!==active){ active=best; railBtns.forEach((b,i)=>b.classList.toggle('on',i===best)); stage.style.setProperty('--fx',WIDE?'62%':'50%'); }
-  if(!touched){ const hd=DISHES[best]; const show=!!hd&&!hd.film&&bestV>.9&&(t-best)>.2&&(t-best)<.65; hint.classList.toggle('show',show); hint.style.setProperty('--hy',WIDE?'34%':'26%'); }
+  { const hd=DISHES[best]; const show=!!hd&&!hd.touched&&(best===0||hd.film)&&bestV>.9&&(t-best)>.2&&(t-best)<.65;
+    if(show&&hint.dataset.for!==hd.id){ hint.dataset.for=hd.id; hint.querySelector('span').textContent=hd.tapText||'Tap the dish'; }
+    hint.classList.toggle('show',show); hint.style.setProperty('--hy',hd&&hd.film?(WIDE?'40%':'30%'):(WIDE?'34%':'26%'));
+    // get the rolling clip ready one dish ahead
+    DISHES.forEach((dd,ii)=>{ if(dd.film&&Math.abs(ii-best)<=1){ const v=dd.el.querySelector('.film video'); if(v&&v.preload!=='auto'){ v.preload='auto'; v.load(); } } }); }
   const cur=DISHES[best]; steamTo(cur&&cur.hot&&!REDUCED&&cur.steamEl.style.opacity>.02?cur:null);
   $('#rail').style.opacity=(t>-.15&&t<DISHES.length-.1)?1:0;
   // welcome text and scroll hint fade out together; nothing else moves on the first screen
