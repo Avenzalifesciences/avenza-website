@@ -65,7 +65,7 @@ h2 em,h1 em{font-style:italic;color:var(--gold2)}
 @media (max-width:820px){ .nav a:not(.cta){display:none} }
 
 /* hero */
-#hero{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#000 url(media/entrance-d.webp) center/cover}
+#hero{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#000 url(media/venue-d.webp) center/cover}
 #hero .media{position:absolute;inset:0;will-change:transform}
 #hero video{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease}
 #hero video.on{opacity:1}
@@ -95,19 +95,32 @@ h2 em,h1 em{font-style:italic;color:var(--gold2)}
 @media (max-width:640px){ .facts-line{display:grid;grid-template-columns:1fr 1fr;gap:14px 0} .facts-line span{padding:0 8px;font-size:10px;letter-spacing:.22em} .facts-line span:before{display:none} }
 @media (min-width:641px){ .facts-line span+span:before{content:'';position:absolute;left:-3px;top:50%;width:5px;height:5px;border:1px solid var(--gold);transform:translateY(-50%) rotate(45deg)} }
 
-/* experience: full-screen films, one after another */
-#experience{position:relative;background:var(--bg)}
-.exp-head{padding:20px 0 50px}
-.chap{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#000 center/cover no-repeat}
-.chap video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
-.chap video.on{opacity:1}
-.chap:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,10,9,.55),rgba(12,10,9,0) 22%,rgba(12,10,9,0) 50%,rgba(12,10,9,.88) 88%),linear-gradient(90deg,rgba(12,10,9,.55),transparent 55%)}
-.chap .in{position:absolute;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));z-index:1;max-width:1200px;margin:0 auto;padding:0 20px}
-.chap h2{font-size:clamp(42px,min(9vw,11vh),100px);margin:14px 0 12px}
-.chap p{color:var(--ivory2);max-width:42ch;font-size:16px}
-.chap .in>*{opacity:0;transform:translateY(26px);transition:opacity 1s ease,transform 1.2s var(--ease)}
-.chap.seen .in>*{opacity:1;transform:none}
-.chap.seen .in>*:nth-child(2){transition-delay:.12s}.chap.seen .in>*:nth-child(3){transition-delay:.24s}
+/* experience: a swipeable carousel of short portrait films */
+#experience{position:relative;background:var(--bg);padding:120px 0 120px;overflow:hidden}
+.xp{display:grid;gap:34px;align-items:center}
+@media (min-width:960px){ .xp{grid-template-columns:1fr 440px;gap:80px} }
+.xp-cap{min-height:150px}
+.xp-cap .kick{margin-bottom:6px}
+.xp-cap h3{font:300 clamp(34px,5vw,54px)/1.04 var(--serif);margin:12px 0 12px}
+.xp-cap h3 em{font-style:italic;color:var(--gold2)}
+.xp-cap p{color:var(--ivory2);max-width:40ch}
+.xp-cap .swap{animation:spIn .7s ease}
+.post{position:relative;width:min(100%,440px);margin:0 auto}
+.post .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;aspect-ratio:4/5;background:#000;box-shadow:0 40px 80px -30px rgba(0,0,0,.85),0 0 0 1px rgba(201,169,110,.3)}
+.post .track::-webkit-scrollbar{display:none}
+.post .sl{flex:none;width:100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;position:relative;background:#000 center/cover no-repeat}
+.post video{width:100%;height:100%;object-fit:cover;display:block}
+.post .ct{position:absolute;top:14px;right:14px;z-index:2;background:rgba(12,10,9,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:11px;letter-spacing:.12em;padding:5px 10px;border-radius:20px;font-feature-settings:'tnum'}
+.post .ar2{position:absolute;top:50%;z-index:2;width:38px;height:38px;margin-top:-19px;border-radius:50%;background:rgba(242,235,224,.88);color:#16110b;display:grid;place-items:center;transition:opacity .3s,transform .2s;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.post .ar2:hover{transform:scale(1.06)}
+.post .ar2[disabled]{opacity:0;pointer-events:none}
+.post .ar2 svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.post .pv{left:12px}.post .nx{right:12px}
+@media (hover:none){ .post .ar2{display:none} }
+.post .dots{display:flex;justify-content:center;gap:6px;margin-top:16px}
+.post .dots i{width:6px;height:6px;border-radius:50%;background:rgba(242,235,224,.28);transition:background .3s,transform .3s}
+.post .dots i.on{background:var(--gold);transform:scale(1.2)}
+.post .hint{text-align:center;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--mute);margin-top:12px}
 /* spaces */
 #venue{padding:130px 0 120px;background:var(--bg2);position:relative}
 .sp-head{display:grid;gap:12px;margin-bottom:50px}
@@ -355,7 +368,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;background:var(--gold
   #doc,#doc *{visibility:visible} #doc{position:absolute;left:0;top:0;width:100%;max-height:none;overflow:visible;box-shadow:none;background:#fff!important;padding:10mm}
   #doc:before{display:none} #doc,#doc *{color:#2a2019!important;border-color:#b89a63!important} #doc .muted,#doc dt,#doc .fine,#doc .ref,#doc em{color:#7a6a58!important} #doc .n,#doc h6,#doc .wm small{color:#8c6a2f!important}
 }
-@media (prefers-reduced-motion:reduce){ .reveal{opacity:1;transform:none;transition:none} #hero h1 i,#hero .kick,#hero p,#hero .btns{transform:none;opacity:1;transition:none} html{scroll-behavior:auto} .chap video{transition:none} .chap .in>*{opacity:1;transform:none} }
+@media (prefers-reduced-motion:reduce){ .reveal{opacity:1;transform:none;transition:none} #hero h1 i,#hero .kick,#hero p,#hero .btns{transform:none;opacity:1;transition:none} html{scroll-behavior:auto} .xp-cap .swap{animation:none} }
 </style>
 </head>
 <body>
@@ -386,8 +399,20 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;background:var(--gold
 </section>
 
 <section id="experience">
-  <div class="wrap exp-head"><div class="reveal"><div class="kick">The experience</div></div></div>
-  <div id="chaps"></div>
+  <div class="wrap xp">
+    <div>
+      <div class="reveal"><div class="kick">The experience</div><h2>An evening <em>at Forefathers</em></h2></div>
+      <div class="xp-cap" id="xpCap" aria-live="polite"></div>
+    </div>
+    <div class="post reveal" id="post">
+      <div class="track" id="xpTrack"></div>
+      <span class="ct" id="xpCt"></span>
+      <button class="ar2 pv" id="xpPrev" aria-label="Previous film"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="ar2 nx" id="xpNext" aria-label="Next film"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <div class="dots" id="xpDots"></div>
+      <div class="hint">Swipe for more</div>
+    </div>
+  </div>
 </section>
 
 <section id="venue">
@@ -673,26 +698,40 @@ function sendEnquiry(){
 $('#layer').addEventListener('click',e=>{ if(e.target.closest('[data-x]')) $('#layer').innerHTML=''; });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') $('#layer').innerHTML=''; });
 
-/* ---------- experience films ---------- */
+/* ---------- experience carousel ---------- */
 const CH=[
-  {v:'ch-house',k:'The house',h:'Garden, pergola <em>&amp; open sky</em>',p:'Fourteen thousand square feet of greenery, brick and slatted light, ready for your guests from the first drink.'},
-  {v:'ch-bar',k:'The bar',h:'A bar <em>with a pulse</em>',p:'Poured, shaken and stirred to order. Choose the tier and the bar team looks after the rest of the night.'},
-  {v:'ch-kitchen',k:'The kitchen',h:'Finished <em>by hand</em>',p:'Starters and mains plated in the kitchen and carried out while they are at their best.'},
-  {v:'ch-night',k:'After dark',h:'Lantern-lit <em>evenings</em>',p:'As the light goes, the rooms glow warm: brick, lanterns and a poster wall that has seen a few parties.'}];
+  {v:'sl-house',k:'The house',h:'Garden, pergola <em>&amp; open sky</em>',p:'Fourteen thousand square feet of greenery, brick and slatted light, ready for your guests from the first drink.'},
+  {v:'sl-full',k:'The room',h:'A house <em>that fills up</em>',p:'From the first table at four to a full floor by night, with space for the whole team.'},
+  {v:'sl-bar',k:'The bar',h:'A bar <em>with a pulse</em>',p:'Poured, shaken and stirred to order. Choose the tier and the bar team looks after the rest of the night.'},
+  {v:'sl-kitchen',k:'The kitchen',h:'Finished <em>by hand</em>',p:'Starters and mains plated in the kitchen and carried out while they are at their best.'},
+  {v:'sl-grill',k:'Off the grill',h:'Smoke <em>&amp; fire</em>',p:'Kebabs from the tandoor, wood-fired pizza and small plates, made for a room on its feet.'},
+  {v:'sl-table',k:'The table',h:'Plates <em>to share</em>',p:'Dim sum, drinks and dessert passed around: the part of the evening everyone remembers.'},
+  {v:'sl-night',k:'After dark',h:'Lantern-lit <em>evenings</em>',p:'As the light goes, the rooms glow warm: brick, lanterns and a poster wall that has seen a few parties.'}];
 const ORI=innerWidth/innerHeight<.85?'p':'d';
-$('#chaps').innerHTML=CH.map(c=>`<div class="chap" style="background-image:url(media/${c.v}-${ORI}.webp)"><video muted playsinline loop preload="none" aria-hidden="true"></video><div class="in"><div class="kick">${c.k}</div><h2>${c.h}</h2><p>${esc(c.p)}</p></div></div>`).join('');
+const xt=$('#xpTrack');
+xt.innerHTML=CH.map(c=>`<div class="sl" style="background-image:url(media/${c.v}.webp)"><video muted playsinline loop preload="none" aria-hidden="true"></video></div>`).join('');
+$('#xpDots').innerHTML=CH.map(()=>'<i></i>').join('');
+let xpI=-1, xpNear=false;
+function xpShow(i){ if(i===xpI) return; xpI=i; const c=CH[i];
+  $('#xpCap').innerHTML=`<div class="swap"><div class="kick">${c.k}</div><h3>${c.h}</h3><p>${esc(c.p)}</p></div>`;
+  $('#xpCt').textContent=`${i+1} / ${CH.length}`;
+  $$('#xpDots i').forEach((d,k)=>d.classList.toggle('on',k===i));
+  $('#xpPrev').disabled=i===0; $('#xpNext').disabled=i===CH.length-1; xpPlay(); }
+function xpPlay(){ $$('#xpTrack video').forEach((v,k)=>{ if(k===xpI&&xpNear&&!REDUCED){ load(v,CH[k].v); v.play().catch(()=>{}); } else v.pause(); }); }
+xt.addEventListener('scroll',()=>xpShow(Math.round(xt.scrollLeft/xt.clientWidth)),{passive:true});
+const xpGo=d=>xt.scrollTo({left:(xpI+d)*xt.clientWidth,behavior:REDUCED?'auto':'smooth'});
+$('#xpPrev').addEventListener('click',()=>xpGo(-1)); $('#xpNext').addEventListener('click',()=>xpGo(1));
+xt.tabIndex=0; xt.setAttribute('aria-label','Films from Forefathers, swipe or use arrow keys');
+xt.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'){ e.preventDefault(); xpGo(1); } if(e.key==='ArrowLeft'){ e.preventDefault(); xpGo(-1); } });
+xpShow(0);
 function storyTick(){}
-if('IntersectionObserver' in window&&!REDUCED){
-  const vio=new IntersectionObserver(es=>es.forEach(en=>{ const ch=en.target, v=ch.querySelector('video'), i=$$('.chap').indexOf(ch);
-    if(en.isIntersecting){ ch.classList.add('seen'); load(v,CH[i].v+'-'+ORI); v.play().then(()=>v.classList.add('on')).catch(()=>{}); } else v.pause(); }),{threshold:.35});
-  $$('.chap').forEach(c=>vio.observe(c));
-} else $$('.chap').forEach(c=>c.classList.add('seen'));
+if('IntersectionObserver' in window) new IntersectionObserver(es=>es.forEach(en=>{ xpNear=en.isIntersecting; xpPlay(); }),{threshold:.3}).observe($('#post'));
 
 /* ---------- film ---------- */
 function load_(v,base){ if(v.dataset.src) return; v.dataset.src=base; v.innerHTML=`<source src="media/${base}.mp4" type="video/mp4">`; v.load(); }
 const heroVid=$('#heroVid'), portrait=ORI==='p';
-$('#hero').style.backgroundImage=`url(media/entrance-${ORI}.webp)`;
-if(!REDUCED){ load(heroVid,'entrance-'+ORI); heroVid.addEventListener('playing',()=>heroVid.classList.add('on'),{once:true}); heroVid.play().catch(()=>{}); }
+$('#hero').style.backgroundImage=`url(media/venue-${ORI}.webp)`;
+if(!REDUCED){ load(heroVid,'venue-'+ORI); heroVid.addEventListener('playing',()=>heroVid.classList.add('on'),{once:true}); heroVid.play().catch(()=>{}); }
 if('IntersectionObserver' in window&&!REDUCED){
   new IntersectionObserver(es=>es.forEach(en=>{ en.isIntersecting?heroVid.play().catch(()=>{}):heroVid.pause(); })).observe($('#hero'));
 }
