@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a1d15">
+<meta name="robots" content="noindex">
+<title>Forefathers Party Packages</title>
+<meta name="description" content="Corporate and party packages at Forefathers, Jubilee Hills: choose a package, build the menu, get an estimate and send an enquiry. Concept by Avenza Technologies.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#e8e5e0; --paper2:#f1efeb; --ink:#3a271b; --ink2:#5d4a3d; --mute:#8a7a6d; --line:rgba(58,39,27,.14);
+  --rust:#b9622e; --rust2:#d9824a; --night:#1e1510; --cream:#efe6d8;
+  --serif:'Gloock',Georgia,serif; --sans:'Sora',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{background:var(--paper);scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font:15px/1.6 var(--sans);font-weight:300;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+img{display:block;max-width:100%}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.kick{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--rust);font-weight:500}
+h2{font:400 clamp(34px,8vw,60px)/1.02 var(--serif);letter-spacing:-.01em;margin:10px 0 14px}
+.lede{color:var(--ink2);max-width:52ch}
+.border{height:14px;background:url(media/border.webp) center/auto 100% repeat-x}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform 1s cubic-bezier(.2,.7,.1,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* top bar */
+.top{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;transition:background .4s,color .4s,box-shadow .4s;color:var(--cream)}
+.top.solid{background:rgba(232,229,224,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--ink);box-shadow:0 1px 0 var(--line)}
+.logo{font:400 21px/1 var(--serif)}
+.logo small{display:block;font:500 9px/1 var(--sans);letter-spacing:.3em;text-transform:uppercase;opacity:.75;margin-top:5px}
+.nav{display:flex;gap:4px;align-items:center}
+.nav a{text-decoration:none;font-size:12.5px;padding:8px 10px;border-radius:99px}
+.nav a.cta{border:1px solid currentColor;padding:8px 14px}
+@media (max-width:640px){ .nav a:not(.cta){display:none} }
+
+/* hero */
+#hero{position:relative;height:100svh;min-height:600px;overflow:hidden;background:var(--night);color:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#hero .bg{position:absolute;inset:-6%;background:url(media/cover.webp) center 40%/cover;animation:drift 26s ease-in-out infinite alternate;will-change:transform}
+@keyframes drift{from{transform:scale(1.02) translate3d(0,0,0)}to{transform:scale(1.12) translate3d(-1.5%,-2%,0)}}
+#hero .shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,rgba(30,21,16,.15),rgba(30,21,16,.75) 85%),linear-gradient(rgba(30,21,16,.35),transparent 30%,transparent 60%,rgba(30,21,16,.9))}
+#hero .in{position:relative;padding:0 16px}
+#hero .quote{font:400 clamp(15px,3.6vw,20px)/1.3 var(--serif);opacity:.9;margin-bottom:22px}
+#hero h1{font:400 clamp(64px,18vw,168px)/.88 var(--serif);letter-spacing:-.02em}
+#hero h1 span{display:block;overflow:hidden}
+#hero h1 i{display:block;font-style:normal;transform:translateY(105%);transition:transform 1.2s cubic-bezier(.2,.8,.1,1)}
+.ready #hero h1 i{transform:none}.ready #hero h1 span+span i{transition-delay:.12s}
+#hero .sub{margin-top:22px;font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.85}
+#hero .btns{display:flex;gap:10px;justify-content:center;margin-top:30px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 22px;border-radius:99px;font-weight:500;font-size:14px;text-decoration:none;transition:transform .2s,background .2s,color .2s}
+.btn:active{transform:scale(.97)}
+.btn.solid{background:var(--rust);color:#fff}
+.btn.solid:hover{background:#a5541f}
+.btn.ghost{border:1px solid currentColor}
+#hero .scroll{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));left:0;right:0;font-size:10px;letter-spacing:.3em;text-transform:uppercase;opacity:.7}
+
+/* venue */
+#venue{padding:88px 0 72px}
+.venue-grid{display:grid;gap:28px}
+.collage{position:relative;height:clamp(380px,92vw,560px)}
+.collage figure{position:absolute;overflow:hidden;border-radius:4px;box-shadow:0 20px 40px -20px rgba(30,21,16,.5)}
+.collage img{width:100%;height:100%;object-fit:cover;transform:scale(1.08);transition:transform 1.4s ease}
+.collage .in img{transform:scale(1)}
+.collage .c1{left:0;top:0;width:58%;height:72%}
+.collage .c2{right:0;top:6%;width:38%;height:40%}
+.collage .c3{right:4%;bottom:0;width:44%;height:48%}
+.collage .c4{left:10%;bottom:0;width:34%;height:24%}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.facts span{border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-size:13px;background:var(--paper2)}
+.facts b{font-weight:600;color:var(--rust)}
+@media (min-width:900px){ .venue-grid{grid-template-columns:1.05fr 1fr;align-items:center;gap:56px} }
+
+/* packages */
+#packages{padding:80px 0;background:var(--paper2)}
+.pkgs{display:grid;grid-auto-flow:column;grid-auto-columns:84%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 16px 18px;margin:28px -16px 0;scrollbar-width:none;overscroll-behavior-x:contain}
+.pkgs::-webkit-scrollbar{display:none}
+.pkg{scroll-snap-align:center;background:var(--paper);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s}
+.pkg:hover{transform:translateY(-4px);box-shadow:0 24px 40px -24px rgba(30,21,16,.45)}
+.pkg.on{border-color:var(--rust);box-shadow:0 0 0 2px var(--rust),0 24px 40px -24px rgba(30,21,16,.45)}
+.pkg .ph{aspect-ratio:1071/763;overflow:hidden;position:relative}
+.pkg .ph img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s ease}
+.pkg:hover .ph img{transform:scale(1.06)}
+.pkg .tag{position:absolute;left:12px;top:12px;background:rgba(30,21,16,.75);color:var(--cream);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;padding:6px 10px;border-radius:99px}
+.pkg .body{padding:18px 18px 20px;display:flex;flex-direction:column;flex:1}
+.pkg h3{font:400 30px/1 var(--serif)}
+.pkg .tier{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;margin-top:6px;color:var(--ink2)}
+.pkg .price{font:400 28px/1 var(--serif);margin:14px 0 2px;color:var(--rust)}
+.pkg .price small{font:400 12px var(--sans);color:var(--mute);margin-left:4px}
+.pkg .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0 16px;font-size:13px;flex:1}
+.pkg .cols h4{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--rust);font-weight:600;margin-bottom:6px}
+.pkg ul{list-style:none}.pkg li{padding:2px 0;color:var(--ink2)}
+.pkg .pick{width:100%}
+@media (min-width:980px){ .pkgs{grid-auto-flow:row;grid-template-columns:repeat(4,1fr);overflow:visible;margin:28px 0 0;padding:6px 0 0} }
+.dots{display:flex;justify-content:center;gap:6px;margin-top:4px}
+.dots i{width:6px;height:6px;border-radius:99px;background:var(--line);transition:width .3s,background .3s}
+.dots i.on{width:22px;background:var(--rust)}
+@media (min-width:980px){ .dots{display:none} }
+.note{font-size:12.5px;color:var(--mute);margin-top:16px}
+
+/* planner */
+#plan{padding:84px 0 150px}
+.steps{display:grid;gap:18px;margin-top:28px}
+.step{background:var(--paper2);border:1px solid var(--line);border-radius:6px;padding:20px 18px}
+.step h3{font:400 24px/1.1 var(--serif);display:flex;align-items:baseline;gap:10px}
+.step h3 em{font:500 11px var(--sans);font-style:normal;letter-spacing:.2em;color:var(--rust)}
+.step .hint{color:var(--mute);font-size:13px;margin:4px 0 14px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg button{border:1px solid var(--line);border-radius:6px;padding:12px 6px;text-align:center;background:var(--paper);transition:all .2s}
+.seg button b{display:block;font:400 22px/1 var(--serif)}
+.seg button span{display:block;font-size:11px;color:var(--mute);margin-top:4px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.seg button[aria-pressed=true] span{color:rgba(239,230,216,.75)}
+.guests{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--ink);border-radius:99px;overflow:hidden;background:var(--paper)}
+.stepper button{width:46px;height:46px;font-size:20px}
+.stepper input{width:76px;text-align:center;border:0;background:none;font:400 24px var(--serif);-moz-appearance:textfield}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=range]{flex:1;min-width:180px;accent-color:var(--rust)}
+.cat{margin-top:18px}
+.cat-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.cat-h h4{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:600}
+.cat-h .cnt{font-size:12px;color:var(--mute);font-feature-settings:'tnum'}
+.cat-h .cnt.full{color:var(--rust);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:8px 13px;font-size:13px;transition:background .2s,color .2s,border-color .2s,transform .15s;display:inline-flex;gap:7px;align-items:center}
+.chip:active{transform:scale(.96)}
+.chip .vg{width:10px;height:10px;border:1.4px solid #2f8a3c;border-radius:2px;position:relative;flex:none}
+.chip .vg:after{content:'';position:absolute;inset:1.6px;border-radius:50%;background:#2f8a3c}
+.chip .vg.nv{border-color:#b33a24}.chip .vg.nv:after{background:#b33a24}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.chip.dim{opacity:.45}
+.chip.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.incl{font-size:13px;color:var(--ink2);margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.form{display:grid;gap:12px}
+@media (min-width:700px){ .form{grid-template-columns:1fr 1fr} .form .full{grid-column:1/-1} }
+.field label{display:block;font-size:12px;font-weight:500;margin-bottom:5px;color:var(--ink2)}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:12px;font-size:15px;outline:none;transition:border-color .2s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--rust)}
+.field textarea{min-height:84px;resize:vertical}
+.field.bad input{border-color:#b33a24}
+.space{display:flex;flex-wrap:wrap;gap:7px}
+@media (min-width:980px){ .steps{grid-template-columns:1fr 1fr} .step.wide{grid-column:1/-1} }
+
+/* estimate bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:25;transform:translateY(110%);transition:transform .5s cubic-bezier(.2,.8,.2,1);padding:0 12px calc(12px + env(safe-area-inset-bottom))}
+.bar.show{transform:none}
+.bar .in{max-width:760px;margin:0 auto;background:var(--night);color:var(--cream);border-radius:16px;padding:12px 12px 12px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 18px 40px -12px rgba(0,0,0,.55)}
+.bar .sum{flex:1;min-width:0}
+.bar .sum small{display:block;font-size:11.5px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .sum b{font:400 24px/1.1 var(--serif);font-feature-settings:'tnum'}
+.bar .btn{height:44px;padding:0 18px}
+
+/* closing */
+#closing{background:var(--night);color:var(--cream);padding:84px 0 120px;text-align:center}
+#closing p{font:400 clamp(22px,5vw,34px)/1.3 var(--serif);max-width:28ch;margin:0 auto}
+#closing .foot{margin-top:40px;font-size:12px;opacity:.6}
+
+/* sheet */
+#layer{position:fixed;inset:0;z-index:50}
+#layer:empty{display:none}
+#layer .bd{position:absolute;inset:0;background:rgba(20,14,10,.6);animation:fade .25s}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:90svh;overflow:auto;background:var(--paper);border-radius:20px 20px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));max-width:620px;margin:0 auto;animation:up .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(100%)}}@keyframes fade{from{opacity:0}}
+.sheet h3{font:400 28px/1.1 var(--serif)}
+.sheet .sub{color:var(--mute);font-size:13px;margin:6px 0 14px}
+.sheet dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;margin:12px 0}
+.sheet dt{color:var(--mute)}
+.sheet .menu-sum{font-size:13.5px;color:var(--ink2);border-top:1px solid var(--line);padding-top:12px}
+.sheet .menu-sum b{font-weight:600;color:var(--ink)}
+.sheet .tot{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.sheet .tot b{font:400 30px var(--serif);color:var(--rust)}
+.sheet .row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.sheet .row .btn{flex:1}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--cream);padding:11px 16px;border-radius:10px;font-size:13px;width:max-content;max-width:calc(100vw - 32px)}
+@media print{
+  body *{visibility:hidden} #layer,#layer *{visibility:visible} #layer{position:absolute} #layer .bd{display:none}
+  .sheet{position:static;max-height:none;box-shadow:none;animation:none} .sheet .row{display:none}
+}
+@media (prefers-reduced-motion:reduce){ #hero .bg{animation:none} .reveal{opacity:1;transform:none;transition:none} #hero h1 i{transform:none;transition:none} html{scroll-behavior:auto} }
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="logo">Forefathers<small>Jubilee Hills</small></div>
+  <nav class="nav"><a href="#venue">Venue</a><a href="#packages">Packages</a><a class="cta" href="#plan">Plan your event</a></nav>
+</header>
+
+<section id="hero">
+  <div class="bg" aria-hidden="true"></div><div class="shade"></div>
+  <div class="in">
+    <div class="quote">&ldquo;They Ate, They Drank, They Danced&rdquo;</div>
+    <h1><span><i>Party</i></span><span><i>Packages</i></span></h1>
+    <div class="sub">Corporate evenings · Team lunches · Celebrations</div>
+    <div class="btns"><a class="btn solid" href="#plan">Plan your event</a><a class="btn ghost" href="#packages">See packages</a></div>
+  </div>
+  <div class="scroll">Scroll</div>
+</section>
+<div class="border" aria-hidden="true"></div>
+
+<section id="venue">
+  <div class="wrap venue-grid">
+    <div class="collage reveal" aria-hidden="true">
+      <figure class="c1"><img src="media/venue-pergola.webp" alt="" loading="lazy"></figure>
+      <figure class="c2"><img src="media/venue-wine.webp" alt="" loading="lazy"></figure>
+      <figure class="c3"><img src="media/venue-lanterns.webp" alt="" loading="lazy"></figure>
+      <figure class="c4"><img src="media/venue-drink.webp" alt="" loading="lazy"></figure>
+    </div>
+    <div class="reveal">
+      <div class="kick">The venue</div>
+      <h2>14,000 sq. ft. of escape in Jubilee Hills</h2>
+      <p class="lede">A sprawling sanctuary surrounded by lush greenery, an instant escape from the city buzz. Cozy indoor rooms or fresh outdoor air, private sections and mezzanine views: food and drinks served with efficiency while your team soaks in the ambiance.</p>
+      <div class="facts"><span><b>14,000</b> sq. ft.</span><span>Indoor &amp; outdoor</span><span>Private sections</span><span>Mezzanine views</span><span>Easy to reach</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="packages">
+  <div class="wrap">
+    <div class="reveal"><div class="kick">Four packages</div><h2>Pick how the evening flows</h2>
+    <p class="lede">Every package covers a full Indian and global spread. Silver, Gold and Platinum add an open bar that gets more premium as you go up.</p></div>
+    <div class="pkgs" id="pkgs"></div>
+    <div class="dots" id="dots"></div>
+    <p class="note">Prices are per guest, all inclusive, as on the Forefathers package sheet. Final menu and numbers are confirmed by the events team.</p>
+  </div>
+</section>
+<div class="border" aria-hidden="true"></div>
+
+<section id="plan">
+  <div class="wrap">
+    <div class="reveal"><div class="kick">Plan your event</div><h2>Build it in two minutes</h2>
+    <p class="lede">Choose a package, set your headcount, pick the dishes, and send it to the Forefathers events team. You'll see the estimate as you go.</p></div>
+    <div class="steps">
+      <div class="step reveal"><h3><em>01</em>Package</h3><p class="hint">You can switch any time; your dish picks carry over.</p><div class="seg" id="seg"></div></div>
+      <div class="step reveal"><h3><em>02</em>Guests</h3><p class="hint">How many people are coming?</p>
+        <div class="guests"><div class="stepper"><button id="gMinus" aria-label="Fewer guests">−</button><input id="gNum" type="number" inputmode="numeric" min="10" max="1000" value="50" aria-label="Number of guests"><button id="gPlus" aria-label="More guests">+</button></div>
+        <input type="range" id="gRange" min="10" max="400" step="5" value="50" aria-label="Number of guests"></div></div>
+      <div class="step wide reveal"><h3><em>03</em>Menu</h3><p class="hint">Tap to choose. Anything you leave open is the chef's pick on the day.</p><div id="menu"></div><div class="incl" id="incl"></div></div>
+      <div class="step wide reveal"><h3><em>04</em>Your details</h3><p class="hint">The events team calls you back to confirm the date, space and final menu.</p>
+        <form class="form" id="form" novalidate>
+          <div class="field"><label for="fCo">Company or occasion</label><input id="fCo" autocomplete="organization" placeholder="e.g. Annual team dinner"></div>
+          <div class="field"><label for="fName">Your name *</label><input id="fName" autocomplete="name" required></div>
+          <div class="field"><label for="fPhone">Phone *</label><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile" required></div>
+          <div class="field"><label for="fEmail">Email</label><input id="fEmail" type="email" autocomplete="email"></div>
+          <div class="field"><label for="fDate">Date *</label><input id="fDate" type="date" required></div>
+          <div class="field"><label for="fTime">Time</label><select id="fTime"><option>Dinner (7 pm onwards)</option><option>Lunch (12–4 pm)</option><option>Evening (4–7 pm)</option></select></div>
+          <div class="field full"><label>Space you'd like</label><div class="space" id="space"></div></div>
+          <div class="field full"><label for="fNotes">Anything else</label><textarea id="fNotes" placeholder="Jain or vegan guests, a cake, a mic for speeches, AV, a band…"></textarea></div>
+          <div class="full"><button type="button" class="btn solid" id="send2" style="width:100%">Review &amp; send enquiry</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="closing">
+  <div class="wrap">
+    <p class="reveal">Go back to a time of simplicity and purity, one when you didn't need an occasion to celebrate or a reason to talk.</p>
+    <div class="foot">Forefathers, Jubilee Hills, Hyderabad · Concept by Avenza Technologies · Photography: Forefathers</div>
+  </div>
+</section>
+
+<div class="bar" id="bar"><div class="in"><div class="sum"><small id="barLine">Package C · 50 guests</small><b id="barTot">₹2,00,000</b></div><button class="btn solid" id="send">Send enquiry</button></div></div>
+<div id="layer"></div>
+<div id="toast" hidden role="status"></div>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Leave empty until the restaurant shares its events WhatsApp number (digits with country code, e.g. 9198xxxxxxxx).
+const EVENTS_WHATSAPP='';
+
+/* From the Forefathers party package sheet */
+const FOOD={vs:'Veg starters',nvs:'Non-veg starters',vm:'Veg mains',nvm:'Non-veg mains',vr:'Veg rice',nvr:'Non-veg rice',ds:'Desserts'};
+const MENU={
+  vs:['Turnip Cake','Mushroom Quesadilla','Paneer Tikka','Kung Pao Potato','Chip & Dip','Muruku Churros','Salt & Pepper Cottage Cheese','Dahi Wada','Dal Wada Crusted Cauliflower','Exotic Veg','Margherita Pizza'],
+  nvs:['Chicken Tikka','Malai Chicken Tikka','Kung Pao Chicken','Vietnamese Chicken','Andhra Chilli Chicken Bombas','Pepper Fried Chicken','FF Chicken Wings','Black Pepper & Garlic Fish','Koliwada Spiced Prawns','Burmese Chilli Prawn','Ghee Roast Prawns','Chicken Seekh Kebab','Mutton Seekh Kebab'],
+  vm:['Mushroom Chettinad','Paneer Chettinad','Veg Alleppey Curry','Paneer Butter Masala','Kadai Vegetable'],
+  nvm:['Chicken Tikka Masala','Chicken Chettinad','Alleppey Fish Curry','Butter Chicken','Dum Ka Murgh'],
+  vr:['Vegetable Tehri with Burhani Raita','Fortune Rice','Fried Rice','Veg Biryani','Lemon Rice'],
+  nvr:['Chicken Biryani','Chicken Fortune Rice','Chicken Fried Rice','Murgh Pulao'],
+  ds:['Apricot Delight','Gulab Nut','Dark Chocolate Mousse']
+};
+const BREADS=['Malabar Paratha','Tandoori Roti','Butter Naan'];
+const STD={vs:3,nvs:3,vm:2,nvm:2,vr:1,nvr:1,ds:2};
+const PKGS=[
+  {id:'A',name:'Package A',tier:'Food package',price:2100,img:'media/pkg-a.webp',limits:{vs:4,nvs:4,vm:2,nvm:2,vr:1,nvr:1,ds:2},drinks:null,extra:['2 Mocktails']},
+  {id:'B',name:'Package B',tier:'Silver',price:3500,img:'media/pkg-b.webp',limits:STD,drinks:["Jameson, Ballantine's",'Absolut','Beefeater / Bombay Sapphire','Kingfisher Ultra','2 Mocktails']},
+  {id:'C',name:'Package C',tier:'Gold',price:4000,img:'media/pkg-c.webp',limits:STD,drinks:["Chivas 12 yrs, Dewar's 12 yrs",'Absolut','Bombay Sapphire / Beefeater','Bacardí White Rum','Kingfisher Ultra, Bira Blonde','2 Classic Cocktails','2 Mocktails']},
+  {id:'D',name:'Package D',tier:'Platinum',price:5500,img:'media/pkg-d.webp',limits:STD,drinks:['Glenlivet 12 yr / Talisker 10 yr','Dewar\'s 15 yrs','Grey Goose','Bombay Sapphire / Beefeater','Bacardí White Rum','Tequila','Corona, Kingfisher Ultra','2 Classic Cocktails','2 Mocktails','Sula Red and White Wine']}
+];
+const SPACES=['Indoor','Outdoor','Private section','Mezzanine','Not sure yet'];
+const foodLines=p=>[`${p.limits.vs} Veg starters`,`${p.limits.nvs} Non-veg starters`,'2 Veg mains','2 Non-veg mains','1 Veg & 1 Non-veg rice','Indian breads','2 Desserts'];
+
+/* ---------- state (a draft is remembered in this browser only) ---------- */
+let S={pkg:'C',guests:50,picks:{},space:'Not sure yet'};
+try{ const d=JSON.parse(localStorage.getItem('ff-party')||'null'); if(d&&PKGS.some(p=>p.id===d.pkg)) S=Object.assign(S,d); }catch(_){}
+Object.keys(FOOD).forEach(k=>{ S.picks[k]=(S.picks[k]||[]).filter(n=>MENU[k].includes(n)); });
+const save=()=>{ try{ localStorage.setItem('ff-party',JSON.stringify(S)); }catch(_){} };
+const P=()=>PKGS.find(p=>p.id===S.pkg);
+
+/* ---------- packages ---------- */
+$('#pkgs').innerHTML=PKGS.map(p=>`<article class="pkg" data-pkg="${p.id}">
+  <div class="ph"><img src="${p.img}" alt="" loading="lazy"><span class="tag">${esc(p.tier)}</span></div>
+  <div class="body"><h3>${esc(p.name)}</h3><div class="tier">${esc(p.tier)}</div>
+  <div class="price">${inr(p.price)}<small>per guest</small></div>
+  <div class="cols">${p.drinks?`<div><h4>Drinks</h4><ul>${p.drinks.map(d=>`<li>${esc(d)}</li>`).join('')}</ul></div>`:''}
+  <div${p.drinks?'':' style="grid-column:1/-1"'}><h4>Food</h4><ul>${foodLines(p).concat(p.extra||[]).map(d=>`<li>${esc(d)}</li>`).join('')}</ul></div></div>
+  <button class="btn solid pick" data-choose="${p.id}">Choose ${esc(p.tier)}</button></div></article>`).join('');
+$('#dots').innerHTML=PKGS.map(()=>'<i></i>').join('');
+$('#pkgs').addEventListener('scroll',()=>{ const el=$('#pkgs'), w=el.firstElementChild.offsetWidth+14, k=Math.round(el.scrollLeft/w); $$('#dots i').forEach((d,i)=>d.classList.toggle('on',i===k)); },{passive:true});
+$$('#dots i')[0].classList.add('on');
+
+$('#seg').innerHTML=PKGS.map(p=>`<button data-seg="${p.id}" aria-pressed="false"><b>${p.id}</b><span>${esc(p.tier)}</span><span>${inr(p.price)}</span></button>`).join('');
+$('#space').innerHTML=SPACES.map(s=>`<button type="button" class="chip" data-space="${esc(s)}" aria-pressed="false">${esc(s)}</button>`).join('');
+
+/* ---------- menu builder ---------- */
+function renderMenu(){
+  const p=P();
+  $('#menu').innerHTML=Object.keys(FOOD).map(k=>{ const lim=p.limits[k], n=S.picks[k].length, veg=k[0]==='v'||k==='ds';
+    return `<div class="cat" data-cat="${k}"><div class="cat-h"><h4>${esc(FOOD[k])}</h4><span class="cnt${n>=lim?' full':''}">${n} of ${lim} chosen</span></div>
+    <div class="chips">${MENU[k].map(d=>{ const on=S.picks[k].includes(d); return `<button class="chip${!on&&n>=lim?' dim':''}" data-k="${k}" data-d="${esc(d)}" aria-pressed="${on}">${k==='ds'?'':`<span class="vg${veg?'':' nv'}"></span>`}${esc(d)}</button>`; }).join('')}</div></div>`; }).join('');
+  $('#incl').innerHTML=`<b>Included:</b> Indian breads (${BREADS.join(', ')})${p.drinks?'':' and 2 mocktails'}.${p.drinks?` <b>Bar:</b> ${esc(p.drinks.join(' · '))}.`:''}`;
+}
+function trim(){ const p=P(); let cut=0; Object.keys(FOOD).forEach(k=>{ const lim=p.limits[k]; if(S.picks[k].length>lim){ cut+=S.picks[k].length-lim; S.picks[k]=S.picks[k].slice(0,lim); } }); return cut; }
+
+/* ---------- estimate ---------- */
+let shownTot=0, totRaf=0;
+function refresh(){
+  const p=P(), tot=p.price*S.guests;
+  $$('.pkg').forEach(el=>el.classList.toggle('on',el.dataset.pkg===S.pkg));
+  $$('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.seg===S.pkg));
+  $$('#space .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.space===S.space));
+  $('#gNum').value=S.guests; $('#gRange').value=Math.min(400,S.guests);
+  $('#barLine').textContent=`${p.name} · ${p.tier} · ${S.guests} guests × ${inr(p.price)}`;
+  cancelAnimationFrame(totRaf); const from=shownTot, t0=performance.now();
+  (function f(now){ const k=REDUCED?1:Math.min(1,(now-t0)/450), v=from+(tot-from)*(1-Math.pow(1-k,3)); $('#barTot').textContent=inr(v); shownTot=v; if(k<1) totRaf=requestAnimationFrame(f); else shownTot=tot; })(t0);
+  save();
+}
+function setGuests(n){ n=Math.round(+n||0); S.guests=Math.max(10,Math.min(1000,n)); refresh(); }
+
+/* ---------- events ---------- */
+let tt; function toast(m){ const t=$('#toast'); t.textContent=m; t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true,2800); }
+function choose(id,from){ if(S.pkg===id&&from!=='card') return; S.pkg=id; const cut=trim(); renderMenu(); refresh();
+  if(cut) toast(`${P().tier} allows fewer starters, so ${cut} pick${cut>1?'s were':' was'} removed`); }
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-choose]'); if(c){ choose(c.dataset.choose,'card'); document.getElementById('plan').scrollIntoView({behavior:REDUCED?'auto':'smooth'}); toast(`${P().name} · ${P().tier} selected`); return; }
+  const s=e.target.closest('[data-seg]'); if(s){ choose(s.dataset.seg); return; }
+  const ch=e.target.closest('.chip[data-k]'); if(ch){ const k=ch.dataset.k, d=ch.dataset.d, a=S.picks[k], lim=P().limits[k];
+    if(a.includes(d)) S.picks[k]=a.filter(x=>x!==d);
+    else if(a.length<lim) a.push(d);
+    else if(lim===1) S.picks[k]=[d];
+    else { ch.classList.remove('shake'); void ch.offsetWidth; ch.classList.add('shake'); toast(`${FOOD[k]}: ${lim} max in this package. Tap one to swap it out.`); return; }
+    renderMenu(); save(); return; }
+  const sp=e.target.closest('[data-space]'); if(sp){ S.space=sp.dataset.space; refresh(); return; }
+});
+$('#gMinus').addEventListener('click',()=>setGuests(S.guests-5));
+$('#gPlus').addEventListener('click',()=>setGuests(S.guests+5));
+$('#gRange').addEventListener('input',e=>setGuests(e.target.value));
+$('#gNum').addEventListener('change',e=>setGuests(e.target.value));
+const today=new Date(); today.setMinutes(today.getMinutes()-today.getTimezoneOffset()); $('#fDate').min=today.toISOString().slice(0,10);
+
+/* ---------- enquiry ---------- */
+function summaryText(f){ const p=P(), lines=[`Forefathers party enquiry`,`${f.co||'Event'} · ${f.date} · ${f.time}`,`${p.name} (${p.tier}) · ${S.guests} guests × ${inr(p.price)} = ${inr(p.price*S.guests)}`,`Space: ${S.space}`];
+  Object.keys(FOOD).forEach(k=>lines.push(`${FOOD[k]}: ${S.picks[k].length?S.picks[k].join(', '):"chef's choice"}`));
+  lines.push(`Contact: ${f.name}, ${f.phone}${f.email?', '+f.email:''}`); if(f.notes) lines.push(`Notes: ${f.notes}`); return lines.join('\n'); }
+function sendEnquiry(){
+  const f={co:$('#fCo').value.trim(),name:$('#fName').value.trim(),phone:$('#fPhone').value.replace(/[^\d+]/g,''),email:$('#fEmail').value.trim(),date:$('#fDate').value,time:$('#fTime').value,notes:$('#fNotes').value.trim()};
+  const bad=[]; if(!f.name) bad.push('fName'); if(!/^(\+?91)?[6-9]\d{9}$/.test(f.phone)) bad.push('fPhone'); if(!f.date||f.date<$('#fDate').min) bad.push('fDate');
+  $$('.field').forEach(x=>x.classList.remove('bad')); bad.forEach(id=>document.getElementById(id).closest('.field').classList.add('bad'));
+  if(bad.length){ document.getElementById(bad[0]).scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'center'}); setTimeout(()=>document.getElementById(bad[0]).focus({preventScroll:true}),400);
+    toast(bad.includes('fPhone')&&f.name&&f.date?'Please enter a 10-digit mobile number':'Please fill in your name, phone and date'); return; }
+  $('#toast').hidden=true; clearTimeout(tt);
+  const p=P(), txt=summaryText(f), d=new Date(f.date+'T00:00');
+  const wa=`https://wa.me/${EVENTS_WHATSAPP}?text=${encodeURIComponent(txt)}`;
+  $('#layer').innerHTML=`<div class="bd" data-x></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Your enquiry">
+    <h3>Thank you, ${esc(f.name.split(' ')[0])}</h3><p class="sub">Here's what goes to the Forefathers events team (demo: nothing is sent yet).</p>
+    <dl><dt>Event</dt><dd>${esc(f.co||'—')}</dd><dt>Date</dt><dd>${d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'})} · ${esc(f.time)}</dd>
+    <dt>Package</dt><dd>${esc(p.name)} · ${esc(p.tier)}</dd><dt>Guests</dt><dd>${S.guests}</dd><dt>Space</dt><dd>${esc(S.space)}</dd><dt>Contact</dt><dd>${esc(f.phone)}${f.email?' · '+esc(f.email):''}</dd></dl>
+    <div class="menu-sum">${Object.keys(FOOD).map(k=>`<div><b>${esc(FOOD[k])}:</b> ${S.picks[k].length?esc(S.picks[k].join(', ')):"chef's choice"}</div>`).join('')}${f.notes?`<div><b>Notes:</b> ${esc(f.notes)}</div>`:''}</div>
+    <div class="tot"><span>${S.guests} × ${inr(p.price)}</span><b>${inr(p.price*S.guests)}</b></div>
+    <div class="row"><a class="btn solid" href="${wa}" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn ghost" id="print">Save as PDF</button></div>
+    <div class="row"><button class="btn ghost" data-x>Edit</button></div></div>`;
+  $('#print').addEventListener('click',()=>print());
+}
+$('#send').addEventListener('click',sendEnquiry); $('#send2').addEventListener('click',sendEnquiry);
+$('#layer').addEventListener('click',e=>{ if(e.target.closest('[data-x]')) $('#layer').innerHTML=''; });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') $('#layer').innerHTML=''; });
+
+/* ---------- motion ---------- */
+const top=$('#top'), bar=$('#bar');
+function onScroll(){ const y=scrollY, h=innerHeight; top.classList.toggle('solid',y>h*.8);
+  const plan=document.getElementById('plan').getBoundingClientRect(); bar.classList.toggle('show',plan.top<h*.7&&plan.bottom>h*.3); }
+addEventListener('scroll',onScroll,{passive:true});
+if('IntersectionObserver' in window&&!REDUCED){ const io=new IntersectionObserver(es=>es.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('in'); en.target.querySelectorAll('figure').forEach((f,i)=>setTimeout(()=>f.classList.add('in'),i*120)); io.unobserve(en.target); } }),{threshold:.15});
+  $$('.reveal').forEach(el=>io.observe(el)); } else $$('.reveal').forEach(el=>{ el.classList.add('in'); el.querySelectorAll('figure').forEach(f=>f.classList.add('in')); });
+renderMenu(); refresh(); onScroll();
+requestAnimationFrame(()=>document.body.classList.add('ready'));
+})();
+
+  // ===== Visit tracker: tells Avenza when this concept is opened =====
+  // Open the page once with ?me to stop counting your own visits (?notme undoes it).
+  (function(){
+    const TRACKER_URL='https://script.google.com/macros/s/AKfycbz-fTqddX5sCLhbe2vSesNLmG6dht6-U2L3BQUcP8sOdrhD5quf4DT_m3ULfRxOsMoF/exec', PAGE='Forefathers party packages';
+    let me=false;
+    try{
+      const q=new URLSearchParams(location.search);
+      if(q.has('me')) localStorage.setItem('avz-me','1');
+      if(q.has('notme')) localStorage.removeItem('avz-me');
+      me=localStorage.getItem('avz-me')==='1';
+    }catch(_){}
+    if(me) console.info('Visit tracking is off in this browser (?me).');
+    // Only the published site counts: local files and test servers never send visits.
+    if(!/(^|\.)avenzatechnologies\.com$/.test(location.hostname)) return;
+    if(me||!/^https:\/\/script\.google\.com\//.test(TRACKER_URL)) return;
+    let vid='anon';
+    try{ vid=localStorage.getItem('avz-vid')||''; if(!vid){ vid=Math.random().toString(36).slice(2,10); localStorage.setItem('avz-vid',vid); } }catch(_){}
+    const ua=navigator.userAgent;
+    const os=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Android/.test(ua)?(/Mobile/.test(ua)?'Android phone':'Android tablet'):/Macintosh/.test(ua)?'Mac':/Windows/.test(ua)?'Windows PC':'Other device';
+    const br=/Edg\//.test(ua)?'Edge':/CriOS|Chrome\//.test(ua)?'Chrome':/FxiOS|Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'browser';
+    const base={page:PAGE,vid,device:os+' · '+br,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||''),ref:document.referrer||''};
+    const send=o=>{
+      const body=JSON.stringify(Object.assign({},base,o));
+      try{ if(navigator.sendBeacon&&navigator.sendBeacon(TRACKER_URL,new Blob([body],{type:'text/plain'}))) return; }catch(_){}
+      fetch(TRACKER_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body}).catch(()=>{});
+    };
+    send({type:'open'});
+    const t0=Date.now(), menus=new Set(), sections=new Set();
+    const noteMenu=()=>{ const m=location.hash.match(/^#(plan)()/); if(m) menus.add(m[1]+(m[2]?' / '+m[2]:'')); };
+    noteMenu(); window.addEventListener('hashchange',noteMenu);
+    if('IntersectionObserver' in window){
+      const io=new IntersectionObserver(es=>es.forEach(en=>{ if(en.isIntersecting) sections.add(en.target.id); }),{threshold:.25});
+      ['venue','packages','plan'].forEach(id=>{ const el=document.getElementById(id); if(el) io.observe(el); });
+    }
+    let sent=false;
+    const leave=()=>{ if(sent) return; sent=true; send({type:'left',seconds:Math.round((Date.now()-t0)/1000),menus:[...menus].join(', '),sections:[...sections].join(', ')}); };
+    document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') leave(); else sent=false; });
+    window.addEventListener('pagehide',leave);
+  })();
+
+
+</script>
+</body>
+</html>

@@ -148,6 +148,8 @@ img{display:block;max-width:100%}
 .note{margin-top:26px;padding:16px;border:1px dashed var(--line);border-radius:14px;color:var(--mute);font-size:13px}
 .note b{color:var(--ink);font-weight:600}
 .foot{margin-top:40px;color:var(--dim);font-size:12px;text-align:center}
+.party{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px;padding:18px;border:1px solid var(--gold);border-radius:14px;text-decoration:none;background:rgba(217,165,90,.06)}
+.party span{color:var(--mute);font-size:14px}.party b{font:500 18px var(--serif);color:var(--gold2)}
 
 /* ---------- dock, sheets ---------- */
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(11,10,9,.85) 40%);pointer-events:none}
@@ -213,6 +215,7 @@ img{display:block;max-width:100%}
     <div class="tabs" role="tablist"><button class="on" data-tab="kitchen" role="tab">Kitchen</button><button data-tab="bar" role="tab">Bar</button></div>
     <div id="list"></div>
     <div class="note"><b>Preview menu.</b> This demo shows a few of tonight's plates. The live version carries the full Forefathers menu, with prices synced from the restaurant's billing system.</div>
+    <a class="party" href="parties/"><span>Planning a party or team event?</span><b>See our packages →</b></a>
     <div class="foot">Concept by Avenza Technologies · Photography: Forefathers</div>
   </div>
 </section>
