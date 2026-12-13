@@ -113,8 +113,15 @@ h2 em,h1 em{font-style:italic;color:var(--gold2)}
   #hero h1 i{display:inline-block}
   #hero p{font-size:13.5px}
 }
+@media (min-aspect-ratio:1/1) and (max-height:560px){
+  #hero{height:auto;min-height:100svh}
+  #hero .in{position:relative;top:auto;bottom:auto;transform:none;padding-top:calc(88px + env(safe-area-inset-top));padding-bottom:36px}
+  #hero h1{margin:12px 0 10px}
+  #hero .btns{margin-top:18px}
+}
+@media (max-width:760px),(max-height:560px){ body #venue{padding-top:56px} }
 /* spaces */
-#venue{padding:96px 0 48px;background:var(--bg2);position:relative}
+#venue{padding:96px 0 48px;background:linear-gradient(180deg,var(--bg),var(--bg2) 160px);position:relative}
 .sp-head{display:grid;gap:12px;margin-bottom:50px}
 @media (min-width:960px){ .sp-head{grid-template-columns:1.45fr 1fr;align-items:end;gap:60px} }
 .spaces{display:grid;gap:26px}
