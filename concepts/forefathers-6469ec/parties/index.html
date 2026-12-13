@@ -18,6 +18,7 @@
   --gold:#c9a96e; --gold2:#e6cf9c; --gold3:#8c7346; --line:rgba(201,169,110,.24); --line2:rgba(242,235,224,.1);
   --serif:'Cormorant Garamond','Times New Roman',serif; --sans:'Jost',system-ui,sans-serif;
   --ease:cubic-bezier(.2,.7,.1,1);
+  --z:1;
   /* fluid sizes */
   --gut:min(56px, max(clamp(16px,4.1vw,20px), calc(20px + (100vw - 1440px) * 0.03214)));
   --wrap:min(1880px, max(1200px, calc(1200px + (100vw - 1440px) * 0.60714)));
@@ -93,7 +94,7 @@ h2 em,h1 em{font-style:italic;color:var(--gold2)}
 @media (max-width:820px){ .nav a:not(.cta){display:none} }
 
 /* hero */
-#hero{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#000 none}
+#hero{position:relative;height:calc(100svh / var(--z));min-height:560px;overflow:hidden;background:#000 none}
 #hero .media{position:absolute;inset:0;will-change:transform}
 #hero img{width:100%;height:100%;object-fit:cover;object-position:center 55%;display:block;opacity:0;transition:opacity 1.4s ease}
 .ready #hero img{opacity:1}
@@ -135,7 +136,7 @@ h2 em,h1 em{font-style:italic;color:var(--gold2)}
   #hero p{font-size:13.5px}
 }
 @media (min-aspect-ratio:1/1) and (max-height:560px){
-  #hero{height:auto;min-height:100svh}
+  #hero{height:auto;min-height:calc(100svh / var(--z))}
   #hero .in{position:relative;top:auto;bottom:auto;transform:none;padding-top:calc(88px + env(safe-area-inset-top));padding-bottom:36px}
   #hero h1{margin:12px 0 10px}
   #hero .btns{margin-top:18px}
@@ -344,7 +345,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;background:var(--gold
 /* the proposal document */
 .pb-doc{position:sticky;top:90px;display:none}
 @media (min-width:1000px){ .pb-doc{display:block} }
-.doc{background:linear-gradient(180deg,#1d1814,#15110e);color:var(--ivory);padding:34px 32px 30px;box-shadow:0 40px 80px -30px rgba(0,0,0,.85),0 0 0 1px rgba(201,169,110,.32);font-size:12.5px;line-height:1.55;max-height:calc(100vh - 120px);overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(201,169,110,.4) transparent;position:relative}
+.doc{background:linear-gradient(180deg,#1d1814,#15110e);color:var(--ivory);padding:34px 32px 30px;box-shadow:0 40px 80px -30px rgba(0,0,0,.85),0 0 0 1px rgba(201,169,110,.32);font-size:12.5px;line-height:1.55;max-height:calc(100vh / var(--z) - 120px);overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(201,169,110,.4) transparent;position:relative}
 .doc:before{content:'';position:absolute;inset:8px;border:1px solid rgba(201,169,110,.14);pointer-events:none}
 .doc .dh{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:18px;border-bottom:1px solid rgba(201,169,110,.45)}
 .doc .dh .wm{font:500 20px/1 var(--serif);letter-spacing:.02em}
@@ -397,7 +398,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;background:var(--gold
 #layer{position:fixed;inset:0;z-index:50}
 #layer:empty{display:none}
 #layer .bd{position:absolute;inset:0;background:rgba(5,4,3,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:fade .3s}
-.sheet{position:absolute;left:0;right:0;bottom:0;max-height:92svh;overflow:auto;background:var(--bg2);border-top:1px solid var(--gold);padding:30px 22px calc(24px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;animation:up .5s var(--ease)}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:calc(92svh / var(--z));overflow:auto;background:var(--bg2);border-top:1px solid var(--gold);padding:30px 22px calc(24px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;animation:up .5s var(--ease)}
 @media (min-width:700px){ .sheet{bottom:50%;transform:translateY(50%);border:1px solid var(--line);animation:fade .4s} }
 @keyframes up{from{transform:translateY(100%)}}@keyframes fade{from{opacity:0}}
 .sheet .kick{font-size:10px}
@@ -411,13 +412,35 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;background:var(--gold
 .sheet .tot b{font:400 20px var(--sans);letter-spacing:.03em;color:var(--gold2)}
 .sheet .row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
 .sheet .row .btn{flex:1}
-#toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:#1d1814;color:var(--ivory);border:1px solid var(--gold);padding:12px 18px;font-size:13px;width:max-content;max-width:calc(100vw - 32px);box-shadow:0 12px 30px rgba(0,0,0,.5)}
-@media print{ .doc h6 .ed{display:none!important} 
-  html,body{background:#fff!important}
-  body *{visibility:hidden} #layer{display:none!important}
-  .pb-doc{display:block!important;position:absolute!important;left:0;top:0;width:100%}
-  #doc,#doc *{visibility:visible} #doc{position:absolute;left:0;top:0;width:100%;max-height:none;overflow:visible;box-shadow:none;background:#fff!important;padding:10mm}
-  #doc:before{display:none} #doc,#doc *{color:#2a2019!important;border-color:#b89a63!important} #doc .muted,#doc dt,#doc .fine,#doc .ref,#doc em{color:#7a6a58!important} #doc .n,#doc h6,#doc .wm small{color:#8c6a2f!important}
+#toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:#1d1814;color:var(--ivory);border:1px solid var(--gold);padding:12px 18px;font-size:13px;width:max-content;max-width:calc(100vw / var(--z) - 32px);box-shadow:0 12px 30px rgba(0,0,0,.5)}
+#printDoc{display:none}
+@media (min-width:2880px) and (min-height:968px){:root{--z:1.125} html{zoom:1.125}}
+@media (min-width:3200px) and (min-height:1075px){:root{--z:1.25} html{zoom:1.25}}
+@media (min-width:3520px) and (min-height:1182px){:root{--z:1.375} html{zoom:1.375}}
+@media (min-width:3800px) and (min-height:1290px){:root{--z:1.5} html{zoom:1.5}}
+
+@page{size:A4;margin:12mm 13mm}
+@media print{
+  html{zoom:1!important}
+  html,body{background:#fff!important;min-height:0!important;height:auto!important}
+  body>*:not(#printDoc){display:none!important}
+  #printDoc{display:block!important}
+  .pdoc{background:#fff!important;box-shadow:none!important;padding:0!important;max-width:none;font-size:10.5px;line-height:1.5;color:#2a2019!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pdoc:before,.pdoc:after{display:none!important}
+  .pdoc *{color:#2a2019!important;border-color:#c9b089!important;animation:none!important}
+  .pdoc .muted,.pdoc dt,.pdoc .fine,.pdoc .ref,.pdoc em,.pdoc .ds,.pdoc .mr span,.pdoc .inv .ln,.pdoc .inv .tot span{color:#6f604f!important}
+  .pdoc .n,.pdoc h6,.pdoc .wm small,.pdoc .dt em,.pdoc .inv .tot b{color:#8c6a2f!important}
+  .pdoc h6 .ed{display:none!important}
+  .pdoc h6:after{background:#e3d5bd!important}
+  .pdoc .dh{padding-bottom:12px}
+  .pdoc .dt{font-size:20px;margin:14px 0 2px}
+  .pdoc h6{margin:14px 0 6px;break-after:avoid}
+  .pdoc dl{row-gap:3px}
+  .pdoc .menu{gap:5px}
+  .pdoc .mr{break-inside:avoid}
+  .pdoc .mr .n{font-size:16px}
+  .pdoc .inv{margin-top:16px;padding-top:10px;break-inside:avoid}
+  .pdoc .fine{margin-top:14px;font-size:9px}
 }
 @media (prefers-reduced-motion:reduce){ .reveal{opacity:1;transform:none;transition:none} #hero h1 i,#hero .kick,#hero p,#hero .btns{transform:none;opacity:1;transition:none} html{scroll-behavior:auto}  }
 </style>
@@ -725,7 +748,10 @@ $('#fDate').min=istToday();
 $('#fDate').value=S.date||''; $('#fDate').addEventListener('change',e=>{ S.date=e.target.value; refresh(); });
 $$('[data-f]').forEach(el=>{ const k=el.dataset.f; if(el.type==='checkbox') el.checked=!!S.f[k]; else el.value=S.f[k]||'';
   el.addEventListener(el.type==='checkbox'?'change':'input',()=>{ S.f[k]=el.type==='checkbox'?el.checked:el.value; renderDoc(); renderRail(); save(); }); });
-function openDoc(){ $('#layer').innerHTML=`<div class="bd" data-x></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Your proposal"><div class="doc">${$('#doc').innerHTML}</div><div class="row"><button class="btn solid" id="print">Download PDF</button><button class="btn ghost" data-x>Close</button></div></div>`; $('#print').addEventListener('click',()=>print()); }
+function fillPrint(){ $('#printDoc').innerHTML=`<div class="doc pdoc">${$('#doc').innerHTML}</div>`; }
+addEventListener('beforeprint',fillPrint);
+function printDoc(){ fillPrint(); print(); }
+function openDoc(){ $('#layer').innerHTML=`<div class="bd" data-x></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Your proposal"><div class="doc">${$('#doc').innerHTML}</div><div class="row"><button class="btn solid" id="print">Download PDF</button><button class="btn ghost" data-x>Close</button></div></div>`; $('#print').addEventListener('click',printDoc); }
 
 /* ---------- enquiry ---------- */
 function summaryText(){ const p=P(), f=S.f, o=occ(), lines=[`Forefathers event proposal ${S.ref}`,`${f.co||'Event'}${o?' · '+o.n:''} · ${fmtDay(S.date,{weekday:'short',day:'numeric',month:'short',year:'numeric'},'en-IN')} · ${S.slot}, ${SLOTS.find(x=>x[0]===S.slot)[1]} IST`,`${p.name} (${p.tier}) · ${S.guests} guests × ${inr(p.price)} = ${inr(p.price*S.guests)}`,`Space: ${S.space}`];
@@ -747,7 +773,7 @@ function sendEnquiry(){
     <div class="tot"><span>Total, all inclusive</span><b>${inr(p.price*S.guests)}</b></div>
     <div class="row"><a class="btn solid" href="${wa}" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn ghost" id="print">Download PDF</button></div>
     <div class="row"><button class="btn ghost" data-x>Edit proposal</button></div></div>`;
-  $('#print').addEventListener('click',()=>print());
+  $('#print').addEventListener('click',printDoc);
 }
 $('#layer').addEventListener('click',e=>{ if(e.target.closest('[data-x]')) $('#layer').innerHTML=''; });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') $('#layer').innerHTML=''; });
@@ -811,5 +837,6 @@ requestAnimationFrame(()=>document.body.classList.add('ready'));
 
 
 </script>
+<div id="printDoc" aria-hidden="true"></div>
 </body>
 </html>
