@@ -177,8 +177,18 @@ h2 em,h1 em{font-style:italic;color:var(--gold2)}
 .pane{display:none;animation:paneIn .6s var(--ease)}
 .pane.on{display:block}
 @keyframes paneIn{from{opacity:0;transform:translateX(18px)}}
-.pane>h3{font:300 clamp(21px,2.4vw,27px)/1.15 var(--serif)}
+.pane>h3,.ph>h3{font:300 clamp(21px,2.4vw,27px)/1.15 var(--serif)}
 .pane>h3 em{font-style:italic;color:var(--gold2)}
+.ph{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.clr{font:400 10.5px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--mute);padding:8px 0;border-bottom:1px solid rgba(242,235,224,.18);white-space:nowrap;transition:color .3s,border-color .3s}
+.clr:hover,.clr:focus-visible{color:var(--gold2);border-color:var(--gold)}
+.restart{display:flex;justify-content:center;margin-top:18px}
+.cat-h .cc{margin-left:0;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ivory2);border-bottom:1px solid rgba(242,235,224,.25);padding:2px 0}
+.cat-h .cc:hover{color:var(--gold2);border-color:var(--gold)}
+.doc h6 .ed{order:3;font:400 9px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--mute);padding:4px 0;transition:color .3s}
+.doc h6 .ed:hover{color:var(--gold2)}
+#toast{display:flex;align-items:center;gap:18px}
+#undo{font:500 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold2);padding:4px 0;border-bottom:1px solid var(--gold)}
 .pane>.hint{color:var(--mute);font-size:13.5px;margin:10px 0 26px;max-width:56ch}
 .occ{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (min-width:760px){ .occ{grid-template-columns:repeat(3,1fr);gap:14px} }
@@ -243,8 +253,8 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;background:var(--gold
 .cat .pic:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,10,9,.8),transparent 70%)}
 .cat .pic h4{position:absolute;left:16px;bottom:12px;z-index:1;font:300 italic 26px/1 var(--serif)}
 .cat .opts{padding:16px}
-.cat-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
-.cat-h .lbl{margin:0}
+.cat-h{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:12px}
+.cat-h .lbl{margin:0 auto 0 0}
 .cat-h .cnt{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);font-feature-settings:'tnum'}
 .cat-h .cnt.full{color:var(--gold2)}
 @media (min-width:760px){ .cat{grid-template-columns:190px 1fr} .cat .pic{aspect-ratio:auto;min-height:100%} .cat .pic:after{background:linear-gradient(0deg,rgba(12,10,9,.8),transparent 60%)} .cat .opts{padding:20px 22px} }
@@ -348,7 +358,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;background:var(--gold
 .sheet .row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
 .sheet .row .btn{flex:1}
 #toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:#1d1814;color:var(--ivory);border:1px solid var(--gold);padding:12px 18px;font-size:13px;width:max-content;max-width:calc(100vw - 32px);box-shadow:0 12px 30px rgba(0,0,0,.5)}
-@media print{
+@media print{ .doc h6 .ed{display:none!important} 
   html,body{background:#fff!important}
   body *{visibility:hidden} #layer{display:none!important}
   .pb-doc{display:block!important;position:absolute!important;left:0;top:0;width:100%}
@@ -408,20 +418,20 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;background:var(--gold
       <div>
         <ol class="rail" id="rail"></ol>
         <div class="flow" id="flow">
-          <div class="pane" data-step="0"><h3>What's the <em>occasion?</em></h3><p class="hint">We'll suggest the setting and package that suit it best. You can change anything later.</p><div class="occ" id="occ"></div></div>
-          <div class="pane" data-step="1"><h3>Guests <em>&amp; schedule</em></h3><p class="hint">An approximate headcount is fine; the events team will confirm numbers closer to the date.</p>
+          <div class="pane" data-step="0"><div class="ph"><h3>What's the <em>occasion?</em></h3><button type="button" class="clr" data-clear="occ" hidden>Clear</button></div><p class="hint">We'll suggest the setting and package that suit it best. You can change anything later.</p><div class="occ" id="occ"></div></div>
+          <div class="pane" data-step="1"><div class="ph"><h3>Guests <em>&amp; schedule</em></h3><button type="button" class="clr" data-clear="when" hidden>Reset</button></div><p class="hint">An approximate headcount is fine; the events team will confirm numbers closer to the date.</p>
             <div class="row2">
               <div><span class="lbl">Guests</span><div class="guests"><div class="stepper"><button id="gMinus" aria-label="Fewer guests">−</button><input id="gNum" type="number" inputmode="numeric" min="10" max="1000" value="50" aria-label="Number of guests"><button id="gPlus" aria-label="More guests">+</button></div></div>
                 <input type="range" id="gRange" min="10" max="400" step="5" value="50" aria-label="Number of guests">
                 <div class="field" style="margin-top:26px"><label for="fDate">Preferred date *</label><input id="fDate" type="date" required></div></div>
               <div><span class="lbl">Time</span><div class="slots" id="slots"></div></div>
             </div></div>
-          <div class="pane" data-step="2"><h3>The <em>setting</em></h3><p class="hint">Where should the evening happen? See every space in detail above.</p><div class="spc" id="spc"></div></div>
-          <div class="pane" data-step="3" id="packages"><h3>Choose a <em>package</em></h3><p class="hint">Every package includes the full kitchen. Silver, Gold and Platinum add an open bar that grows more premium with each tier. Prices are per guest, all inclusive.</p><div class="tiers" id="tiers"></div></div>
-          <div class="pane" data-step="4"><h3>Curate <em>the menu</em></h3><p class="hint">Tap to choose. Anything left open becomes the chef's selection on the day.</p><div id="menu"></div><div class="incl" id="incl"></div></div>
-          <div class="pane" data-step="5"><h3>Finishing <em>touches</em></h3><p class="hint">Add what the evening needs. These are arranged and quoted separately by the events team.</p><div class="chips" id="extras"></div>
+          <div class="pane" data-step="2"><div class="ph"><h3>The <em>setting</em></h3><button type="button" class="clr" data-clear="space" hidden>Clear</button></div><p class="hint">Where should the evening happen? See every space in detail above.</p><div class="spc" id="spc"></div></div>
+          <div class="pane" data-step="3" id="packages"><div class="ph"><h3>Choose a <em>package</em></h3><button type="button" class="clr" data-clear="pkg" hidden>Reset</button></div><p class="hint">Every package includes the full kitchen. Silver, Gold and Platinum add an open bar that grows more premium with each tier. Prices are per guest, all inclusive.</p><div class="tiers" id="tiers"></div></div>
+          <div class="pane" data-step="4"><div class="ph"><h3>Curate <em>the menu</em></h3><button type="button" class="clr" data-clear="menu" hidden>Clear menu</button></div><p class="hint">Tap to choose. Anything left open becomes the chef's selection on the day.</p><div id="menu"></div><div class="incl" id="incl"></div></div>
+          <div class="pane" data-step="5"><div class="ph"><h3>Finishing <em>touches</em></h3><button type="button" class="clr" data-clear="extras" hidden>Clear all</button></div><p class="hint">Add what the evening needs. These are arranged and quoted separately by the events team.</p><div class="chips" id="extras"></div>
             <div class="field" style="margin-top:26px"><label for="fNotes">Anything else</label><textarea id="fNotes" data-f="notes" placeholder="Jain or vegan guests, a welcome speech, a surprise, seating plan…"></textarea></div></div>
-          <div class="pane" data-step="6"><h3>Your <em>details</em></h3><p class="hint">Who should the events team speak to? They'll call to confirm the date, space and final menu.</p>
+          <div class="pane" data-step="6"><div class="ph"><h3>Your <em>details</em></h3><button type="button" class="clr" data-clear="details" hidden>Clear details</button></div><p class="hint">Who should the events team speak to? They'll call to confirm the date, space and final menu.</p>
             <form class="form" id="form" novalidate>
               <div class="field"><label for="fCo">Company</label><input id="fCo" data-f="co" autocomplete="organization" placeholder="e.g. Acme Technologies"></div>
               <div class="field"><label for="fName">Your name *</label><input id="fName" data-f="name" autocomplete="name" required></div>
@@ -431,6 +441,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;background:var(--gold
               <label class="check full"><input type="checkbox" id="fGst" data-f="gst"> We need a GST invoice in the company's name</label>
             </form></div>
           <div class="pnav"><button class="btn ghost" id="pbBack">Back</button><span class="count" id="pbCount"></span><button class="btn solid" id="pbNext">Continue <span class="ar"></span></button></div>
+          <div class="restart"><button type="button" class="clr" data-reset hidden>Start over</button></div>
         </div>
       </div>
       <aside class="pb-doc" aria-label="Proposal preview"><div class="doc" id="doc"></div></aside>
@@ -450,7 +461,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;background:var(--gold
 
 <div class="bar" id="bar"><div class="in"><div class="sum"><small id="barLine">Gold · 50 guests</small><b id="barTot">₹2,00,000</b></div><button class="btn ghost" data-view-doc>View proposal</button></div></div>
 <div id="layer"></div>
-<div id="toast" hidden role="status"></div>
+<div id="toast" hidden role="status"><span></span><button type="button" id="undo" hidden>Undo</button></div>
 
 <script>
 (function(){
@@ -541,7 +552,7 @@ function renderMenu(){
   const p=P();
   $('#menu').innerHTML=Object.keys(FOOD).map(k=>{ const lim=p.limits[k], n=S.picks[k].length, veg=k[0]==='v'||k==='ds';
     return `<div class="cat" data-cat="${k}"><div class="pic"><img src="${PIC[k]}" alt="" loading="lazy"><h4>${esc(FOOD[k])}</h4></div>
-    <div class="opts"><div class="cat-h"><span class="lbl">Choose ${lim}</span><span class="cnt${n>=lim?' full':''}">${n} of ${lim} chosen</span></div>
+    <div class="opts"><div class="cat-h"><span class="lbl">Choose ${lim}</span><span class="cnt${n>=lim?' full':''}">${n} of ${lim} chosen</span>${n?`<button type="button" class="cc" data-clear-cat="${k}" aria-label="Clear ${esc(FOOD[k])}">Clear</button>`:''}</div>
     <div class="chips">${MENU[k].map(d=>{ const on=S.picks[k].includes(d); return `<button class="chip${!on&&n>=lim?' dim':''}" data-k="${k}" data-d="${esc(d)}" aria-pressed="${on}">${k==='ds'?'':`<span class="vg${veg?'':' nv'}"></span>`}${esc(d)}</button>`; }).join('')}</div></div></div>`; }).join('');
   $('#incl').innerHTML=`<b>Included:</b> Indian breads (${BREADS.join(', ')})${p.drinks?'':' and 2 mocktails'}.`;
 }
@@ -550,7 +561,7 @@ function trim(){ const p=P(); let cut=0; Object.keys(FOOD).forEach(k=>{ const li
 /* ---------- proposal builder ---------- */
 const occ=()=>OCC.find(o=>o.id===S.occ);
 const done=i=>[!!S.occ,!!S.date,S.spT,S.pkgT,Object.values(S.picks).some(a=>a.length),S.extras.length>0||!!S.f.notes||S.step>5,!!(S.f.name&&S.f.phone)][i];
-function renderRail(){ $('#rail').innerHTML=STEPS.map((s,i)=>`<li><button data-go="${i}" class="${i===S.step?'cur ':''}${done(i)?'done':''}"><span class="dot"></span>${s}</button></li>`).join(''); }
+function renderRail(){ if(typeof renderClear==='function') renderClear(); $('#rail').innerHTML=STEPS.map((s,i)=>`<li><button data-go="${i}" class="${i===S.step?'cur ':''}${done(i)?'done':''}"><span class="dot"></span>${s}</button></li>`).join(''); }
 function renderChoices(){
   $('#occ').innerHTML=OCC.map(o=>`<button data-occ="${o.id}" aria-pressed="${S.occ===o.id}"><img src="media/${o.img}.webp" alt="" loading="lazy"><span><b>${esc(o.n)}</b><small>${esc(o.s)}</small></span></button>`).join('');
   $('#slots').innerHTML=SLOTS.map(([a,b])=>`<button data-slot="${a}" aria-pressed="${S.slot===a}">${a}<small>${b}</small></button>`).join('');
@@ -571,12 +582,12 @@ function renderDoc(){
   const mu=t=>`<span class="muted">${t}</span>`;
   $('#doc').innerHTML=`<div class="dh"><div class="wm">Forefathers<small>Private events</small></div><div class="ref">Event proposal<br>${esc(S.ref)}<br>${new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</div></div>
     <div class="dt"${fl('co')}>Prepared for <em>${esc(f.co||'your team')}</em></div><div class="ds"${fl('occ')}>${o?esc(o.n):'Occasion to be chosen'}${f.name?' · Attn. '+esc(f.name)+(f.role?', '+esc(f.role):''):''}</div>
-    <h6>The event</h6><dl><dt>Date</dt><dd${fl('date')}>${d?esc(d):mu('To be confirmed')}</dd><dt>Time</dt><dd${fl('slot')}>${esc(S.slot)} · ${esc(SLOTS.find(s=>s[0]===S.slot)[1])}</dd><dt>Guests</dt><dd${fl('guests')}>${S.guests}</dd><dt>Setting</dt><dd${fl('space')}>${esc(S.space==='Not sure yet'?'To be suggested by the events team':S.space)}</dd></dl>
-    <h6>Package</h6><dl${fl('pkg')}><dt>Tier</dt><dd>${esc(p.short)} · ${esc(p.name)}</dd><dt>Kitchen</dt><dd>${DISHES(p)} dishes + Indian breads</dd><dt>${p.drinks?'Bar':'Drinks'}</dt><dd>${esc((p.drinks||p.extra).join(', '))}</dd><dt>Breads</dt><dd>${esc(BREADS.join(', '))}</dd></dl>
-    <h6>Menu <small>${Object.values(S.picks).reduce((a,x)=>a+x.length,0)} of ${DISHES(p)} chosen</small></h6><div class="menu"${fl('menu')}>${Object.keys(FOOD).map(k=>{ const lim=p.limits[k], a=S.picks[k], rest=lim-a.length;
+    <h6>The event<button type="button" class="ed" data-go="1">Edit</button></h6><dl><dt>Date</dt><dd${fl('date')}>${d?esc(d):mu('To be confirmed')}</dd><dt>Time</dt><dd${fl('slot')}>${esc(S.slot)} · ${esc(SLOTS.find(s=>s[0]===S.slot)[1])}</dd><dt>Guests</dt><dd${fl('guests')}>${S.guests}</dd><dt>Setting</dt><dd${fl('space')}>${esc(S.space==='Not sure yet'?'To be suggested by the events team':S.space)}</dd></dl>
+    <h6>Package<button type="button" class="ed" data-go="3">Edit</button></h6><dl${fl('pkg')}><dt>Tier</dt><dd>${esc(p.short)} · ${esc(p.name)}</dd><dt>Kitchen</dt><dd>${DISHES(p)} dishes + Indian breads</dd><dt>${p.drinks?'Bar':'Drinks'}</dt><dd>${esc((p.drinks||p.extra).join(', '))}</dd><dt>Breads</dt><dd>${esc(BREADS.join(', '))}</dd></dl>
+    <h6>Menu <small>${Object.values(S.picks).reduce((a,x)=>a+x.length,0)} of ${DISHES(p)} chosen</small><button type="button" class="ed" data-go="4">Edit</button></h6><div class="menu"${fl('menu')}>${Object.keys(FOOD).map(k=>{ const lim=p.limits[k], a=S.picks[k], rest=lim-a.length;
       return `<div class="mr"><span class="n">${lim}</span><span><b>${esc(FOOD[k])}</b>${a.length?esc(a.join(', ')):''}${a.length&&rest>0?` <em>+ ${rest} chef's choice</em>`:''}${a.length?'':mu(lim>1?`Choose ${lim}, or leave to the chef`:'Choose 1, or leave to the chef')}</span></div>`; }).join('')}
       <div class="mr"><span class="n">${BREADS.length}</span><span><b>Indian breads</b>${esc(BREADS.join(', '))}</span></div></div>
-    <h6>Requests</h6><div${fl('extras')}>${S.extras.length?esc(S.extras.join(', ')):mu('None added')}${f.notes?`<div style="margin-top:6px">${esc(f.notes)}</div>`:''}</div>
+    <h6>Requests<button type="button" class="ed" data-go="5">Edit</button></h6><div${fl('extras')}>${S.extras.length?esc(S.extras.join(', ')):mu('None added')}${f.notes?`<div style="margin-top:6px">${esc(f.notes)}</div>`:''}</div>
     <div class="inv"${fl('tot')}><div class="ln"><span>${esc(p.short)} package · ${S.guests} guests × ${inr(p.price)}</span><span>${inr(p.price*S.guests)}</span></div>${S.extras.length?'<div class="ln"><span>Requests</span><span>Quoted separately</span></div>':''}${f.gst?'<div class="ln"><span>Invoice</span><span>GST invoice to company</span></div>':''}
     <div class="tot"><span>Total, all inclusive</span><b>${inr(p.price*S.guests)}</b></div></div>
     <div class="fine">Indicative proposal prepared online. Final menu, numbers, space and availability are confirmed by the Forefathers events team. Forefathers, Jubilee Hills, Hyderabad.</div>`;
@@ -604,11 +615,30 @@ function refresh(){
 function setGuests(n){ n=Math.round(+n||0); S.guests=Math.max(10,Math.min(1000,n)); refresh(); }
 
 /* ---------- events ---------- */
-let tt; function toast(m){ const t=$('#toast'); t.textContent=m; t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true,2800); }
+let tt, undoSnap=null; function toast(m,snap){ const t=$('#toast'); t.firstChild.textContent=m; undoSnap=snap||null; $('#undo').hidden=!snap; t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>{ t.hidden=true; undoSnap=null; },snap?6000:2800); }
+const snap=()=>JSON.parse(JSON.stringify(S));
+const FKEYS=['co','name','role','phone','email','gst'];
+function syncForm(){ $('#fDate').value=S.date||''; $$('[data-f]').forEach(el=>{ const k=el.dataset.f; if(el.type==='checkbox') el.checked=!!S.f[k]; else el.value=S.f[k]||''; }); }
+function restore(o){ const step=S.step; S=Object.assign(S,o); S.step=step; syncForm(); renderMenu(); refresh(); showStep(S.step); }
+$('#undo').addEventListener('click',()=>{ if(undoSnap) restore(undoSnap); $('#toast').hidden=true; undoSnap=null; });
+const CLEAR={
+  occ:()=>{ S.occ=''; return 'Occasion cleared'; },
+  when:()=>{ S.guests=50; S.slot='Dinner'; S.date=''; return 'Guests, date and time reset'; },
+  space:()=>{ S.space='Not sure yet'; S.spT=false; return 'Setting cleared. The events team will suggest one'; },
+  pkg:()=>{ const o=occ(); S.pkg=o?o.pkg:'C'; S.pkgT=false; trim(); return 'Package reset to the suggestion'; },
+  menu:()=>{ Object.keys(S.picks).forEach(k=>S.picks[k]=[]); return "Menu cleared. Every course is now the chef's choice"; },
+  extras:()=>{ S.extras=[]; S.f.notes=''; return 'Finishing touches cleared'; },
+  details:()=>{ const f={}; Object.keys(S.f).forEach(k=>{ if(!FKEYS.includes(k)) f[k]=S.f[k]; }); S.f=f; return 'Your details cleared'; }
+};
+function dirty(k){ return {occ:!!S.occ, when:S.guests!==50||S.slot!=='Dinner'||!!S.date, space:S.spT||S.space!=='Not sure yet', pkg:S.pkgT, menu:Object.values(S.picks).some(a=>a.length), extras:S.extras.length>0||!!S.f.notes, details:FKEYS.some(x=>S.f[x])}[k]; }
+function renderClear(){ $$('[data-clear]').forEach(b=>b.hidden=!dirty(b.dataset.clear)); $('[data-reset]').hidden=!Object.keys(CLEAR).some(dirty); }
 function choose(id){ S.pkg=id; S.pkgT=true; const cut=trim(); renderMenu(); refresh();
   if(cut) toast(`${P().short} allows fewer starters, so ${cut} pick${cut>1?'s were':' was'} removed`); }
 document.addEventListener('click',e=>{
-  const oc=e.target.closest('[data-occ]'); if(oc){ S.occ=oc.dataset.occ; const o=occ(); if(!S.pkgT){ S.pkg=o.pkg; trim(); renderMenu(); } if(!S.spT) S.space=o.space; refresh(); setTimeout(()=>showStep(1,true),450); return; }
+  const cl=e.target.closest('[data-clear]'); if(cl){ const b=snap(), m=CLEAR[cl.dataset.clear](); syncForm(); renderMenu(); refresh(); toast(m,b); return; }
+  if(e.target.closest('[data-reset]')){ const b=snap(); S.occ=''; S.space='Not sure yet'; S.spT=false; S.pkg='C'; S.pkgT=false; S.guests=50; S.slot='Dinner'; S.date=''; S.extras=[]; S.f={}; Object.keys(S.picks).forEach(k=>S.picks[k]=[]); syncForm(); renderMenu(); refresh(); showStep(0,true); toast('Proposal cleared. Starting over',b); return; }
+  const cc=e.target.closest('[data-clear-cat]'); if(cc){ const b=snap(), k=cc.dataset.clearCat; S.picks[k]=[]; renderMenu(); renderDoc(); renderRail(); save(); toast(`${FOOD[k]} cleared`,b); return; }
+  const oc=e.target.closest('[data-occ]'); if(oc){ if(S.occ===oc.dataset.occ){ S.occ=''; refresh(); return; } S.occ=oc.dataset.occ; const o=occ(); if(!S.pkgT){ S.pkg=o.pkg; trim(); renderMenu(); } if(!S.spT) S.space=o.space; refresh(); setTimeout(()=>showStep(1,true),450); return; }
   const sl=e.target.closest('[data-slot]'); if(sl){ S.slot=sl.dataset.slot; refresh(); return; }
   const s=e.target.closest('[data-seg]'); if(s){ if(S.pkg!==s.dataset.seg||!S.pkgT) choose(s.dataset.seg); return; }
   const ch=e.target.closest('.chip[data-k]'); if(ch){ const k=ch.dataset.k, d=ch.dataset.d, a=S.picks[k], lim=P().limits[k];
@@ -618,8 +648,8 @@ document.addEventListener('click',e=>{
     else { ch.classList.remove('shake'); void ch.offsetWidth; ch.classList.add('shake'); toast(`${FOOD[k]}: ${lim} max in this package. Tap one to swap it out.`); return; }
     renderMenu(); renderDoc(); renderRail(); save(); return; }
   const ex=e.target.closest('[data-extra]'); if(ex){ const x=ex.dataset.extra; S.extras=S.extras.includes(x)?S.extras.filter(y=>y!==x):S.extras.concat(x); refresh(); return; }
-  const sp=e.target.closest('[data-space]'); if(sp){ S.space=sp.dataset.space; S.spT=true; refresh(); return; }
-  const g=e.target.closest('[data-go]'); if(g){ showStep(+g.dataset.go); return; }
+  const sp=e.target.closest('[data-space]'); if(sp){ if(S.spT&&S.space===sp.dataset.space){ S.space='Not sure yet'; S.spT=false; } else { S.space=sp.dataset.space; S.spT=true; } refresh(); return; }
+  const g=e.target.closest('[data-go]'); if(g){ const inSheet=!!g.closest('#layer'); if(inSheet) $('#layer').innerHTML=''; showStep(+g.dataset.go,inSheet||!!g.closest('#doc')); return; }
   if(e.target.closest('[data-view-doc]')) openDoc();
 });
 $('#pbBack').addEventListener('click',()=>showStep(S.step-1,true));
