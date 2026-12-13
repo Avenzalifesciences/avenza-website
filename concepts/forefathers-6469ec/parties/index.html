@@ -119,7 +119,7 @@ h2 em,h1 em{font-style:italic;color:var(--gold2)}
   #hero h1{margin:12px 0 10px}
   #hero .btns{margin-top:18px}
 }
-@media (max-width:760px),(max-height:560px){ body #venue{padding-top:56px} }
+@media (max-width:760px),(max-height:560px){ body #venue{padding-top:56px} body #kitchen{padding-bottom:40px} body #plan{padding:48px 0 56px} body #closing{padding-top:56px} }
 /* spaces */
 #venue{padding:96px 0 48px;background:linear-gradient(180deg,var(--bg),var(--bg2) 160px);position:relative}
 .sp-head{display:grid;gap:12px;margin-bottom:50px}
@@ -158,7 +158,7 @@ h2 em,h1 em{font-style:italic;color:var(--gold2)}
   .sp-body{display:grid;grid-template-columns:1.3fr 1fr;gap:44px;align-items:center}
 }
 /* kitchen: even grid */
-#kitchen{padding:48px 0 96px;background:var(--bg2)}
+#kitchen{padding:48px 0 56px;background:var(--bg2)}
 .k-head{display:grid;gap:12px;margin-bottom:46px}
 @media (min-width:960px){ .k-head{grid-template-columns:1.45fr 1fr;align-items:end;gap:60px} }
 .gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
@@ -171,7 +171,7 @@ h2 em,h1 em{font-style:italic;color:var(--gold2)}
 .gallery figure:hover:after{box-shadow:inset 0 0 0 1px rgba(201,169,110,.55)}
 
 /* proposal builder */
-#plan{padding:96px 0 110px;background:var(--bg)}
+#plan{padding:64px 0 72px;background:linear-gradient(180deg,var(--bg2),var(--bg) 140px)}
 .pb{display:grid;gap:30px;margin-top:56px;align-items:start}
 .pb>*{min-width:0}
 .flow input,.flow button,.flow textarea,.flow label{scroll-margin:100px 0 120px}
@@ -350,7 +350,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;background:var(--gold
 .sheet .doc{max-height:none;box-shadow:none;margin:0 -6px;border:1px solid var(--line2)}
 
 /* closing */
-#closing{position:relative;padding:104px 0 60px;text-align:center;overflow:hidden;background:var(--bg)}
+#closing{position:relative;padding:72px 0 56px;text-align:center;overflow:hidden;background:var(--bg)}
 #closing .bgimg{position:absolute;inset:0;background:url(media/sx-roof.webp) center 40%/cover;opacity:.3;filter:saturate(.8)}
 #closing .bgimg:after{content:'';position:absolute;inset:0;background:linear-gradient(var(--bg),rgba(12,10,9,.4) 40%,var(--bg))}
 #closing .wrap{position:relative}
