@@ -207,6 +207,7 @@ h2 em,h1 em{font-style:italic;color:var(--gold2)}
 #toast.timed.run:after{animation:undoBar var(--undo-ms,10s) linear forwards}
 @keyframes undoBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){ #toast.timed:after{display:none} }
+.tz{margin-top:12px;font-size:12px;color:var(--mute)}
 .pane>.hint{color:var(--mute);font-size:13.5px;margin:10px 0 26px;max-width:56ch}
 .occ{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (min-width:760px){ .occ{grid-template-columns:repeat(3,1fr);gap:14px} }
@@ -442,7 +443,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;background:var(--gold
               <div><span class="lbl">Guests</span><div class="guests"><div class="stepper"><button id="gMinus" aria-label="Fewer guests">−</button><input id="gNum" type="number" inputmode="numeric" min="10" max="1000" value="50" aria-label="Number of guests"><button id="gPlus" aria-label="More guests">+</button></div></div>
                 <input type="range" id="gRange" min="10" max="400" step="5" value="50" aria-label="Number of guests">
                 <div class="field" style="margin-top:26px"><label for="fDate">Preferred date *</label><input id="fDate" type="date" required></div></div>
-              <div><span class="lbl">Time</span><div class="slots" id="slots"></div></div>
+              <div><span class="lbl">Time</span><div class="slots" id="slots"></div><p class="tz">Times are Hyderabad time (IST).</p></div>
             </div></div>
           <div class="pane" data-step="2"><div class="ph"><h3>The <em>setting</em></h3><button type="button" class="clr" data-clear="space" hidden>Clear</button></div><p class="hint">Where should the evening happen? See every space in detail above.</p><div class="spc" id="spc"></div></div>
           <div class="pane" data-step="3" id="packages"><div class="ph"><h3>Choose a <em>package</em></h3><button type="button" class="clr" data-clear="pkg" hidden>Reset</button></div><p class="hint">Every package includes the full kitchen. Silver, Gold and Platinum add an open bar that grows more premium with each tier. Prices are per guest, all inclusive.</p><div class="tiers" id="tiers"></div></div>
@@ -487,6 +488,9 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;background:var(--gold
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const LOC=(()=>{ try{ const l=(navigator.languages&&navigator.languages[0])||navigator.language||'en-IN'; new Intl.DateTimeFormat(l); return l; }catch(_){ return 'en-IN'; } })();
+const fmtDay=(iso,o,loc)=>{ const [y,m,d]=iso.split('-').map(Number); return new Date(Date.UTC(y,m-1,d)).toLocaleDateString(loc||LOC,Object.assign({timeZone:'UTC'},o)); };
+const istToday=()=>new Date(Date.now()+330*60000).toISOString().slice(0,10);
 const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Leave empty until the restaurant shares its events WhatsApp number (digits with country code, e.g. 9198xxxxxxxx).
 const EVENTS_WHATSAPP='';
@@ -544,7 +548,7 @@ const PHOTOS=[['m-01','Prawns sukha with butter pao'],['m-02','Gutti vankaya'],[
 let S={pkg:'C',guests:50,picks:{},space:'Not sure yet',occ:'',slot:'Dinner',date:'',extras:[],step:0,pkgT:false,spT:false,f:{}};
 try{ const d=JSON.parse(localStorage.getItem('ff-party')||'null'); if(d&&PKGS.some(p=>p.id===d.pkg)) S=Object.assign(S,d); }catch(_){}
 Object.keys(FOOD).forEach(k=>{ S.picks[k]=(S.picks[k]||[]).filter(n=>MENU[k].includes(n)); });
-if(!S.ref) S.ref='FF-'+new Date().toISOString().slice(2,10).replace(/-/g,'')+'-'+Math.floor(1000+Math.random()*9000);
+if(!S.ref) S.ref='FF-'+istToday().slice(2).replace(/-/g,'')+'-'+Math.floor(1000+Math.random()*9000);
 if(!Array.isArray(S.extras)) S.extras=[]; if(!S.f||typeof S.f!=='object') S.f={};
 const save=()=>{ try{ localStorage.setItem('ff-party',JSON.stringify(S)); }catch(_){} };
 const P=()=>PKGS.find(p=>p.id===S.pkg);
@@ -594,13 +598,13 @@ function renderChoices(){
 }
 let prevDoc={};
 function renderDoc(){
-  const p=P(), o=occ(), f=S.f, d=S.date?new Date(S.date+'T00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
+  const p=P(), o=occ(), f=S.f, d=S.date?fmtDay(S.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
   const v={co:f.co||'', occ:o?o.n:'', date:d, slot:S.slot, guests:S.guests, space:S.space, pkg:p.id, menu:JSON.stringify(S.picks), extras:S.extras.join('|')+(f.notes||''), tot:p.price*S.guests};
   const fl=k=>prevDoc.k!==undefined&&prevDoc[k]!==v[k]?' class="flash"':'';
   const mu=t=>`<span class="muted">${t}</span>`;
-  $('#doc').innerHTML=`<div class="dh"><div class="wm">Forefathers<small>Private events</small></div><div class="ref">Event proposal<br>${esc(S.ref)}<br>${new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</div></div>
+  $('#doc').innerHTML=`<div class="dh"><div class="wm">Forefathers<small>Private events</small></div><div class="ref">Event proposal<br>${esc(S.ref)}<br>${new Date().toLocaleDateString(LOC,{day:'numeric',month:'short',year:'numeric'})}</div></div>
     <div class="dt"${fl('co')}>Prepared for <em>${esc(f.co||'your team')}</em></div><div class="ds"${fl('occ')}>${o?esc(o.n):'Occasion to be chosen'}${f.name?' · Attn. '+esc(f.name)+(f.role?', '+esc(f.role):''):''}</div>
-    <h6>The event<button type="button" class="ed" data-go="1">Edit</button></h6><dl><dt>Date</dt><dd${fl('date')}>${d?esc(d):mu('To be confirmed')}</dd><dt>Time</dt><dd${fl('slot')}>${esc(S.slot)} · ${esc(SLOTS.find(s=>s[0]===S.slot)[1])}</dd><dt>Guests</dt><dd${fl('guests')}>${S.guests}</dd><dt>Setting</dt><dd${fl('space')}>${esc(S.space==='Not sure yet'?'To be suggested by the events team':S.space)}</dd></dl>
+    <h6>The event<button type="button" class="ed" data-go="1">Edit</button></h6><dl><dt>Date</dt><dd${fl('date')}>${d?esc(d):mu('To be confirmed')}</dd><dt>Time</dt><dd${fl('slot')}>${esc(S.slot)} · ${esc(SLOTS.find(s=>s[0]===S.slot)[1])} <span class="muted">IST</span></dd><dt>Guests</dt><dd${fl('guests')}>${S.guests}</dd><dt>Setting</dt><dd${fl('space')}>${esc(S.space==='Not sure yet'?'To be suggested by the events team':S.space)}</dd></dl>
     <h6>Package<button type="button" class="ed" data-go="3">Edit</button></h6><dl${fl('pkg')}><dt>Tier</dt><dd>${esc(p.short)} · ${esc(p.name)}</dd><dt>Kitchen</dt><dd>${DISHES(p)} dishes + Indian breads</dd><dt>${p.drinks?'Bar':'Drinks'}</dt><dd>${esc((p.drinks||p.extra).join(', '))}</dd><dt>Breads</dt><dd>${esc(BREADS.join(', '))}</dd></dl>
     <h6>Menu <small>${Object.values(S.picks).reduce((a,x)=>a+x.length,0)} of ${DISHES(p)} chosen</small><button type="button" class="ed" data-go="4">Edit</button></h6><div class="menu"${fl('menu')}>${Object.keys(FOOD).map(k=>{ const lim=p.limits[k], a=S.picks[k], rest=lim-a.length;
       return `<div class="mr"><span class="n">${lim}</span><span><b>${esc(FOOD[k])}</b>${a.length?esc(a.join(', ')):''}${a.length&&rest>0?` <em>+ ${rest} chef's choice</em>`:''}${a.length?'':mu(lim>1?`Choose ${lim}, or leave to the chef`:'Choose 1, or leave to the chef')}</span></div>`; }).join('')}
@@ -682,14 +686,14 @@ $('#gMinus').addEventListener('click',()=>setGuests(S.guests-5));
 $('#gPlus').addEventListener('click',()=>setGuests(S.guests+5));
 $('#gRange').addEventListener('input',e=>setGuests(e.target.value));
 $('#gNum').addEventListener('change',e=>setGuests(e.target.value));
-const today=new Date(); today.setMinutes(today.getMinutes()-today.getTimezoneOffset()); $('#fDate').min=today.toISOString().slice(0,10);
+$('#fDate').min=istToday();
 $('#fDate').value=S.date||''; $('#fDate').addEventListener('change',e=>{ S.date=e.target.value; refresh(); });
 $$('[data-f]').forEach(el=>{ const k=el.dataset.f; if(el.type==='checkbox') el.checked=!!S.f[k]; else el.value=S.f[k]||'';
   el.addEventListener(el.type==='checkbox'?'change':'input',()=>{ S.f[k]=el.type==='checkbox'?el.checked:el.value; renderDoc(); renderRail(); save(); }); });
 function openDoc(){ $('#layer').innerHTML=`<div class="bd" data-x></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Your proposal"><div class="doc">${$('#doc').innerHTML}</div><div class="row"><button class="btn solid" id="print">Download PDF</button><button class="btn ghost" data-x>Close</button></div></div>`; $('#print').addEventListener('click',()=>print()); }
 
 /* ---------- enquiry ---------- */
-function summaryText(){ const p=P(), f=S.f, o=occ(), lines=[`Forefathers event proposal ${S.ref}`,`${f.co||'Event'}${o?' · '+o.n:''} · ${S.date} · ${S.slot}`,`${p.name} (${p.tier}) · ${S.guests} guests × ${inr(p.price)} = ${inr(p.price*S.guests)}`,`Space: ${S.space}`];
+function summaryText(){ const p=P(), f=S.f, o=occ(), lines=[`Forefathers event proposal ${S.ref}`,`${f.co||'Event'}${o?' · '+o.n:''} · ${fmtDay(S.date,{weekday:'short',day:'numeric',month:'short',year:'numeric'},'en-IN')} · ${S.slot}, ${SLOTS.find(x=>x[0]===S.slot)[1]} IST`,`${p.name} (${p.tier}) · ${S.guests} guests × ${inr(p.price)} = ${inr(p.price*S.guests)}`,`Space: ${S.space}`];
   Object.keys(FOOD).forEach(k=>lines.push(`${FOOD[k]} (${p.limits[k]}): ${S.picks[k].length?S.picks[k].join(', ')+(S.picks[k].length<p.limits[k]?` + ${p.limits[k]-S.picks[k].length} chef's choice`:''):"chef's choice"}`));
   if(S.extras.length) lines.push(`Requests: ${S.extras.join(', ')}`);
   lines.push(`Contact: ${f.name}${f.role?' ('+f.role+')':''}, ${f.phone}${f.email?', '+f.email:''}${f.gst?' · GST invoice needed':''}`); if(f.notes) lines.push(`Notes: ${f.notes}`); return lines.join('\n'); }
@@ -703,7 +707,7 @@ function sendEnquiry(){
   const p=P(), wa=`https://wa.me/${EVENTS_WHATSAPP}?text=${encodeURIComponent(summaryText())}`;
   $('#layer').innerHTML=`<div class="bd" data-x></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Proposal ready">
     <div class="kick">Proposal ${esc(S.ref)}</div><h3>Thank you, ${esc(f.name.trim().split(' ')[0])}</h3><p class="sub">Your proposal is ready for the Forefathers events team (demo: nothing is sent yet).</p>
-    <dl><dt>Event</dt><dd>${esc(f.co||'—')}${occ()?' · '+esc(occ().n):''}</dd><dt>Date</dt><dd>${new Date(S.date+'T00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'})} · ${esc(S.slot)}</dd>
+    <dl><dt>Event</dt><dd>${esc(f.co||'—')}${occ()?' · '+esc(occ().n):''}</dd><dt>Date</dt><dd>${fmtDay(S.date,{weekday:'short',day:'numeric',month:'short',year:'numeric'})} · ${esc(S.slot)} (IST)</dd>
     <dt>Package</dt><dd>${esc(p.short)} · ${S.guests} guests</dd><dt>Setting</dt><dd>${esc(S.space)}</dd></dl>
     <div class="tot"><span>Total, all inclusive</span><b>${inr(p.price*S.guests)}</b></div>
     <div class="row"><a class="btn solid" href="${wa}" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn ghost" id="print">Download PDF</button></div>
