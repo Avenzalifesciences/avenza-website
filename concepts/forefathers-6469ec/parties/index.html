@@ -200,7 +200,13 @@ h2 em,h1 em{font-style:italic;color:var(--gold2)}
 .doc h6 .ed{order:3;font:400 9px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--mute);padding:4px 0;transition:color .3s}
 .doc h6 .ed:hover{color:var(--gold2)}
 #toast{display:flex;align-items:center;gap:18px}
-#undo{font:500 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold2);padding:4px 0;border-bottom:1px solid var(--gold)}
+#undo{display:inline-flex;align-items:center;gap:10px;font:500 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold2);padding:4px 0;border-bottom:1px solid var(--gold);white-space:nowrap}
+#undo .secs{display:inline-block;text-transform:none;min-width:3.2ch;padding:4px 6px;border:1px solid rgba(201,169,110,.5);letter-spacing:.06em;font-feature-settings:'tnum','lnum';color:var(--ivory);text-align:center}
+#toast.timed{padding-bottom:15px;overflow:hidden}
+#toast.timed:after{content:'';position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--gold);transform-origin:left}
+#toast.timed.run:after{animation:undoBar var(--undo-ms,10s) linear forwards}
+@keyframes undoBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){ #toast.timed:after{display:none} }
 .pane>.hint{color:var(--mute);font-size:13.5px;margin:10px 0 26px;max-width:56ch}
 .occ{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (min-width:760px){ .occ{grid-template-columns:repeat(3,1fr);gap:14px} }
@@ -627,12 +633,18 @@ function refresh(){
 function setGuests(n){ n=Math.round(+n||0); S.guests=Math.max(10,Math.min(1000,n)); refresh(); }
 
 /* ---------- events ---------- */
-let tt, undoSnap=null; function toast(m,snap){ const t=$('#toast'); t.firstChild.textContent=m; undoSnap=snap||null; $('#undo').hidden=!snap; t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>{ t.hidden=true; undoSnap=null; },snap?6000:2800); }
+const UNDO_S=10; let tt, ti, undoSnap=null;
+function hideToast(){ $('#toast').hidden=true; undoSnap=null; clearTimeout(tt); clearInterval(ti); }
+function toast(m,snap){ const t=$('#toast'), u=$('#undo'); t.firstChild.textContent=m; undoSnap=snap||null; u.hidden=!snap; t.classList.toggle('timed',!!snap); t.hidden=false; clearTimeout(tt); clearInterval(ti);
+  if(!snap){ tt=setTimeout(hideToast,2800); return; }
+  const end=Date.now()+UNDO_S*1000; t.style.setProperty('--undo-ms',UNDO_S*1000+'ms'); t.classList.remove('run'); void t.offsetWidth; t.classList.add('run');
+  const tick=()=>{ const left=Math.max(0,Math.ceil((end-Date.now())/1000)); u.innerHTML=`Undo <span class="secs">${left}s</span>`; u.setAttribute('aria-label',`Undo, ${left} seconds left`); if(left<=0) hideToast(); };
+  tick(); ti=setInterval(tick,250); }
 const snap=()=>JSON.parse(JSON.stringify(S));
 const FKEYS=['co','name','role','phone','email','gst'];
 function syncForm(){ $('#fDate').value=S.date||''; $$('[data-f]').forEach(el=>{ const k=el.dataset.f; if(el.type==='checkbox') el.checked=!!S.f[k]; else el.value=S.f[k]||''; }); }
 function restore(o){ const step=S.step; S=Object.assign(S,o); S.step=step; syncForm(); renderMenu(); refresh(); showStep(S.step); }
-$('#undo').addEventListener('click',()=>{ if(undoSnap) restore(undoSnap); $('#toast').hidden=true; undoSnap=null; });
+$('#undo').addEventListener('click',()=>{ const o=undoSnap; hideToast(); if(o){ restore(o); toast('Restored'); } });
 const CLEAR={
   occ:()=>{ S.occ=''; return 'Occasion cleared'; },
   when:()=>{ S.guests=50; S.slot='Dinner'; S.date=''; return 'Guests, date and time reset'; },
