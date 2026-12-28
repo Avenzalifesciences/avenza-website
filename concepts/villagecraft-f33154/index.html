@@ -598,6 +598,11 @@
   .sizes button{min-height:40px}
   .card button.nm{min-height:24px}
 
+.oit .sname .was{color:#666;font-weight:500;margin-left:6px}.oit.subq small.subnote{color:#1E7B34;margin:-6px 0 10px}
+.oit.subq small.subnote.more{color:#8A4B00}.paybox.due{border:2px solid #C8102E;background:#FFF6F5}.paybox.due h3{color:#A50E25}.duenote{margin:0 0 10px;color:#333;font-size:14.5px;line-height:1.4}
+.paybox.due{padding:14px 14px 12px;border-radius:14px;margin-top:14px}
+body:has(.paybox) .orderpill{display:none!important}
+
 </style>
 </head>
 <body data-page="home">
@@ -791,8 +796,24 @@ const VCS=(function(){
   const put=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(_){} };
   function push(tk,o){ if(!URL) return; const c=JSON.parse(JSON.stringify(o)); (c.items||[]).forEach(i=>{ delete i.img; }); if(c.texts) c.texts=c.texts.slice(-4);
     fetch(URL,{method:'POST',body:JSON.stringify({tk,o:c,store:STORE,address:'552 LaGuardia Pl, New York',site:location.href.split('#')[0].split('?')[0]})}).catch(()=>{}); }
+  // Phone and store both edit the same order. Merge field by field so a copy that is a few seconds old can't undo
+  // the other side's work: progress only moves forward, payments only add up, an answered substitute stays answered.
+  const RANK={pending_payment:0,received:1,accepted:2,picking:3,ready:4,picked_up:5};
+  function merge(cur,o){
+    if(!cur) return o; const m=Object.assign({},cur,o);
+    if(cur.cancelled||o.cancelled){ m.cancelled=true; if(cur.status==='cancelled'||o.status==='cancelled') m.status='cancelled'; }
+    else if((RANK[cur.status]||0)>(RANK[o.status]||0)) m.status=cur.status;
+    ['paid_at','accepted_at','ready_at','done_at','id_checked','refund_at','extra_paid_at','extra_collected_at','extra_method','cancel_reason'].forEach(k=>{ if(m[k]==null&&cur[k]!=null) m[k]=cur[k]; });
+    ['extra_paid','extra_collected'].forEach(k=>{ m[k]=Math.max(+cur[k]||0,+o[k]||0)||undefined; });
+    if((cur.texts||[]).length>(o.texts||[]).length) m.texts=cur.texts;
+    if((cur.items||[]).length===(o.items||[]).length) m.items=o.items.map((oi,k)=>{ const ci=cur.items[k], mi=Object.assign({},ci,oi);
+      mi.picked=!!(ci.picked||oi.picked); mi.missing=!!(ci.missing||oi.missing)||undefined; mi.qty=Math.min(+ci.qty,+oi.qty);
+      if(ci.sub&&oi.sub) mi.sub=oi.sub.status!=='offered'?oi.sub:ci.sub.status!=='offered'?ci.sub:oi.sub; else mi.sub=oi.sub||ci.sub;
+      return mi; });
+    return m;
+  }
   function apply(tk,o){ const all=get('vcb-demo-orders',{}), cur=all[tk]; if(cur&&(cur.updated||0)>=(o.updated||0)) return false;
-    (o.items||[]).forEach(i=>{ if(!i.img&&i.pid) i.img=imgOf(i.pid); }); all[tk]=o; put('vcb-demo-orders',all); return true; }
+    (o.items||[]).forEach(i=>{ if(!i.img&&i.pid) i.img=imgOf(i.pid); }); all[tk]=merge(cur,o); put('vcb-demo-orders',all); return true; }
   async function poll(){ if(busy||document.hidden) return; busy=true;
     try{ const tks=mine?mine():null; if(tks&&!tks.length){ busy=false; return; }
       const d=await (await fetch(URL+(URL.includes('?')?'&':'?')+'since='+since+(tks?'&tks='+encodeURIComponent(tks.slice(0,20).join(',')):''))).json(); since=Math.max(since,(d.now||0)-60000);
@@ -1217,9 +1238,10 @@ const VCS=(function(){
   function demoTrack(token){
     const o=demoOrders()[token]; if(!o) throw new Error('Order not found');
     const status=o.cancelled?'cancelled':!o.paid_at?'pending_payment':(o.status==='pending_payment'?'received':o.status);
-    const t=demoTotals(o), paid=o.paid_at?o.total:0, refund=paid?Math.max(0,+(paid-(status==='cancelled'?0:t.total)).toFixed(2)):0;
+    const t=demoTotals(o), paid=o.paid_at?+(o.total+(o.extra_paid||0)+(o.extra_collected||0)).toFixed(2):0, refund=paid?Math.max(0,+(paid-(status==='cancelled'?0:t.total)).toFixed(2)):0,
+      due=paid&&!['cancelled','picked_up'].includes(status)?Math.max(0,+(t.total-paid).toFixed(2)):0;
     return {order_no:o.order_no,status,ready_by:o.ready_by,pay_by:o.pay_by,items:o.items.map((i,k)=>({k,name:i.name,qty:i.qty,ordered:i.ordered||i.qty,line_total:i.line_total,sub:i.sub||null,missing:!!i.missing})),
-      subtotal:t.subtotal,discount:0,tax:t.tax,total:t.total,payment:paid?'paid':'unpaid',amount_paid:paid,refund_due:refund,refund_at:o.refund_at||null,subs:o.subs,
+      subtotal:t.subtotal,discount:0,tax:t.tax,total:t.total,payment:paid?'paid':'unpaid',amount_paid:paid,refund_due:refund,balance_due:due,extra_paid:o.extra_paid||0,refund_at:o.refund_at||null,subs:o.subs,
       texts:o.texts||[],id_required:o.id_required,can_cancel:['pending_payment','received'].includes(status),cancel_reason:o.cancelled?(o.cancel_reason||'Cancelled by customer'):null,
       store:{name:'Village Craft Beer & Smoke',address:'552 LaGuardia Pl, New York, NY 10012'},demo:true};
   }
@@ -1338,7 +1360,7 @@ const VCS=(function(){
     if((o.items||[]).some(i=>i.sub&&i.sub.status==='offered')) h+='<div class="subask">🔄 An item is out of stock. Please accept or decline the store\'s substitute below.</div>';
     if(o.demo&&st==='received') h+='<p class="demo2">Demo: the order is now on the store screen. Accept it there and this page updates by itself.</p>';
     h+='<div style="margin-top:14px">'+(o.items||[]).map(i=>{ const short=i.ordered!=null&&i.qty<i.ordered, sb=i.sub;
-        if(sb&&sb.status==='offered') return '<div class="oit subq"><span><s>'+esc(i.name)+'</s><small>Out of stock. The store suggests:</small><b class="sname">'+esc(sb.name)+' × '+sb.qty+' · '+money(sb.unit_price*sb.qty)+'</b><span class="sbtns"><button class="btn primary" data-sub="'+i.k+'" data-ok="1">Accept substitute</button><button class="btn line" data-sub="'+i.k+'" data-ok="0">No thanks, refund it</button></span></span><span></span></div>';
+        if(sb&&sb.status==='offered') return '<div class="oit subq"><span><s>'+esc(i.name)+'</s><small>Out of stock. The store suggests:</small><b class="sname">'+esc(sb.name)+' × '+sb.qty+' · '+money(sb.unit_price*sb.qty)+'</b>'+(sb.orig&&sb.unit_price>sb.orig?'<small class="subnote more">Costs '+money((sb.unit_price-sb.orig)*sb.qty)+' more (plus tax). If you accept, you pay the difference here or at pickup.</small>':sb.orig&&sb.unit_price<sb.orig?'<small class="subnote">Costs less: the difference goes back to your card.</small>':'<small class="subnote">Same price, no extra charge.</small>')+'<span class="sbtns"><button class="btn primary" data-sub="'+i.k+'" data-ok="1">'+(sb.orig&&sb.unit_price>sb.orig?'Accept, pay '+money((sb.unit_price-sb.orig)*sb.qty)+' more':'Accept substitute')+'</button><button class="btn line" data-sub="'+i.k+'" data-ok="0">No thanks, refund it</button></span></span><span></span></div>';
         if(sb&&sb.status==='accepted') return '<div class="oit"><span>'+esc(sb.name)+' × '+sb.qty+'<small>Substitute for '+esc(i.name)+'</small></span><span>'+money(+i.line_total)+'</span></div>';
         return '<div class="oit"><span>'+(i.qty===0?'<s>'+esc(i.name)+'</s>':esc(i.name)+' × '+i.qty)+(short?'<small>'+(i.qty===0?(sb&&sb.status==='declined'?'Substitute declined, refunded':'Out of stock, refunded'):'Only '+i.qty+' of '+i.ordered+' available')+'</small>':'')+'</span><span>'+money(+i.line_total)+'</span></div>'; }).join('')
       +'<div class="ck"><div class="tl" style="margin-top:8px"><span>Subtotal</span><span>'+money(+o.subtotal)+'</span></div>'
@@ -1350,21 +1372,24 @@ const VCS=(function(){
     else if(o.payment==='refund_due') h+='<div class="refund">↩ A refund is on its way to your card.</div>';
     else if(!FINAL.includes(st)&&+o.amount_paid-(+o.amount_refunded)>+o.total+0.004) h+='<div class="refund">↩ '+money(+o.amount_paid-(+o.amount_refunded)-(+o.total))+' for the missing items goes back to your card when you collect your order.</div>';
     if((o.texts||[]).length) h+='<div class="texts"><b>Texts from the store</b>'+o.texts.slice().reverse().map(x=>'<p><small>'+esc(fmtTime(new Date(x.at).toISOString()))+'</small>'+esc(x.msg)+'</p>').join('')+'</div>';
+    if(+o.balance_due>0&&!FINAL.includes(st)) h+='<div class="paybox due"><h3>💳 '+money(+o.balance_due)+' left to pay</h3><p class="duenote">For the substitute you accepted: it costs more than the item that was out of stock. Pay now, or pay at the counter when you pick up.</p><div id="sqCard" class="sqcard"></div><button class="addbig" id="payBtn">Pay '+money(+o.balance_due)+(o.demo?' (demo)':'')+'</button>'
+      +'<p class="ferr" id="payErr" hidden></p><p class="secure">🔒 Card details go straight to Square, the store\'s payment provider. We never see or store your card number.</p></div>';
+    else if(+o.extra_paid>0) h+='<div class="refund">✓ Substitute difference paid: '+money(+o.extra_paid)+'</div>';
     if(st==='pending_payment') h+='<div class="paybox"><h3>Pay by card</h3><div id="sqCard" class="sqcard"></div><button class="addbig" id="payBtn">Pay '+money(+o.total)+(o.demo?' (demo)':'')+'</button>'
       +'<p class="ferr" id="payErr" hidden></p><p class="secure">🔒 Card details go straight to Square, the store\'s payment provider. We never see or store your card number.</p></div>';
     h+='<div class="oact">'+(o.can_cancel?'<button class="btn line" id="oCancel">Cancel order</button>':'')+'<a class="btn line" href="#/visit">Store &amp; directions</a></div></div>';
     $('#orderBox').innerHTML=h;
-    if(st==='pending_payment') mountPay(token,o);
+    if(st==='pending_payment') mountPay(token,o); else if(+o.balance_due>0&&!FINAL.includes(st)) mountPay(token,o,true);
     $$('[data-sub]').forEach(b=>b.addEventListener('click',async()=>{ b.disabled=true; await api.answer(token,+b.dataset.sub,b.dataset.ok==='1'); renderOrder(token,true); }));
     const c=$('#oCancel'); if(c) c.addEventListener('click',async()=>{ if(!confirm('Cancel order '+o.order_no+'?'+(+o.amount_paid>0?' Your payment will be refunded.':''))) return;
       c.disabled=true; try{ await api.cancel(token); }catch(e){ alert(e.message); } renderOrder(token,true); });
   }
   function loadScript(src){ return new Promise((ok,no)=>{ if(document.querySelector('script[src="'+src+'"]')) return ok(); const t=document.createElement('script'); t.src=src; t.onload=ok; t.onerror=()=>no(new Error('Could not load the card form. Check your connection and reload.')); document.head.appendChild(t); }); }
-  async function mountPay(token,o){
+  async function mountPay(token,o,bal){
     const btn=$('#payBtn'), errEl=$('#payErr'), err=m=>{ errEl.textContent=m; errEl.hidden=!m; };
     if(o.demo){
       $('#sqCard').innerHTML='<div class="sqdemo"><b>Square\'s secure card form appears here on the live site.</b><br>Demo: no card needed, nothing is charged.</div>';
-      btn.addEventListener('click',()=>{ demoSet(token,x=>{ x.paid_at=Date.now(); x.status='received'; x.updated=Date.now(); }); renderOrder(token,true); }); return;
+      btn.addEventListener('click',()=>{ demoSet(token,x=>{ if(bal){ x.extra_paid=+((x.extra_paid||0)+(+o.balance_due)).toFixed(2); x.extra_paid_at=Date.now(); } else { x.paid_at=Date.now(); x.status='received'; } x.updated=Date.now(); }); renderOrder(token,true); }); return;
     }
     btn.disabled=true;
     try{
@@ -1380,13 +1405,13 @@ const VCS=(function(){
       btn.disabled=true; err(''); btn.textContent='Paying…';
       try{
         // reuse the card token after a lost connection, so a retry can't charge twice
-        if(!sqSource||sqSource.order!==token){ const t=await sq.card.tokenize(); if(t.status!=='OK') throw new Error((t.errors&&t.errors[0]&&t.errors[0].message)||'Please check your card details.'); sqSource={order:token,id:t.token}; }
-        let r; try{ r=await fetch(LIVE.supabaseUrl+'/functions/v1/square/pay',{method:'POST',headers:{'Content-Type':'application/json',apikey:LIVE.anonKey,Authorization:'Bearer '+LIVE.anonKey},body:JSON.stringify({token,source_id:sqSource.id})}); }
+        const sk=token+(bal?'|b':''); if(!sqSource||sqSource.order!==sk){ const t=await sq.card.tokenize(); if(t.status!=='OK') throw new Error((t.errors&&t.errors[0]&&t.errors[0].message)||'Please check your card details.'); sqSource={order:sk,id:t.token}; }
+        let r; try{ r=await fetch(LIVE.supabaseUrl+'/functions/v1/square/'+(bal?'pay-balance':'pay'),{method:'POST',headers:{'Content-Type':'application/json',apikey:LIVE.anonKey,Authorization:'Bearer '+LIVE.anonKey},body:JSON.stringify({token,source_id:sqSource.id})}); }
         catch(_){ throw new Error('Connection lost. Tap Pay again: you will not be charged twice.'); }
         const d=await r.json().catch(()=>({})); sqSource=null;
         if(!r.ok) throw new Error(d.error||'Payment failed. Please try again.');
         renderOrder(token,true);
-      }catch(e){ err(e.message); btn.disabled=false; btn.textContent='Pay '+money(+o.total); }
+      }catch(e){ err(e.message); btn.disabled=false; btn.textContent='Pay '+money(bal?+o.balance_due:+o.total); }
     });
   }
 
