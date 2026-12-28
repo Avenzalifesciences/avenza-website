@@ -602,6 +602,7 @@
 .oit.subq small.subnote.more{color:#8A4B00}.paybox.due{border:2px solid #C8102E;background:#FFF6F5}.paybox.due h3{color:#A50E25}.duenote{margin:0 0 10px;color:#333;font-size:14.5px;line-height:1.4}
 .paybox.due{padding:14px 14px 12px;border-radius:14px;margin-top:14px}
 body:has(.paybox) .orderpill{display:none!important}
+.paycounter{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:#FFF8E1;border:1.5px solid #E0B100;color:#3D2E00;font-size:15.5px;line-height:1.4}
 
 </style>
 </head>
@@ -1228,7 +1229,8 @@ const VCS=(function(){
     const all=demoOrders(), token='demo-'+newId().slice(0,8), no='VC-'+(1001+Object.keys(all).length);
     all[token]={order_no:no,status:'pending_payment',created:Date.now(),customer:body.customer,note:body.note,subs:body.subs,pay_by:new Date(Date.now()+20*60000).toISOString(),items:q.lines,
       subtotal:q.subtotal,discount:q.discount,tax:q.tax,total:q.total,ready_by:q.ready_by,id_required:q.id_required,amount_paid:0,cancelled:false};
-    ls.set('vcb-demo-orders',all); return {order_no:no,token,total:q.total,payment:'online'};
+    const counter=body.pay_at==='counter'; if(counter){ Object.assign(all[token],{pay_at:'counter',paid_at:Date.now(),status:'received'}); }
+    ls.set('vcb-demo-orders',all); if(counter) VCS.push(token,all[token]); return {order_no:no,token,total:q.total,payment:counter?'pay_in_store':'online'};
   }
   function demoTotals(o){
     let sub=0,tax=0; o.items.forEach(i=>{ const s=i.sub&&i.sub.status==='accepted'?i.sub:null, q=s?s.qty:i.qty, up=s?s.unit_price:i.unit_price;
@@ -1238,10 +1240,10 @@ const VCS=(function(){
   function demoTrack(token){
     const o=demoOrders()[token]; if(!o) throw new Error('Order not found');
     const status=o.cancelled?'cancelled':!o.paid_at?'pending_payment':(o.status==='pending_payment'?'received':o.status);
-    const t=demoTotals(o), paid=o.paid_at?+(o.total+(o.extra_paid||0)+(o.extra_collected||0)).toFixed(2):0, refund=paid?Math.max(0,+(paid-(status==='cancelled'?0:t.total)).toFixed(2)):0,
-      due=paid&&!['cancelled','picked_up'].includes(status)?Math.max(0,+(t.total-paid).toFixed(2)):0;
+    const t=demoTotals(o), counter=o.pay_at==='counter', paid=o.paid_at?+((counter?0:o.total)+(o.extra_paid||0)+(o.extra_collected||0)).toFixed(2):0, refund=paid?Math.max(0,+(paid-(status==='cancelled'?0:t.total)).toFixed(2)):0,
+      due=paid&&!counter&&!['cancelled','picked_up'].includes(status)?Math.max(0,+(t.total-paid).toFixed(2)):0;
     return {order_no:o.order_no,status,ready_by:o.ready_by,pay_by:o.pay_by,items:o.items.map((i,k)=>({k,name:i.name,qty:i.qty,ordered:i.ordered||i.qty,line_total:i.line_total,sub:i.sub||null,missing:!!i.missing})),
-      subtotal:t.subtotal,discount:0,tax:t.tax,total:t.total,payment:paid?'paid':'unpaid',amount_paid:paid,refund_due:refund,balance_due:due,extra_paid:o.extra_paid||0,refund_at:o.refund_at||null,subs:o.subs,
+      subtotal:t.subtotal,discount:0,tax:t.tax,total:t.total,payment:counter?'pay_in_store':paid?'paid':'unpaid',amount_paid:paid,refund_due:refund,balance_due:due,extra_paid:o.extra_paid||0,refund_at:o.refund_at||null,subs:o.subs,
       texts:o.texts||[],id_required:o.id_required,can_cancel:['pending_payment','received'].includes(status),cancel_reason:o.cancelled?(o.cancel_reason||'Cancelled by customer'):null,
       store:{name:'Village Craft Beer & Smoke',address:'552 LaGuardia Pl, New York, NY 10012'},demo:true};
   }
@@ -1249,7 +1251,7 @@ const VCS=(function(){
   function demoSet(token,f){ const all=demoOrders(); if(all[token]){ f(all[token]); all[token].updated=Date.now(); ls.set('vcb-demo-orders',all); if(all[token].paid_at) VCS.push(token,all[token]); } }
 
   const api={
-    status:()=>live?rpc('store_status',{p_store:LIVE.storeId}):Promise.resolve({taking_orders:ls.get('vcb-taking',true),pickup_payment:'online'}),
+    status:()=>live?rpc('store_status',{p_store:LIVE.storeId}):Promise.resolve({taking_orders:ls.get('vcb-taking',true),pickup_payment:'choice'}),
     quote:items=>live?rpc('quote_order',{p:{store_id:LIVE.storeId,fulfillment:'pickup',items:items.map(({product_id,qty})=>({product_id,qty}))}}):Promise.resolve(demoQuote(items)),
     place:(body,q)=>live?rpc('place_order',{p:body}):Promise.resolve(demoPlace(body,q)),
     track:t=>live?rpc('track_order',{p_token:t}):Promise.resolve().then(()=>demoTrack(t)),
@@ -1285,6 +1287,9 @@ const VCS=(function(){
       +'<div class="tl big"><span>Total</span><span>'+money(+q.total)+'</span></div></div>';
     h+=open?'<div class="eta">⏱ Ready for pickup around '+esc(fmtTime(q.ready_by))+'</div>'
            :'<div class="closed">We\'re not taking orders right now'+(st.next_open_at||q.next_open_at?'. Ordering opens '+esc(fmtTime(st.next_open_at||q.next_open_at)):'')+'.</div>';
+    const choice=(st&&st.pickup_payment)==='choice'||(q.payment_choice===true);
+    if(choice) h+='<h4>How do you want to pay?</h4><label class="chk"><input type="radio" name="ckpay" value="online"'+(ck.pay!=='counter'?' checked':'')+'><span><b>Pay now by card.</b> Your order goes to the store right away.</span></label>'
+      +'<label class="chk"><input type="radio" name="ckpay" value="counter"'+(ck.pay==='counter'?' checked':'')+'><span><b>Pay at the counter</b> in cash or by card when you pick up.</span></label>';
     h+='<h4>Your details</h4>'
       +'<label class="fld"><span>Name</span><input id="ckName" autocomplete="name" maxlength="60" value="'+esc(me.name||'')+'"></label>'
       +'<label class="fld"><span>Mobile number <i>(so the store can reach you about this order)</i></span><input id="ckPhone" type="tel" autocomplete="tel" inputmode="tel" value="'+esc(me.phone||'')+'"></label>'
@@ -1295,10 +1300,11 @@ const VCS=(function(){
       +(q.id_required?'<label class="chk"><input type="checkbox" id="ck21"><span>I\'m 21 or older and will show a valid photo ID at pickup. Without it, the 21+ items are refunded.</span></label>':'')
       +'<p class="ferr" id="ckErr"'+(ck.err?'':' hidden')+'>'+esc(ck.err||'')+'</p></div>';
     $('#cartBody').innerHTML=h;
-    const payOnline=(q.payment||'online')==='online';
+    const foot=()=>{ const payOnline=choice?ck.pay!=='counter':(q.payment||'online')==='online';
     $('#cartFoot').innerHTML='<p>'+(payOnline?'Next: pay by card. Then collect at the counter, 552 LaGuardia Pl.':'Pay at the counter when you collect, 552 LaGuardia Pl.')+(live?'':' Demo: nothing is charged. Use a made-up name; add your email to get a link to your live order status.')+'</p>'
       +'<button class="addbig" data-place style="margin-top:0"'+(probs.length||!open?' disabled':'')+'>'+(payOnline?'Continue to payment · ':'Place order · ')+money(+q.total)+'</button>'
-      +'<button class="linkbtn" data-back>← Back to cart</button>';
+      +'<button class="linkbtn" data-back>← Back to cart</button>'; };
+    foot(); $$('[name=ckpay]').forEach(r=>r.addEventListener('change',()=>{ ck.pay=r.value; foot(); }));
   }
   let placing=false;
   async function placeOrder(){
@@ -1315,7 +1321,7 @@ const VCS=(function(){
     placing=true; const btn=$('[data-place]'); btn.disabled=true; btn.textContent='Placing order…';
     try{
       const r=await api.place({store_id:LIVE.storeId,client_uuid:cu.id,fulfillment:'pickup',items:ck.items.map(({product_id,qty})=>({product_id,qty})),
-        customer:{name,phone,email},note,subs:(document.querySelector('[name=cksub]:checked')||{}).value||'offer',age_confirmed:!!ck.q.id_required},ck.q);
+        customer:{name,phone,email},note,subs:(document.querySelector('[name=cksub]:checked')||{}).value||'offer',pay_at:ck.pay==='counter'?'counter':'online',age_confirmed:!!ck.q.id_required},ck.q);
       const rec=ls.get('vcb-orders',[]).filter(o=>o.token!==r.token); rec.unshift({token:r.token,no:r.order_no,at:Date.now()}); ls.set('vcb-orders',rec.slice(0,5));
       cart={}; save(); try{ sessionStorage.removeItem('vcb-cuid'); }catch(_){} view='cart'; refreshCart();
       location.hash='#/order/'+r.token;
@@ -1348,19 +1354,19 @@ const VCS=(function(){
     const st=o.status, ready=fmtTime(o.ready_by);
     const head={
       pending_payment:['Pay to send your order','Your order is saved. Pay below'+(o.pay_by?' by '+fmtTime(o.pay_by):'')+' and the store starts on it right away.'],
-      received:['Order received','Paid. The store will start on it shortly. Ready around '+ready+'.'],
+      received:['Order received',(o.payment==='pay_in_store'?'You pay at the counter when you pick up.':'Paid.')+' The store will start on it shortly. Ready around '+ready+'.'],
       accepted:['Getting your order ready','Ready around '+ready+'.'], picking:['Getting your order ready','Ready around '+ready+'.'],
       ready:['Ready for pickup!','Come to the counter at '+(o.store&&o.store.address||'the store')+' and give your order number.'],
       picked_up:['Picked up. Thanks!','Enjoy, and see you next time.'],
       cancelled:['Order cancelled',o.cancel_reason||'This order was cancelled.'] }[st]||['Order '+st,''];
     const stepIx={received:0,accepted:1,picking:1,ready:2,picked_up:3}[st];
     let h='<div class="obox"><div class="ono">Order '+esc(o.order_no)+(o.demo?' · demo':'')+'</div><h1>'+esc(head[0])+'</h1><p class="lead">'+esc(head[1])+'</p>';
-    if(stepIx!=null) h+='<div class="ostep">'+['Paid','Preparing','Ready','Picked up'].map((t,i)=>'<div class="'+(i<=stepIx?'on':'')+'">'+t+'</div>').join('')+'</div>';
+    if(stepIx!=null) h+='<div class="ostep">'+[o.payment==='pay_in_store'?'Placed':'Paid','Preparing','Ready','Picked up'].map((t,i)=>'<div class="'+(i<=stepIx?'on':'')+'">'+t+'</div>').join('')+'</div>';
     if(o.id_required&&!FINAL.includes(st)) h+='<span class="idnote">🪪 Bring a valid photo ID for the 21+ items. The store checks it before handing over your order.</span>';
     if((o.items||[]).some(i=>i.sub&&i.sub.status==='offered')) h+='<div class="subask">🔄 An item is out of stock. Please accept or decline the store\'s substitute below.</div>';
     if(o.demo&&st==='received') h+='<p class="demo2">Demo: the order is now on the store screen. Accept it there and this page updates by itself.</p>';
     h+='<div style="margin-top:14px">'+(o.items||[]).map(i=>{ const short=i.ordered!=null&&i.qty<i.ordered, sb=i.sub;
-        if(sb&&sb.status==='offered') return '<div class="oit subq"><span><s>'+esc(i.name)+'</s><small>Out of stock. The store suggests:</small><b class="sname">'+esc(sb.name)+' × '+sb.qty+' · '+money(sb.unit_price*sb.qty)+'</b>'+(sb.orig&&sb.unit_price>sb.orig?'<small class="subnote more">Costs '+money((sb.unit_price-sb.orig)*sb.qty)+' more (plus tax). If you accept, you pay the difference here or at pickup.</small>':sb.orig&&sb.unit_price<sb.orig?'<small class="subnote">Costs less: the difference goes back to your card.</small>':'<small class="subnote">Same price, no extra charge.</small>')+'<span class="sbtns"><button class="btn primary" data-sub="'+i.k+'" data-ok="1">'+(sb.orig&&sb.unit_price>sb.orig?'Accept, pay '+money((sb.unit_price-sb.orig)*sb.qty)+' more':'Accept substitute')+'</button><button class="btn line" data-sub="'+i.k+'" data-ok="0">No thanks, refund it</button></span></span><span></span></div>';
+        if(sb&&sb.status==='offered') return '<div class="oit subq"><span><s>'+esc(i.name)+'</s><small>Out of stock. The store suggests:</small><b class="sname">'+esc(sb.name)+' × '+sb.qty+' · '+money(sb.unit_price*sb.qty)+'</b>'+(sb.orig&&sb.unit_price>sb.orig?'<small class="subnote more">Costs '+money((sb.unit_price-sb.orig)*sb.qty)+' more (plus tax). '+(o.payment==='pay_in_store'?'You pay the new total at the counter.':'If you accept, you pay the difference here or at pickup.')+'</small>':sb.orig&&sb.unit_price<sb.orig?'<small class="subnote">Costs less'+(o.payment==='pay_in_store'?', so your total goes down.':': the difference goes back to your card.')+'</small>':'<small class="subnote">Same price, no extra charge.</small>')+'<span class="sbtns"><button class="btn primary" data-sub="'+i.k+'" data-ok="1">'+(sb.orig&&sb.unit_price>sb.orig?'Accept, pay '+money((sb.unit_price-sb.orig)*sb.qty)+' more':'Accept substitute')+'</button><button class="btn line" data-sub="'+i.k+'" data-ok="0">'+(o.payment==='pay_in_store'?'No thanks, remove it':'No thanks, refund it')+'</button></span></span><span></span></div>';
         if(sb&&sb.status==='accepted') return '<div class="oit"><span>'+esc(sb.name)+' × '+sb.qty+'<small>Substitute for '+esc(i.name)+'</small></span><span>'+money(+i.line_total)+'</span></div>';
         return '<div class="oit"><span>'+(i.qty===0?'<s>'+esc(i.name)+'</s>':esc(i.name)+' × '+i.qty)+(short?'<small>'+(i.qty===0?(sb&&sb.status==='declined'?'Substitute declined, refunded':'Out of stock, refunded'):'Only '+i.qty+' of '+i.ordered+' available')+'</small>':'')+'</span><span>'+money(+i.line_total)+'</span></div>'; }).join('')
       +'<div class="ck"><div class="tl" style="margin-top:8px"><span>Subtotal</span><span>'+money(+o.subtotal)+'</span></div>'
@@ -1372,6 +1378,7 @@ const VCS=(function(){
     else if(o.payment==='refund_due') h+='<div class="refund">↩ A refund is on its way to your card.</div>';
     else if(!FINAL.includes(st)&&+o.amount_paid-(+o.amount_refunded)>+o.total+0.004) h+='<div class="refund">↩ '+money(+o.amount_paid-(+o.amount_refunded)-(+o.total))+' for the missing items goes back to your card when you collect your order.</div>';
     if((o.texts||[]).length) h+='<div class="texts"><b>Texts from the store</b>'+o.texts.slice().reverse().map(x=>'<p><small>'+esc(fmtTime(new Date(x.at).toISOString()))+'</small>'+esc(x.msg)+'</p>').join('')+'</div>';
+    if(o.payment==='pay_in_store'&&!FINAL.includes(st)) h+='<div class="paycounter">💵 <b>Pay '+money(+o.total)+' at the counter</b> in cash or by card when you pick up.</div>';
     if(+o.balance_due>0&&!FINAL.includes(st)) h+='<div class="paybox due"><h3>💳 '+money(+o.balance_due)+' left to pay</h3><p class="duenote">For the substitute you accepted: it costs more than the item that was out of stock. Pay now, or pay at the counter when you pick up.</p><div id="sqCard" class="sqcard"></div><button class="addbig" id="payBtn">Pay '+money(+o.balance_due)+(o.demo?' (demo)':'')+'</button>'
       +'<p class="ferr" id="payErr" hidden></p><p class="secure">🔒 Card details go straight to Square, the store\'s payment provider. We never see or store your card number.</p></div>';
     else if(+o.extra_paid>0) h+='<div class="refund">✓ Substitute difference paid: '+money(+o.extra_paid)+'</div>';

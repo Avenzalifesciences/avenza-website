@@ -109,6 +109,9 @@ main{padding:16px 20px 60px;display:grid;grid-template-columns:repeat(auto-fill,
 .duebox b{color:#A50E25}.dueacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
 .dueacts button{min-height:44px;padding:0 14px;border-radius:10px;border:0;background:#A50E25;color:#fff;font-weight:800;font-size:14.5px}
 .dueacts button+button{background:#fff;color:#A50E25;border:1.5px solid #A50E25}
+.fl.due.cnt{background:#7A5300}.duebox.cnt{background:#FFF8E1;border-color:#B98A00;color:#3D2E00}.duebox.cnt b{color:#5C3F00}
+.duebox.cnt .dueacts button{background:#7A5300}.duebox.cnt .dueacts button+button{background:#fff;color:#7A5300;border-color:#7A5300}
+.orow .r small.pc{display:block;font-size:12px;font-weight:700;color:#7A5300}
 </style>
 </head>
 <body>
@@ -202,12 +205,13 @@ function drawAll(list){
   show.forEach(([t,o,s])=>{ const k=dayKey(o.created||0);
     if($('#fDay').value!=='today'&&$('#fDay').value!=='yesterday'&&k!==lastDay){ h+='<h4 class="dh">'+dayName(k)+'</h4>'; lastDay=k; }
     const n=(o.items||[]).reduce((a,i)=>a+(i.sub&&i.sub.status==='accepted'?i.sub.qty:i.qty||0),0);
-    h+='<button class="orow'+(openTk===t?' open':'')+'" data-open="'+esc(t)+'"><span class="n">'+esc(o.order_no)+'</span><span>'+tm(o.created)+'</span><span class="hm">'+esc((o.customer||{}).name||'')+'</span><span class="hm">'+n+'</span><span class="r">'+money(s==='cancelled'?o.total:totals(o).total)+'</span><span class="st '+s+'">'+ST[s]+'</span></button>';
+    h+='<button class="orow'+(openTk===t?' open':'')+'" data-open="'+esc(t)+'"><span class="n">'+esc(o.order_no)+'</span><span>'+tm(o.created)+'</span><span class="hm">'+esc((o.customer||{}).name||'')+'</span><span class="hm">'+n+'</span><span class="r">'+money(s==='cancelled'?o.total:totals(o).total)+(atCounter(o)&&!['cancelled','picked_up'].includes(s)&&dueOf(o,s)>0?'<small class="pc">💵 at counter</small>':'')+'</span><span class="st '+s+'">'+ST[s]+'</span></button>';
     if(openTk===t) h+='<div class="odet">'+card(t,o,s)+'</div>'; });
   $('#list').innerHTML=h;
 }
 function totals(o){ let sub=0,tax=0; o.items.forEach(i=>{ const s=i.sub&&i.sub.status==='accepted'?i.sub:null, q=s?s.qty:i.qty, lt=(s?s.unit_price:i.unit_price)*q; sub+=lt; tax+=lt*(TAXFREE.includes(i.dept)?0:TAX); }); return {total:+(sub+tax).toFixed(2)}; }
-const paidOf=o=>+(o.total+(o.extra_paid||0)+(o.extra_collected||0)).toFixed(2);   // checkout + substitute difference (online or counter)
+const atCounter=o=>o.pay_at==='counter';   // customer chose "pay at the counter": nothing paid online
+const paidOf=o=>+((atCounter(o)?0:o.total)+(o.extra_paid||0)+(o.extra_collected||0)).toFixed(2);   // card at checkout + anything paid since (online or counter)
 const dueOf=(o,s)=>['cancelled','picked_up'].includes(s)?0:Math.max(0,+(totals(o).total-paidOf(o)).toFixed(2));
 const firstName=o=>((o.customer&&o.customer.name)||'there').split(' ')[0];
 function text(o,msg){ o.texts=(o.texts||[]).concat([{at:Date.now(),msg}]); }
@@ -239,11 +243,12 @@ function itemRow(t,o,i,k,s){
 function card(t,o,s){
   const age=o.items.some(i=>i.age_restricted&&(i.qty>0||(i.sub&&i.sub.status==='accepted'))), cu=o.customer||{}, tt=totals(o), refund=+(paidOf(o)-(s==='cancelled'?0:tt.total)).toFixed(2), due=dueOf(o,s);
   let h='<article class="o'+(s==='received'?' new':'')+'"><div class="oh"><div><div class="no">'+esc(o.order_no)+'</div><div class="cu">'+esc(cu.name||'')+(cu.phone?' · <a href="tel:'+esc(cu.phone)+'">'+esc(cu.phone)+'</a>':'')+'</div></div><div class="tm"><b>'+(s==='received'||s==='picking'?'Ready by '+tm(o.ready_by):s==='ready'?'Ready since '+tm(o.ready_at||o.updated):s==='picked_up'?'Picked up '+tm(o.done_at||o.updated):'Cancelled')+'</b>Placed '+tm(o.created)+'</div></div>';
-  h+='<div class="flags"><span class="fl paid">Paid online '+money(o.total+(o.extra_paid||0))+'</span>'+(due>0?'<span class="fl due">🔴 Substitute not paid · collect '+money(due)+'</span>':'')+(o.extra_collected?'<span class="fl paid">Difference collected '+money(o.extra_collected)+'</span>':'')+(age?'<span class="fl id">🪪 21+ · check ID</span>':'')+(o.subs==='refund'?'<span class="fl ns">No substitutes</span>':'<span class="fl sub">Substitutes OK</span>')+'</div>';
+  h+='<div class="flags">'+(atCounter(o)?(due>0?'<span class="fl due cnt">💵 Pay at counter · collect '+money(due)+'</span>':'<span class="fl paid">Paid at counter '+money(o.extra_collected||0)+(o.extra_method?' ('+esc(o.extra_method)+')':'')+'</span>')
+    :'<span class="fl paid">Paid online '+money(o.total+(o.extra_paid||0))+'</span>'+(due>0?'<span class="fl due">🔴 Substitute not paid · collect '+money(due)+'</span>':'')+(o.extra_collected?'<span class="fl paid">Difference collected '+money(o.extra_collected)+'</span>':''))+(age?'<span class="fl id">🪪 21+ · check ID</span>':'')+(o.subs==='refund'?'<span class="fl ns">No substitutes</span>':'<span class="fl sub">Substitutes OK</span>')+'</div>';
   if(o.note) h+='<div class="note">📝 '+esc(o.note)+'</div>';
   h+='<div class="items">'+o.items.map((i,k)=>itemRow(t,o,i,k,s)).join('')+'</div>';
   h+='<div class="tot"><span>Order total <small>(incl. tax)</small></span><span>'+money(tt.total)+'</span></div>';
-  if(due>0) h+='<div class="duebox"><b>🔴 Customer still owes '+money(due)+' for the substitute.</b> They can pay it on their order page, or take it at the counter before handing over the order.'
+  if(due>0) h+='<div class="duebox'+(atCounter(o)?' cnt':'')+'">'+(atCounter(o)?'<b>💵 Not paid yet: customer pays '+money(due)+' at the counter.</b> Take cash or card before handing over the order.':'<b>🔴 Customer still owes '+money(due)+' for the substitute.</b> They can pay it on their order page, or take it at the counter before handing over the order.')
     +'<span class="dueacts"><button data-act="collect" data-m="cash" data-t="'+t+'">Collected '+money(due)+' in cash</button><button data-act="collect" data-m="card" data-t="'+t+'">Collected by card</button></span></div>';
   if(refund>0) h+='<div class="ref">↩ Refund '+money(refund)+' to the customer\'s card'+(s==='picked_up'||s==='cancelled'?' · sent':' · sent automatically')+'. They see it within 7 business days.</div>';
   const last=(o.texts||[]).slice(-1)[0]; if(last) h+='<div class="txt"><b>Text sent to customer · '+tm(last.at)+'</b>'+esc(last.msg)+'</div>';
@@ -266,15 +271,15 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('[data-act]'); if(!a) return; const t=a.dataset.t, o=orders()[t];
   if(a.dataset.act==='accept'){ edit(t,o=>{ o.status='picking'; o.accepted_at=Date.now(); }); if(tab!=='all') tab='prep'; draw(); toast('Order '+o.order_no+' accepted'); }
   if(a.dataset.act==='ready'){ edit(t,o=>{ o.status='ready'; o.ready_at=Date.now(); const age=o.items.some(i=>i.age_restricted&&i.qty>0);
-      text(o,'Hi '+firstName(o)+', your Village Craft order '+o.order_no+' is ready for pickup at 552 LaGuardia Pl. Show this order number at the counter'+(age?' with your photo ID (21+).':'.')); }); if(tab!=='all') tab='ready'; draw(); toast('Customer texted: order is ready'); }
+      text(o,'Hi '+firstName(o)+', your Village Craft order '+o.order_no+' is ready for pickup at 552 LaGuardia Pl. Show this order number at the counter'+(age?' with your photo ID (21+)':'')+(atCounter(o)&&dueOf(o,'ready')>0?' and pay '+money(dueOf(o,'ready'))+' (cash or card).':'.')); }); if(tab!=='all') tab='ready'; draw(); toast('Customer texted: order is ready'); }
   if(a.dataset.act==='collect'){ const d=dueOf(o,stOf(o)); if(d>0){ edit(t,x=>{ x.extra_collected=+((x.extra_collected||0)+d).toFixed(2); x.extra_method=a.dataset.m; x.extra_collected_at=Date.now(); }); draw(); toast(money(d)+' collected ('+a.dataset.m+')'); } return; }
   if(a.dataset.act==='handover'){ if(dueOf(o,stOf(o))>0){ toast('Collect the substitute difference first'); return; } edit(t,o=>{ o.status='picked_up'; o.done_at=Date.now(); o.id_checked=o.items.some(i=>i.age_restricted)?Date.now():null; }); if(tab!=='all') tab='done'; draw(); toast('Order '+o.order_no+' handed over'); }
   if(a.dataset.act==='noid'){ if(!confirm('Remove the 21+ items from '+o.order_no+' and refund them?')) return;
     edit(t,o=>{ o.items.forEach(i=>{ if(i.age_restricted){ i.qty=0; i.missing=true; } if(i.sub&&i.sub.status==='accepted'&&i.sub.age){ i.sub.status='declined'; i.qty=0; } }); o.refund_at=Date.now();
-      text(o,'Your 21+ items from order '+o.order_no+' were removed because a valid ID wasn\'t shown at pickup. They are refunded to your card within 7 business days.'); }); }
-  if(a.dataset.act==='cancel'){ if(!confirm('Cancel order '+o.order_no+' and refund '+money(o.total)+'?')) return;
+      text(o,'Your 21+ items from order '+o.order_no+' were removed because a valid ID wasn\'t shown at pickup. '+(atCounter(o)?'They are taken off your bill.':'They are refunded to your card within 7 business days.')); }); }
+  if(a.dataset.act==='cancel'){ if(!confirm('Cancel order '+o.order_no+(atCounter(o)?'? Nothing was charged.':' and refund '+money(paidOf(o))+'?'))) return;
     edit(t,o=>{ o.cancelled=true; o.status='cancelled'; o.cancel_reason='Cancelled by the store. Your payment is refunded.'; o.refund_at=Date.now();
-      text(o,'Sorry, Village Craft couldn\'t fill order '+o.order_no+'. '+money(o.total)+' is refunded to your card within 7 business days.'); }); if(tab!=='all') tab='done'; draw(); }
+      text(o,'Sorry, Village Craft couldn\'t fill order '+o.order_no+'. '+(atCounter(o)?'Nothing was charged.':money(paidOf(o))+' is refunded to your card within 7 business days.')); }); if(tab!=='all') tab='done'; draw(); }
 });
 document.addEventListener('change',e=>{ const c=e.target.closest('[data-id]'); if(c){ const b=c.closest('.fa').querySelector('[data-act=handover]'); b.disabled=!c.checked||b.dataset.due==='1'; } });
 
@@ -284,13 +289,13 @@ function outOfStock(t,k){
   const o=orders()[t], i=o.items[k]; mctx={t,k};
   $('#mt').textContent=o.subs==='refund'?i.name+' is out of stock':'Suggest a substitute for '+i.name;
   if(o.subs==='refund'){
-    $('#mbody').innerHTML='<p style="font-size:16px">The customer chose <b>no substitutes</b>. The item is removed and '+money(i.unit_price*i.qty)+' plus tax goes back to their card. They see it within 7 business days.</p>';
+    $('#mbody').innerHTML='<p style="font-size:16px">The customer chose <b>no substitutes</b>. The item is removed and '+money(i.unit_price*i.qty)+' plus tax '+(atCounter(o)?'comes off what they pay at the counter.':'goes back to their card. They see it within 7 business days.')+'</p>';
     $('#mfoot').innerHTML='<button class="big" data-refund>Remove item and refund</button>';
   } else {
     const same=C.filter(p=>p.cat===i.cat&&p.id!==i.pid), more=C.filter(p=>p.dept===i.dept&&p.cat!==i.cat);
-    $('#mbody').innerHTML='<p style="margin:0 0 10px;color:#555">'+esc(i.name)+' is out of stock. Pick a similar item to suggest. The customer gets a text and accepts or declines it on their order page.</p><p class="subrule">💳 The customer already paid <b>'+money(i.unit_price)+'</b> each. If you suggest something pricier, the customer <b>pays the difference</b> (on their order page or at the counter) before you hand over the order. A cheaper item refunds the difference to their card automatically.</p><input type="search" id="subq" placeholder="Search the store…"><div id="cands"></div>';
+    $('#mbody').innerHTML='<p style="margin:0 0 10px;color:#555">'+esc(i.name)+' is out of stock. Pick a similar item to suggest. The customer gets a text and accepts or declines it on their order page.</p><p class="subrule">'+(atCounter(o)?'💵 This item is '+money(i.unit_price)+' each. ':'💳 The customer already paid <b>'+money(i.unit_price)+'</b> each. ')+''+(atCounter(o)?'They pay at the counter, so their total just goes up or down with the substitute.':'If you suggest something pricier, the customer <b>pays the difference</b> (on their order page or at the counter) before you hand over the order. A cheaper item refunds the difference to their card automatically.')+'</p><input type="search" id="subq" placeholder="Search the store…"><div id="cands"></div>';
     const list=q=>{ const n=q.trim().toLowerCase(); const ps=n?C.filter(p=>(p.name+' '+p.brand).toLowerCase().includes(n)):same.concat(more);
-      $('#cands').innerHTML=ps.slice(0,40).map(p=>'<button class="cand" data-c="'+p.id+'"><img src="'+esc(p.img)+'" alt=""><span><b>'+esc(p.name)+'</b><small>'+esc(p.cat)+(p.age?' · 21+':'')+'</small><small class="'+(p.price>i.unit_price?'cov':p.price<i.unit_price?'back':'same')+'">'+(p.price>i.unit_price?'+'+money(p.price-i.unit_price)+' each · customer pays the difference':p.price<i.unit_price?money(i.unit_price-p.price)+' each back to their card':'Same price')+'</small></span><b>'+money(p.price)+'</b></button>').join('')||'<p>No match.</p>'; };
+      $('#cands').innerHTML=ps.slice(0,40).map(p=>'<button class="cand" data-c="'+p.id+'"><img src="'+esc(p.img)+'" alt=""><span><b>'+esc(p.name)+'</b><small>'+esc(p.cat)+(p.age?' · 21+':'')+'</small><small class="'+(p.price>i.unit_price?'cov':p.price<i.unit_price?'back':'same')+'">'+(p.price>i.unit_price?'+'+money(p.price-i.unit_price)+' each · customer pays the difference':p.price<i.unit_price?money(i.unit_price-p.price)+' each '+(atCounter(o)?'less to pay':'back to their card'):'Same price')+'</small></span><b>'+money(p.price)+'</b></button>').join('')||'<p>No match.</p>'; };
     list(''); $('#subq').addEventListener('input',e=>list(e.target.value));
     $('#mfoot').innerHTML='<button class="big" style="background:#fff;color:var(--red);border:1.5px solid var(--line)" data-refund>No good substitute: remove and refund</button>';
   }
@@ -300,10 +305,11 @@ $('#modal').addEventListener('click',e=>{
   if(e.target.id==='modal'||e.target.closest('[data-mx]')){ $('#modal').hidden=true; return; }
   const {t,k}=mctx||{};
   if(e.target.closest('[data-refund]')){ edit(t,o=>{ const i=o.items[k]; i.qty=0; i.missing=true; o.refund_at=Date.now();
-      text(o,'Sorry, '+i.name+' is out of stock, so it was removed from order '+o.order_no+' and refunded to your card (within 7 business days).'); }); $('#modal').hidden=true; return; }
+      text(o,'Sorry, '+i.name+' is out of stock, so it was removed from order '+o.order_no+(atCounter(o)?'. You won\'t pay for it at the counter.':' and refunded to your card (within 7 business days).')); }); $('#modal').hidden=true; return; }
   const c=e.target.closest('[data-c]'); if(c){ const p=C.find(x=>x.id===c.dataset.c);
     edit(t,o=>{ const i=o.items[k]; i.sub={id:p.id,name:p.name,unit_price:p.price,list:p.price,orig:i.unit_price,qty:i.qty,status:'offered',age:!!p.age,dept:p.dept};
-      text(o,'Village Craft here: '+i.name+' is out of stock. Can we swap it for '+p.name+'? '+(p.price<i.unit_price?'It costs less, so '+money((i.unit_price-p.price)*i.qty)+' plus tax goes back to your card.':p.price>i.unit_price?'It costs '+money((p.price-i.unit_price)*i.qty)+' more (plus tax); you can pay the difference on your order page or at pickup.':'No extra charge.')+' Accept or decline on your order page.'); });
+      text(o,'Village Craft here: '+i.name+' is out of stock. Can we swap it for '+p.name+'? '+(atCounter(o)?(p.price!==i.unit_price?'Your total at the counter goes '+(p.price>i.unit_price?'up':'down')+' by '+money(Math.abs(p.price-i.unit_price)*i.qty)+' plus tax.':'Same price.')
+        :p.price<i.unit_price?'It costs less, so '+money((i.unit_price-p.price)*i.qty)+' plus tax goes back to your card.':p.price>i.unit_price?'It costs '+money((p.price-i.unit_price)*i.qty)+' more (plus tax); you can pay the difference on your order page or at pickup.':'No extra charge.')+' Accept or decline on your order page.'); });
     $('#modal').hidden=true; toast('Substitute suggested. Waiting for the customer'); }
 });
 $('#qrBtn').addEventListener('click',()=>{
