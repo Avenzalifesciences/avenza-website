@@ -24,9 +24,26 @@ nav.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:999
 nav.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 nav.tabs b{background:var(--gold);color:var(--ink);border-radius:999px;min-width:24px;padding:1px 7px;font-size:13px}
 nav.tabs button:not(.on) b.z{background:var(--tile);color:var(--muted)}
+nav.tabs button.allt{margin-left:auto}
+.allbar{padding:14px 20px 0}
+.allbar .fl{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.allbar label{display:flex;flex-direction:column;font-size:12px;font-weight:800;color:var(--muted);gap:4px;text-transform:uppercase;letter-spacing:.04em}
+.allbar select,.allbar input{font:inherit;font-size:15px;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;color:var(--ink);text-transform:none;letter-spacing:0}
+.allbar input[type=search]{flex:1;min-width:180px}
+.allbar .sum{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:14px;color:var(--muted)}.allbar .sum b{color:var(--ink);font-size:18px;margin-right:4px}
+main.table{display:block}
+.orow{display:grid;grid-template-columns:92px 1fr 1.2fr 70px 86px 130px;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.orow:hover{border-color:var(--g2)}.orow.open{border-color:var(--g);box-shadow:0 0 0 2px var(--g) inset}
+.orow .n{font-weight:900}.orow small{color:var(--muted);display:block}.orow .r{text-align:right;font-weight:800}
+.st{display:inline-block;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:800;text-align:center}
+.st.received{background:#FDECC8;color:#7A4B00}.st.picking{background:#DBEAFE;color:#1E3A8A}.st.ready{background:#D1FAE5;color:#065F46}.st.picked_up{background:var(--tile);color:var(--muted)}.st.cancelled{background:#FEE4E2;color:var(--red)}
+.odet{margin:-2px 0 12px}.odet article{max-width:720px}
+.ohead{display:grid;grid-template-columns:92px 1fr 1.2fr 70px 86px 130px;gap:10px;padding:0 14px 6px;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+@media (max-width:700px){.orow{grid-template-columns:1fr auto;row-gap:4px}.orow .hm{display:none}.ohead{display:none}.allbar{padding:12px 12px 0}}
 main{padding:16px 20px 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px;align-items:start}
 @media (max-width:520px){main{grid-template-columns:1fr;padding:12px}header{padding:10px 12px}nav.tabs{padding:12px 12px 0}}
 .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:60px 20px;font-size:17px}
+.dh{margin:16px 2px 8px;font-size:15px}
 .empty b{display:block;font-size:20px;color:var(--ink);margin-bottom:6px}
 .o{background:#fff;border-radius:18px;border:1px solid var(--line);overflow:hidden}
 .o.new{border:2px solid var(--gold);box-shadow:0 0 0 4px rgba(247,201,72,.25)}
@@ -89,6 +106,13 @@ main{padding:16px 20px 60px;display:grid;grid-template-columns:repeat(auto-fill,
 </header>
 <div class="demo"><span id="demoNote"></span></div>
 <nav class="tabs" id="tabs"></nav>
+<div class="allbar" id="allbar" hidden>
+  <div class="fl"><label>Date<select id="fDay"><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7">Last 7 days</option><option value="date">Pick a date…</option><option value="all">All dates</option></select></label>
+  <input type="date" id="fDate" hidden>
+  <label>Status<select id="fStatus"><option value="">All statuses</option><option value="received">New</option><option value="picking">Preparing</option><option value="ready">Ready for pickup</option><option value="picked_up">Picked up</option><option value="cancelled">Cancelled</option></select></label>
+  <input type="search" id="fQ" placeholder="Order no. or name"></div>
+  <div class="sum" id="fSum"></div>
+</div>
 <main id="list"></main>
 <div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true"><header><h3 id="mt"></h3><button class="x" data-mx aria-label="Close">×</button></header><div class="mb" id="mbody"></div><div class="mf" id="mfoot"></div></div></div>
 <script>
@@ -124,16 +148,41 @@ let tab='new', seen=new Set(get('vcb-store-seen',[])), soundOn=get('vcb-store-so
 const orders=()=>get('vcb-demo-orders',{});
 function edit(token,f){ const all=orders(); if(!all[token]) return; f(all[token]); all[token].updated=Date.now(); put('vcb-demo-orders',all); VCS.push(token,all[token]); draw(); }
 const stOf=o=>o.cancelled?'cancelled':!o.paid_at?'unpaid':o.status==='pending_payment'?'received':o.status;
-const TABS=[['new','New',s=>s==='received'],['prep','Preparing',s=>s==='picking'],['ready','Ready for pickup',s=>s==='ready'],['done','Done',s=>s==='picked_up'||s==='cancelled']];
+const TABS=[['new','New',s=>s==='received'],['prep','Preparing',s=>s==='picking'],['ready','Ready for pickup',s=>s==='ready'],['done','Done',s=>s==='picked_up'||s==='cancelled'],['all','All orders',()=>true]];
+const ST={received:'New',picking:'Preparing',ready:'Ready for pickup',picked_up:'Picked up',cancelled:'Cancelled'};
+const dayKey=ts=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date(ts));
+const dayName=k=>new Date(k+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+let openTk=null;
+function inDay(o){ const v=$('#fDay').value, k=dayKey(o.created||o.updated||0), today=dayKey(Date.now());
+  if(v==='all') return true; if(v==='today') return k===today; if(v==='yesterday') return k===dayKey(Date.now()-864e5);
+  if(v==='7') return Date.now()-(o.created||0)<7*864e5; if(v==='date') return !$('#fDate').value||k===$('#fDate').value; return true; }
+function drawAll(list){
+  const st=$('#fStatus').value, q=$('#fQ').value.trim().toLowerCase();
+  const show=list.filter(([t,o,s])=>inDay(o)&&(!st||s===st)&&(!q||(o.order_no||'').toLowerCase().includes(q)||((o.customer||{}).name||'').toLowerCase().includes(q)));
+  const done=show.filter(x=>x[2]!=='cancelled'), sales=done.reduce((a,[t,o])=>a+totals(o).total,0);
+  $('#fSum').innerHTML='<span><b>'+show.length+'</b>orders</span><span><b>'+money(sales)+'</b>sales</span><span><b>'+(done.length?money(sales/done.length):'$0.00')+'</b>average order</span><span><b>'+show.filter(x=>x[2]==='cancelled').length+'</b>cancelled</span>';
+  $('#list').className='table';
+  if(!show.length){ $('#list').innerHTML='<div class="empty"><b>No orders match</b>Try another date or status.</div>'; return; }
+  let h='<div class="ohead"><span>Order</span><span>Placed</span><span>Customer</span><span>Items</span><span class="r">Total</span><span>Status</span></div>', lastDay='';
+  show.forEach(([t,o,s])=>{ const k=dayKey(o.created||0);
+    if($('#fDay').value!=='today'&&$('#fDay').value!=='yesterday'&&k!==lastDay){ h+='<h4 class="dh">'+dayName(k)+'</h4>'; lastDay=k; }
+    const n=(o.items||[]).reduce((a,i)=>a+(i.sub&&i.sub.status==='accepted'?i.sub.qty:i.qty||0),0);
+    h+='<button class="orow'+(openTk===t?' open':'')+'" data-open="'+esc(t)+'"><span class="n">'+esc(o.order_no)+'</span><span>'+tm(o.created)+'</span><span class="hm">'+esc((o.customer||{}).name||'')+'</span><span class="hm">'+n+'</span><span class="r">'+money(s==='cancelled'?o.total:totals(o).total)+'</span><span class="st '+s+'">'+ST[s]+'</span></button>';
+    if(openTk===t) h+='<div class="odet">'+card(t,o,s)+'</div>'; });
+  $('#list').innerHTML=h;
+}
 function totals(o){ let sub=0,tax=0; o.items.forEach(i=>{ const s=i.sub&&i.sub.status==='accepted'?i.sub:null, q=s?s.qty:i.qty, lt=(s?s.unit_price:i.unit_price)*q; sub+=lt; tax+=lt*(TAXFREE.includes(i.dept)?0:TAX); }); return {total:+(sub+tax).toFixed(2)}; }
 const firstName=o=>((o.customer&&o.customer.name)||'there').split(' ')[0];
 function text(o,msg){ o.texts=(o.texts||[]).concat([{at:Date.now(),msg}]); }
 
 function draw(){
   const all=orders(), list=Object.entries(all).map(([t,o])=>[t,o,stOf(o)]).filter(x=>x[2]!=='unpaid').sort((a,b)=>b[1].created-a[1].created);
-  $('#tabs').innerHTML=TABS.map(([id,name,f])=>{ const n=list.filter(x=>f(x[2])).length; return '<button class="'+(id===tab?'on':'')+'" data-tab="'+id+'">'+name+'<b class="'+(n?'':'z')+'">'+n+'</b></button>'; }).join('');
+  $('#tabs').innerHTML=TABS.map(([id,name,f])=>{ const n=list.filter(x=>f(x[2])).length; return '<button class="'+(id===tab?'on':'')+(id==='all'?' allt':'')+'" data-tab="'+id+'">'+name+(id==='all'?'':'<b class="'+(n?'':'z')+'">'+n+'</b>')+'</button>'; }).join('');
+  $('#allbar').hidden=tab!=='all';
+  if(tab==='all') drawAll(list); else {
+  $('#list').className='';
   const f=TABS.find(x=>x[0]===tab)[2], show=list.filter(x=>f(x[2]));
-  $('#list').innerHTML=show.length?show.map(([t,o,s])=>card(t,o,s)).join(''):'<div class="empty"><b>'+({new:'No new orders',prep:'Nothing being prepared',ready:'No orders waiting for pickup',done:'No finished orders yet'}[tab])+'</b>'+(tab==='new'?'New website orders appear here with a sound. Customers order by scanning the QR code at the counter or on the website.':'')+'</div>';
+  $('#list').innerHTML=show.length?show.map(([t,o,s])=>card(t,o,s)).join(''):'<div class="empty"><b>'+({new:'No new orders',prep:'Nothing being prepared',ready:'No orders waiting for pickup',done:'No finished orders yet'}[tab])+'</b>'+(tab==='new'?'New website orders appear here with a sound. Customers order by scanning the QR code at the counter or on the website.':'')+'</div>'; }
   const fresh=list.filter(x=>x[2]==='received'&&!seen.has(x[0]));
   if(fresh.length){ fresh.forEach(x=>seen.add(x[0])); put('vcb-store-seen',[...seen]); ding(); toast('New order '+fresh.map(x=>x[1].order_no).join(', ')); }
   document.title=(list.filter(x=>x[2]==='received').length?'('+list.filter(x=>x[2]==='received').length+') ':'')+'Online orders · Village Craft';
@@ -172,19 +221,20 @@ function card(t,o,s){
 }
 document.addEventListener('click',e=>{
   const tb=e.target.closest('[data-tab]'); if(tb){ tab=tb.dataset.tab; draw(); return; }
+  const ro=e.target.closest('[data-open]'); if(ro){ openTk=openTk===ro.dataset.open?null:ro.dataset.open; draw(); return; }
   const pk=e.target.closest('[data-pick]'); if(pk){ const [t,k]=pk.dataset.pick.split('|'); edit(t,o=>{ o.items[k].picked=!o.items[k].picked; }); return; }
   const oos=e.target.closest('[data-oos]'); if(oos){ const [t,k]=oos.dataset.oos.split('|'); outOfStock(t,+k); return; }
   const a=e.target.closest('[data-act]'); if(!a) return; const t=a.dataset.t, o=orders()[t];
-  if(a.dataset.act==='accept'){ edit(t,o=>{ o.status='picking'; o.accepted_at=Date.now(); }); tab='prep'; draw(); toast('Order '+o.order_no+' accepted'); }
+  if(a.dataset.act==='accept'){ edit(t,o=>{ o.status='picking'; o.accepted_at=Date.now(); }); if(tab!=='all') tab='prep'; draw(); toast('Order '+o.order_no+' accepted'); }
   if(a.dataset.act==='ready'){ edit(t,o=>{ o.status='ready'; o.ready_at=Date.now(); const age=o.items.some(i=>i.age_restricted&&i.qty>0);
-      text(o,'Hi '+firstName(o)+', your Village Craft order '+o.order_no+' is ready for pickup at 552 LaGuardia Pl. Show this order number at the counter'+(age?' with your photo ID (21+).':'.')); }); tab='ready'; draw(); toast('Customer texted: order is ready'); }
-  if(a.dataset.act==='handover'){ edit(t,o=>{ o.status='picked_up'; o.done_at=Date.now(); o.id_checked=o.items.some(i=>i.age_restricted)?Date.now():null; }); tab='done'; draw(); toast('Order '+o.order_no+' handed over'); }
+      text(o,'Hi '+firstName(o)+', your Village Craft order '+o.order_no+' is ready for pickup at 552 LaGuardia Pl. Show this order number at the counter'+(age?' with your photo ID (21+).':'.')); }); if(tab!=='all') tab='ready'; draw(); toast('Customer texted: order is ready'); }
+  if(a.dataset.act==='handover'){ edit(t,o=>{ o.status='picked_up'; o.done_at=Date.now(); o.id_checked=o.items.some(i=>i.age_restricted)?Date.now():null; }); if(tab!=='all') tab='done'; draw(); toast('Order '+o.order_no+' handed over'); }
   if(a.dataset.act==='noid'){ if(!confirm('Remove the 21+ items from '+o.order_no+' and refund them?')) return;
     edit(t,o=>{ o.items.forEach(i=>{ if(i.age_restricted){ i.qty=0; i.missing=true; } if(i.sub&&i.sub.status==='accepted'&&i.sub.age){ i.sub.status='declined'; i.qty=0; } }); o.refund_at=Date.now();
       text(o,'Your 21+ items from order '+o.order_no+' were removed because a valid ID wasn\'t shown at pickup. They are refunded to your card within 7 business days.'); }); }
   if(a.dataset.act==='cancel'){ if(!confirm('Cancel order '+o.order_no+' and refund '+money(o.total)+'?')) return;
     edit(t,o=>{ o.cancelled=true; o.status='cancelled'; o.cancel_reason='Cancelled by the store. Your payment is refunded.'; o.refund_at=Date.now();
-      text(o,'Sorry, Village Craft couldn\'t fill order '+o.order_no+'. '+money(o.total)+' is refunded to your card within 7 business days.'); }); tab='done'; draw(); }
+      text(o,'Sorry, Village Craft couldn\'t fill order '+o.order_no+'. '+money(o.total)+' is refunded to your card within 7 business days.'); }); if(tab!=='all') tab='done'; draw(); }
 });
 document.addEventListener('change',e=>{ const c=e.target.closest('[data-id]'); if(c){ const b=c.closest('.fa').querySelector('[data-act=handover]'); b.disabled=!c.checked; } });
 
@@ -229,6 +279,8 @@ function ding(){ if(!soundOn) return; try{ actx=actx||new (window.AudioContext||
 let tt=null; function toast(m){ let el=$('.toast'); if(!el){ el=document.createElement('div'); el.className='toast'; document.body.appendChild(el); } el.textContent=m; el.hidden=false; clearTimeout(tt); tt=setTimeout(()=>el.hidden=true,2600); }
 window.addEventListener('storage',e=>{ if(e.key==='vcb-demo-orders') draw(); });
 $('#demoNote').textContent=VCS.live?'Demo store screen. Demo orders paid on the concept site, from any phone or computer, show up here within seconds. In the live version it runs on the store\'s tablet.':'Demo store screen. It shows demo orders placed in this same browser. In the live version it runs on the store\'s tablet and gets every order instantly.';
+$('#fDay').addEventListener('change',()=>{ $('#fDate').hidden=$('#fDay').value!=='date'; if(!$('#fDate').value) $('#fDate').value=dayKey(Date.now()); draw(); });
+['#fDate','#fStatus'].forEach(s=>$(s).addEventListener('change',draw)); $('#fQ').addEventListener('input',draw);
 VCS.on(()=>draw()); VCS.start(id=>{ const p=C.find(x=>x.id===id); return p?p.img:''; });
 setInterval(draw,4000); draw();
 })();
