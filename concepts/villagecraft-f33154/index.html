@@ -762,7 +762,7 @@ const VCS=(function(){
   const get=(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(_){ return d; } };
   const put=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(_){} };
   function push(tk,o){ if(!URL) return; const c=JSON.parse(JSON.stringify(o)); (c.items||[]).forEach(i=>{ delete i.img; }); if(c.texts) c.texts=c.texts.slice(-4);
-    fetch(URL,{method:'POST',body:JSON.stringify({tk,o:c,store:STORE,site:location.href.split('#')[0].split('?')[0]})}).catch(()=>{}); }
+    fetch(URL,{method:'POST',body:JSON.stringify({tk,o:c,store:STORE,address:'552 LaGuardia Pl, New York',site:location.href.split('#')[0].split('?')[0]})}).catch(()=>{}); }
   function apply(tk,o){ const all=get('vcb-demo-orders',{}), cur=all[tk]; if(cur&&(cur.updated||0)>=(o.updated||0)) return false;
     (o.items||[]).forEach(i=>{ if(!i.img&&i.pid) i.img=imgOf(i.pid); }); all[tk]=o; put('vcb-demo-orders',all); return true; }
   async function poll(){ if(busy||document.hidden) return; busy=true;
