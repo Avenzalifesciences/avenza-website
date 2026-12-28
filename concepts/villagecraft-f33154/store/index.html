@@ -96,7 +96,7 @@ const C=[{"id":"threes-brewing-logical-conclusion-hazy-ipa","name":"Threes Brewi
 // ===== Demo order sync: paid demo orders and store updates go through Avenza's Google Apps Script relay =====
 // (shared/google-apps-script/DemoOrders.gs). With no relay URL, the demo works within one browser only.
 const VCS=(function(){
-  const URL="", STORE='Village Craft Beer', subs=[]; let imgOf=()=>'', since=0, busy=false;
+  const URL="https://script.google.com/macros/s/AKfycbyePPJYhDCYOmlnqdDboQ3LOu-unggN4KChh6A1rTVfmeQn9WkYTkK48aUYWZf9ZZ3s/exec", STORE='Village Craft Beer', subs=[]; let imgOf=()=>'', since=0, busy=false;
   const get=(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(_){ return d; } };
   const put=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(_){} };
   function push(tk,o){ if(!URL) return; const c=JSON.parse(JSON.stringify(o)); (c.items||[]).forEach(i=>{ delete i.img; }); if(c.texts) c.texts=c.texts.slice(-4);
