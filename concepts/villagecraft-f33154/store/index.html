@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%231B4332%22/%3E%3Ctext x=%2232%22 y=%2242%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2226%22 fill=%22white%22 text-anchor=%22middle%22%3EVC%3C/text%3E%3C/svg%3E">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23F6E2A0%22/%3E%3Cstop offset=%221%22 stop-color=%22%23C9A54A%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22url(%23g)%22/%3E%3Ctext x=%2232%22 y=%2242%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2226%22 fill=%22%23163A2A%22 text-anchor=%22middle%22%3EVC%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest?v=gold2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=gold2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VC Orders">
@@ -205,6 +205,8 @@ main{padding:16px 20px 60px;display:grid;grid-template-columns:repeat(auto-fill,
 .fl.due.cnt{background:#7A5300}.duebox.cnt{background:#FFF8E1;border-color:#B98A00;color:#3D2E00}.duebox.cnt b{color:#5C3F00}
 .duebox.cnt .dueacts button{background:#7A5300}.duebox.cnt .dueacts button+button{background:#fff;color:#7A5300;border-color:#7A5300}
 .orow .r small.pc{display:block;font-size:12px;font-weight:700;color:#7A5300}
+/* store screen logo: gold, the customer app is green */
+.logo .m{background:linear-gradient(180deg,#F6E2A0,#C9A54A)!important;color:#163A2A!important;box-shadow:inset 0 0 0 1.5px rgba(22,58,42,.35),0 2px 8px rgba(0,0,0,.18)!important}
 </style>
 </head>
 <body>
@@ -325,7 +327,7 @@ const VCPWA=(function(){
       if(d.type==='open'&&d.url){ const h=new URL(d.url).hash; if(h&&location.hash!==h) location.hash=h; } });
     // Auto-update: each time the app opens or comes back to the front, ask the site for its build number.
     // If it's newer, fetch the new version and reload into it as soon as nobody is mid-checkout.
-    const BUILD='35352bc77cf0'; let newer=false, lastCheck=0;
+    const BUILD='60084fc4abb4'; let newer=false, lastCheck=0;
     const idle=()=>!document.querySelector('.pwa-sheet,#pm:not([hidden]),#modal:not([hidden])')&&!document.body.classList.contains('cartopen')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
     const swap=()=>{ if(!newer) return; if(!idle()) return setTimeout(swap,4000); try{ sessionStorage.setItem('vc-updated',BUILD); }catch(_){} location.reload(); };
     async function checkVer(){ if(BUILD.length!==12||Date.now()-lastCheck<20000) return; lastCheck=Date.now();
