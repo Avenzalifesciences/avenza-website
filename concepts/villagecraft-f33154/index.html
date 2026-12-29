@@ -751,6 +751,18 @@ footer.site div > a{display:inline-flex;align-items:center;min-height:28px;paddi
 .tchips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}.tchips a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #D9D4CA;background:#fff;color:#1F1E1B;font-weight:700;font-size:14px;text-decoration:none}
 .tchips a span{font-size:12px;color:#6B665D;font-weight:700}.tchips a:hover{border-color:#1B4332}
 
+/* Directions: one button, then the customer picks Apple Maps or Google Maps */
+.dirbtn{display:inline-flex;align-items:center;gap:8px;min-height:46px;cursor:pointer}.mapfb .dirbtn{margin-top:10px}
+.dirsheet{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,20,17,.45);animation:dirIn .18s ease-out}
+.dirsheet[hidden]{display:none}.dirsheet .dbox{background:#fff;width:min(440px,100%);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25);display:grid;gap:10px}
+@media (min-width:700px){.dirsheet{align-items:center}.dirsheet .dbox{border-radius:22px}}
+.dirsheet h2{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:22px;margin:0}.dirsheet p{margin:0 0 4px;color:#5E5A52;font-size:14px}
+.dirsheet .dopt{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1.5px solid #E3DED3;border-radius:16px;text-decoration:none;color:#1F1E1B;font-weight:800;font-size:16px;min-height:56px;background:#FCFBF8}
+.dirsheet .dopt:hover,.dirsheet .dopt:focus-visible{border-color:#1B4332;background:#F1F6F3}.dirsheet .dopt small{display:block;font-weight:600;color:#6B665D;font-size:12.5px}
+.dirsheet .dopt .di{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none}.dirsheet .dopt[data-map=apple] .di{background:#1F1E1B;color:#fff}.dirsheet .dopt[data-map=google] .di{background:#E8F0FE;color:#1A73E8}
+.dirsheet .dcancel{border:0;background:#F1F0EC;border-radius:14px;min-height:48px;font:800 15px var(--sans,inherit);cursor:pointer;color:#1F1E1B}
+@keyframes dirIn{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion:reduce){.dirsheet{animation:none}}
+
 </style>
 </head>
 <body data-page="home">
@@ -852,10 +864,10 @@ footer.site div > a{display:inline-flex;align-items:center;min-height:28px;paddi
           <div class="vrow"><b>21+ items</b><span>Beer, cider and tobacco orders need a valid photo ID at pickup. The person picking up must be the person who ordered.</span></div>
           <div class="vrow"><b>In store</b><span>Craft &amp; imported beer · Cider &amp; seltzer · Cold drinks · Snacks · Candy · Tobacco · Essentials</span></div>
           <div class="btns" style="margin-top:18px">
-            <a class="btn primary" href="https://www.google.com/maps/search/?api=1&query=552+LaGuardia+Pl+New+York+NY+10012" target="_blank" rel="noopener">Get directions</a>
+            <button type="button" class="btn primary dirbtn" data-dir aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Get directions</button>
           </div>
         </div>
-        <div class="vmap"><div class="mapfb"><div class="pin">📍</div><b>Village Craft Beer &amp; Smoke</b><span>552 LaGuardia Pl<br>Greenwich Village · New York, NY 10012</span><a class="btn primary" href="https://www.google.com/maps/search/?api=1&query=552+LaGuardia+Pl+New+York+NY+10012" target="_blank" rel="noopener">Open in Maps</a></div></div>
+        <div class="vmap"><div class="mapfb"><div class="pin">📍</div><b>Village Craft Beer &amp; Smoke</b><span>552 LaGuardia Pl<br>Greenwich Village · New York, NY 10012</span><button type="button" class="btn primary dirbtn" data-dir aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Get directions</button></div></div>
       </div>
     </div>
 
@@ -980,6 +992,19 @@ const VCS=(function(){
   return {push,start,on:f=>subs.push(f),live:!!URL,url:URL,now:()=>{ if(URL) poll(); }};
 })();
 
+/* "Get directions": the customer picks Apple Maps or Google Maps (Apple first on iPhone, iPad and Mac) */
+(function(){ const ADDR='552 LaGuardia Pl, New York, NY 10012', q=encodeURIComponent(ADDR), apple=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+  const opts=[['apple','Apple Maps','https://maps.apple.com/?daddr='+q+'&q='+encodeURIComponent('Village Craft Beer & Smoke'),'<path fill="currentColor" d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9s-1.8-.9-3-.8c-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.2.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7 2-1.1 2.8-2.2c.9-1.3 1.2-2.5 1.3-2.6-.1 0-2.5-.9-2.5-3.8zM14.1 5.8c.6-.8 1.1-1.8 1-2.8-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.7-1 2.7 1 .1 2.1-.5 2.7-1.3z"/>'],
+    ['google','Google Maps','https://www.google.com/maps/dir/?api=1&destination='+q,'<path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/>']];
+  if(!apple) opts.reverse(); let sh=null, back=null;
+  function close(){ if(!sh||sh.hidden) return; sh.hidden=true; if(back) try{ back.focus(); }catch(_){} }
+  function open(btn){ back=btn; if(!sh){ sh=document.createElement('div'); sh.className='dirsheet'; sh.setAttribute('role','dialog'); sh.setAttribute('aria-modal','true'); sh.setAttribute('aria-labelledby','dirT');
+      sh.innerHTML='<div class="dbox"><h2 id="dirT">Get directions</h2><p>'+ADDR+'. Which maps app do you want to use?</p>'+opts.map(o=>'<a class="dopt" data-map="'+o[0]+'" href="'+o[2]+'" target="_blank" rel="noopener"><span class="di"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">'+o[3]+'</svg></span><span>'+o[1]+'<small>Opens directions to the store</small></span></a>').join('')+'<button type="button" class="dcancel">Cancel</button></div>';
+      document.body.appendChild(sh); sh.addEventListener('click',e=>{ if(e.target===sh||e.target.closest('.dcancel')||e.target.closest('.dopt')) setTimeout(close,e.target.closest('.dopt')?150:0); });
+      sh.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); if(e.key==='Tab'){ const f=[...sh.querySelectorAll('a,button')], i=f.indexOf(document.activeElement); if(e.shiftKey&&i<=0){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&i===f.length-1){ e.preventDefault(); f[0].focus(); } } }); }
+    sh.hidden=false; sh.querySelector('.dopt').focus(); }
+  document.addEventListener('click',e=>{ const b=e.target.closest('[data-dir]'); if(b){ e.preventDefault(); open(b); } });
+})();
 // ===== Install as an app + order notifications (PWA). Shared by the shop and the store screen; build_shop.py sets ROLE and BASE. =====
 // Android / desktop: notifications work right in the browser, and "Install app" adds an icon. iPhone / iPad: Apple only allows
 // web notifications once the site is added to the Home Screen, so we show the two taps that takes.
@@ -1009,7 +1034,7 @@ const VCPWA=(function(){
       if(d.type==='open'&&d.url){ const h=new URL(d.url).hash; if(h&&location.hash!==h) location.hash=h; } });
     // Auto-update: each time the app opens or comes back to the front, ask the site for its build number.
     // If it's newer, fetch the new version and reload into it as soon as nobody is mid-checkout.
-    const BUILD='71805c8411c7'; let newer=false, lastCheck=0;
+    const BUILD='35352bc77cf0'; let newer=false, lastCheck=0;
     const idle=()=>!document.querySelector('.pwa-sheet,#pm:not([hidden]),#modal:not([hidden])')&&!document.body.classList.contains('cartopen')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
     const swap=()=>{ if(!newer) return; if(!idle()) return setTimeout(swap,4000); try{ sessionStorage.setItem('vc-updated',BUILD); }catch(_){} location.reload(); };
     async function checkVer(){ if(BUILD.length!==12||Date.now()-lastCheck<20000) return; lastCheck=Date.now();
