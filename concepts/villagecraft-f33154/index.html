@@ -1038,7 +1038,7 @@ const VCPWA=(function(){
       if(d.type==='open'&&d.url){ const h=new URL(d.url).hash; if(h&&location.hash!==h) location.hash=h; } });
     // Auto-update: each time the app opens or comes back to the front, ask the site for its build number.
     // If it's newer, fetch the new version and reload into it as soon as nobody is mid-checkout.
-    const BUILD='4423cf44ef49'; let newer=false, lastCheck=0;
+    const BUILD='dc5a312099a5'; let newer=false, lastCheck=0;
     const idle=()=>!document.querySelector('.pwa-sheet,#pm:not([hidden]),#modal:not([hidden])')&&!document.body.classList.contains('cartopen')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
     const swap=()=>{ if(!newer) return; if(!idle()) return setTimeout(swap,4000); try{ sessionStorage.setItem('vc-updated',BUILD); }catch(_){} location.reload(); };
     async function checkVer(){ if(BUILD.length!==12||Date.now()-lastCheck<20000) return; lastCheck=Date.now();
@@ -1162,7 +1162,7 @@ const VCPWA=(function(){
     document.body.appendChild(el); el.querySelector('.pwa-x').focus();
     return el;
   }
-  function close(){ const el=document.querySelector('.pwa-sheet'); if(el){ el.remove(); if(lastFocus&&lastFocus.focus) lastFocus.focus(); } }
+  function close(){ const el=document.querySelector('.pwa-sheet'); if(el){ el.remove(); if(lastFocus&&lastFocus.focus) lastFocus.focus(); if(ROLE==='shop') setTimeout(thankNext,600); } }   // a step that finished while a sheet was open shows next
   document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
 
   // --- shop: the iPhone hand-off, the order page box and the install bar ---
@@ -1191,10 +1191,43 @@ const VCPWA=(function(){
     document.cookie='vco='+encodeURIComponent(JSON.stringify(keep))+';path='+location.pathname.replace(/[^/]*$/,'')+';max-age=172800;samesite=lax'+(location.protocol==='https:'?';secure':'');
   }
   const FINAL=['picked_up','delivered','cancelled','pending_payment'];
+  // Right after paying (or placing a pay-at-counter order): a thank-you, then back to the home screen,
+  // where "Your order is in progress" shows the live status at the top. Once per order.
+  let goHome=null;
+  function placed(token,o){
+    if(o.status!=='received'||document.querySelector('.pwa-sheet')) return;
+    const raw=get('vcb-demo-orders',{})[token]||{}, ms=v=>typeof v==='number'?v:(Date.parse(v)||0);
+    const at=ms(raw.paid_at)||ms(raw.created)||ms(o.paid_at)||ms(o.created_at), shown=get('vc-placed',{});
+    if(shown[token]||!at||Date.now()-at>10*60000) return;
+    shown[token]=Date.now(); const ks=Object.keys(shown); if(ks.length>40) delete shown[ks[0]]; put('vc-placed',shown);
+    const name=String(((raw.customer||{}).name)||'').split(' ')[0], rb=ms(o.ready_by)||ms(raw.ready_by)||Date.now()+15*60000;
+    const mins=()=>Math.max(1,Math.round((rb-Date.now())/60000)), clock=new Date(rb).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+    const notif=typeof Notification!=='undefined'&&Notification.permission==='granted';
+    const body='<div class="pl-hero"><div class="pl-tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
+      +'<p class="pl-k">Order '+esc(o.order_no||'')+(o.payment==='pay_in_store'?' · pay at the counter':' · paid')+'</p>'
+      +'<div class="pl-eta" aria-live="polite"><span>Ready in about</span><b><i data-min>'+mins()+'</i> min</b><small>Pick up around '+clock+' · 552 LaGuardia Pl</small></div></div>'
+      +'<p class="pl-next">We\'ll show every step on your home screen'+(notif?' and notify this phone':'')+'.</p>'
+      +'<div class="pl-rate" role="group" aria-labelledby="plQ"><p id="plQ">How was ordering?</p><div class="pl-stars">'+[1,2,3,4,5].map(n=>'<button type="button" data-ps="'+n+'" aria-label="'+n+' star'+(n>1?'s':'')+'" aria-pressed="false"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="currentColor"/></svg></button>').join('')+'</div><p class="pl-thx" aria-live="polite"></p></div>';
+    const el=sheet('Thank you for ordering'+(name?', '+name:''),'<p class="pl-sub">We\'ve got it. The store is on it.</p>'+body,
+      '<div class="pwa-acts"><button class="pwa-btn" data-home>Back to home</button><button class="pwa-btn ghost" data-view>View order</button></div><p class="pwa-auto" aria-live="off">Back to home in <b>12</b> s</p>');
+    el.classList.add('pwa-placed');
+    const home=()=>{ clearInterval(goHome); close(); location.hash='#/'; scrollTo(0,0); };
+    let n=12; clearInterval(goHome); goHome=setInterval(()=>{ if(!document.body.contains(el)) return clearInterval(goHome);
+      n--; const b=el.querySelector('.pwa-auto b'); if(b) b.textContent=n; const m=el.querySelector('[data-min]'); if(m) m.textContent=mins(); if(n<=0) home(); },1000);
+    el.querySelector('[data-home]').addEventListener('click',home);
+    el.querySelector('[data-view]').addEventListener('click',()=>{ clearInterval(goHome); close(); });
+    el.addEventListener('click',e=>{ if(e.target===el||e.target.closest('.pwa-x')) return clearInterval(goHome);
+      const st=e.target.closest('[data-ps]'); if(!st) return; const v=+st.dataset.ps;
+      el.querySelectorAll('[data-ps]').forEach(b=>{ b.classList.toggle('on',+b.dataset.ps<=v); b.setAttribute('aria-pressed',String(+b.dataset.ps===v)); });
+      el.querySelector('.pl-thx').textContent=v>=4?'Thank you! See you at the counter.':'Thanks for telling us. We\'ll make it better.';
+      const a=get('vcb-demo-orders',{}); if(a[token]){ a[token].order_rating={stars:v,at:Date.now()}; a[token].updated=Date.now(); put('vcb-demo-orders',a); if(typeof VCS!=='undefined'&&VCS.push) VCS.push(token,a[token]); }
+      n=Math.min(n,3); const b=el.querySelector('.pwa-auto b'); if(b) b.textContent=n; });   // rated: head home shortly
+  }
   async function orderBox(token,o){
     const box=document.getElementById('pwaBox'); if(!box) return;
     remember(token,o.order_no);
     if(FINAL.includes(o.status)){ box.innerHTML=''; if(o.status!=='pending_payment'){ const f=get('vc-final',{}); f[token]=Date.now(); const ks=Object.keys(f); if(ks.length>40) delete f[ks[0]]; put('vc-final',f); } return; }
+    placed(token,o);
     if(await auto('order',token,o.order_no)&&!document.getElementById('pwaBox')) return;
     const b=document.getElementById('pwaBox'); if(!b) return;
     const st=state('order',token); handToApp(token,o.order_no);
@@ -1342,8 +1375,20 @@ const VCPWA=(function(){
     +'@keyframes pwaU{from{transform:translateY(20px);opacity:0}}.pwa-bar img{border-radius:9px}.pwa-bar span{flex:1;line-height:1.2}.pwa-bar b{display:block;font-size:15px}.pwa-bar small{font-size:12.5px;color:#56605B}'
     +'.pwa-bar .pwa-x{position:static;width:36px;height:36px;font-size:20px}body:has(.pwa-bar) .orderpill{display:none!important}'
     +'.pwa-foot .pwa-lnk{color:inherit}'
-    +'.pwa-thanks .pwa-card{text-align:center}.pwa-thanks .pwa-card h2{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:28px;margin-top:4px}.pwa-done{margin:-4px 0 14px}'
+    +'.pwa-placed .pwa-card{text-align:center}.pwa-placed .pwa-card h2{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:28px;margin-top:4px}.pwa-placed .pwa-acts{justify-content:center}.pwa-thanks .pwa-card{text-align:center}.pwa-thanks .pwa-card h2{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:28px;margin-top:4px}.pwa-done{margin:-4px 0 14px}'
     +'.pwa-tick{width:64px;height:64px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font-size:30px;font-weight:800;color:#fff;background:linear-gradient(155deg,#2E7D55,#1B4332);box-shadow:0 8px 22px -8px rgba(27,67,50,.6);animation:pwaPop .45s cubic-bezier(.2,1.4,.4,1)}.pwa-tick.x{background:#8A938E}'
+    +'.pwa-placed .pwa-card{padding-top:26px}.pwa-placed #pwaT{font-size:27px;line-height:1.15;padding-right:44px;letter-spacing:-.01em}.pl-sub{color:#56605B;font-size:15.5px;margin:4px 0 14px}'
+    +'.pl-hero{position:relative;overflow:hidden;border-radius:20px;padding:20px 18px 18px;text-align:center;color:#F4EBD3;background:radial-gradient(120% 90% at 50% 0%,#2C5A44 0%,#163829 60%,#10291E 100%);box-shadow:inset 0 0 0 1px rgba(212,175,95,.35),0 10px 30px -12px rgba(16,41,30,.6)}'
+    +'.pl-hero:before{content:"";position:absolute;inset:7px;border-radius:15px;border:1px solid rgba(212,175,95,.22);pointer-events:none}'
+    +'.pl-tick{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;color:#1B3A2B;background:linear-gradient(150deg,#F3DC9B,#C9A24E 55%,#A98232);box-shadow:0 0 0 5px rgba(212,175,95,.18),0 6px 18px rgba(0,0,0,.35);animation:pwaPop .5s cubic-bezier(.2,1.4,.4,1)}'
+    +'.pl-k{margin:0 0 6px;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#D4B66F;font-weight:700}'
+    +'.pl-eta span{display:block;font-size:14px;color:#CFE0D5}.pl-eta b{display:block;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:46px;line-height:1.05;color:#fff;margin:2px 0 4px}.pl-eta b i{font-style:normal;color:#F3DC9B}.pl-eta small{display:block;font-size:13.5px;color:#B9CDBF}'
+    +'.pl-next{text-align:center;color:#56605B;font-size:14px;margin:12px 0 4px}'
+    +'.pl-rate{margin:10px 0 6px;text-align:center;border-top:1px solid #ECE6DA;padding-top:12px}.pl-rate p{margin:0 0 6px;font-weight:700;font-size:15px}.pl-thx{min-height:18px;color:#7A6A3E;font-size:13.5px;font-weight:600!important}'
+    +'.pl-stars{display:flex;justify-content:center;gap:6px}.pl-stars button{border:0;background:none;padding:4px;min-width:44px;min-height:44px;color:#DCD4C3;cursor:pointer;transition:transform .15s,color .15s}.pl-stars button.on{color:#C9A24E;filter:drop-shadow(0 2px 4px rgba(169,130,50,.35))}.pl-stars button:active{transform:scale(.9)}'
+    +'@media (max-height:720px){.pwa-placed .pwa-card{padding-top:18px}.pwa-placed #pwaT{font-size:22px}.pl-sub{margin:2px 0 10px;font-size:14.5px}.pl-hero{padding:14px 14px 12px}.pl-tick{width:44px;height:44px;margin-bottom:6px}.pl-tick svg{width:24px;height:24px}.pl-eta b{font-size:36px}.pl-next{display:none}.pl-rate{margin:8px 0 2px;padding-top:8px}.pl-rate p{margin-bottom:2px}.pl-stars button{min-height:40px}}'
+    +'.pwa-placed .pwa-acts .pwa-btn{white-space:nowrap;padding-left:14px;padding-right:14px}'
+    +'.pwa-placed .pwa-acts{justify-content:center}.pwa-auto{text-align:center;color:#9A948A;font-size:12.5px;margin:8px 0 0}'
     +'@keyframes pwaPop{from{transform:scale(.4);opacity:0}}@media (prefers-reduced-motion:reduce){.pwa-tick{animation:none}}.pwa-dsub{color:#56605B;font-size:15px;margin:0}'
     +'.pwa-rate{background:#F6F4EF;border-radius:16px;padding:14px 12px;margin:0 0 16px}.pwa-rate p{margin:0;font-weight:700;font-size:15.5px}.pwa-stars{display:flex;justify-content:center;gap:4px;margin:6px 0 2px}'
     +'.pwa-stars button{width:48px;height:48px;border:0;background:none;font-size:34px;line-height:1;color:#CFC8BA;cursor:pointer;border-radius:10px}.pwa-stars button.on{color:#E2A93B}.pwa-stars button:focus-visible{outline:3px solid #1B4332}'
