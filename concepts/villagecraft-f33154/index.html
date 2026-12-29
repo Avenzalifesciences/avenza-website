@@ -1038,7 +1038,7 @@ const VCPWA=(function(){
       if(d.type==='open'&&d.url){ const h=new URL(d.url).hash; if(h&&location.hash!==h) location.hash=h; } });
     // Auto-update: each time the app opens or comes back to the front, ask the site for its build number.
     // If it's newer, fetch the new version and reload into it as soon as nobody is mid-checkout.
-    const BUILD='86f73776fdd5'; let newer=false, lastCheck=0;
+    const BUILD='4423cf44ef49'; let newer=false, lastCheck=0;
     const idle=()=>!document.querySelector('.pwa-sheet,#pm:not([hidden]),#modal:not([hidden])')&&!document.body.classList.contains('cartopen')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
     const swap=()=>{ if(!newer) return; if(!idle()) return setTimeout(swap,4000); try{ sessionStorage.setItem('vc-updated',BUILD); }catch(_){} location.reload(); };
     async function checkVer(){ if(BUILD.length!==12||Date.now()-lastCheck<20000) return; lastCheck=Date.now();
@@ -1071,9 +1071,17 @@ const VCPWA=(function(){
   const hasLocal=()=>{ const t=get('vc-installed-'+ROLE,0), a=get('vc-app-'+ROLE,null); return (t>Date.now()-45*864e5)||!!(a&&a.app&&a.at>Date.now()-6*36e5); };
   const relay=(q,body)=>url()?fetch(url()+(body?'':(url().includes('?')?'&':'?')+q),body?{method:'POST',body:JSON.stringify(body)}:{cache:'no-store'}).then(r=>r.json()):Promise.reject();
   let seenAt=0;
+  const IK='vci_'+ROLE, INST=(()=>{ let v=get(IK,''); if(!/^[\w-]{12,40}$/.test(v)){ v=Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2); put(IK,v); } return v; })();   // this copy of the app (each Home Screen copy keeps its own storage)
+  function twoCopies(){   // the same app was added to the Home Screen twice: say so, and how to delete one
+    if(document.querySelector('.pwa-sheet')) return; try{ if(sessionStorage.getItem('vc-dup')) return; sessionStorage.setItem('vc-dup','1'); }catch(_){}
+    const app=ROLE==='store'?'VC Orders':'Village Craft', dv=iPad?'iPad':iOS?'iPhone':'phone';
+    const el=sheet('You have '+app+' twice on this '+dv,'<p class="pwa-lead">The app was added to your Home Screen more than once. You only need one, and your orders are in each copy.</p><ol class="pwa-steps"><li>Go to your Home Screen. Can\'t find both? Swipe down and search <b>'+app+'</b>.</li><li>Press and hold one '+app+' icon.</li><li>Tap <b>'+(iOS?'Delete App':'Uninstall')+'</b>, then <b>'+(iOS?'Delete':'OK')+'</b>.</li></ol>','<div class="pwa-acts"><button class="pwa-btn" data-pwa="ok">Got it</button><button class="pwa-lnk" data-pwa="solo">I already deleted it</button></div>');
+    el.querySelector('[data-pwa=ok]').addEventListener('click',close);
+    el.querySelector('[data-pwa=solo]').addEventListener('click',()=>{ close(); relay('',{action:'inst',role:ROLE,dev:DEV,inst:INST,solo:1}).catch(()=>{}); }); }
   function appOpened(){   // in the installed app: say so, and pick up orders that were placed in Safari
     if(!standalone()||Date.now()-seenAt<30000) return; seenAt=Date.now();
-    relay('',{action:'inst',role:ROLE,dev:DEV}).then(d=>{ if(!d||!d.ok||ROLE!=='shop'||!(d.tks||[]).length) return;
+    relay('',{action:'inst',role:ROLE,dev:DEV,inst:INST}).then(d=>{ if(!d||!d.ok) return; if(d.copies>1) twoCopies();
+      if(ROLE!=='shop'||!(d.tks||[]).length) return;
       const list=get('vcb-orders',[]), known=new Set(list.map(x=>x.token)), fresh=d.tks.filter(x=>x.tk&&!known.has(x.tk));
       if(!fresh.length) return; fresh.forEach(x=>list.unshift({token:x.tk,no:x.no||'',at:x.at||Date.now()})); list.sort((a,b)=>b.at-a.at); put('vcb-orders',list.slice(0,20));
       if(typeof VCS!=='undefined'&&VCS.now) VCS.now();
@@ -1082,7 +1090,7 @@ const VCPWA=(function(){
   function checkHas(){   // in Safari / the browser: does this phone already have the app?
     if(standalone()) return; has=hasLocal(); if(has) fire();
     if(navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(a=>{ if(a&&a.length&&!deferred){ has=true; fire(); } }).catch(()=>{});
-    const a=get('vc-app-'+ROLE,null); if(a&&a.at>Date.now()-10*60000) return;
+    const a=get('vc-app-'+ROLE,null); if(a&&a.app&&a.at>Date.now()-10*60000) return;
     relay('inst='+encodeURIComponent(DEV)+'&role='+ROLE).then(d=>{ put('vc-app-'+ROLE,{app:!!(d&&d.app),at:Date.now()}); const h=hasLocal(); if(h!==has){ has=h; fire(); } }).catch(()=>{}); }
   const hasApp=()=>!standalone()&&!deferred&&has;
   function handToApp(token,no){   // an order placed in Safari on a phone that has the app: put it in the app too
@@ -1367,7 +1375,7 @@ const VCPWA=(function(){
   document.head.appendChild(css);
   const boot=()=>{ footer(); ordersUi(); menu(); bar(); storeUi(); };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
-  return {orderBox,install,installable,state,enable,on:f=>subs.push(f),standalone,hasApp,dev:()=>DEV};
+  return {orderBox,install,installable,state,enable,on:f=>subs.push(f),standalone,hasApp,dev:()=>DEV,inst:()=>INST};
 })();
 
 (function(){
