@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Online orders · Village Craft Beer &amp; Smoke</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%231B4332%22/%3E%3Ctext x=%2232%22 y=%2242%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2226%22 fill=%22white%22 text-anchor=%22middle%22%3EVC%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -37,6 +37,7 @@ header .logo .m{width:52px;height:52px;border-radius:13px;font-size:20px}header 
 .hbtns{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.hbtns>*{flex:none;white-space:nowrap}
 @media (max-width:1240px){.hsp{display:none}header .logo{flex:1 1 100%}.hbtns{flex-wrap:nowrap;overflow-x:auto;width:calc(100% + 40px);margin:0 -20px;padding:2px 20px 4px;justify-content:flex-start;scrollbar-width:none}.hbtns::-webkit-scrollbar{display:none}}
 @media (max-width:700px){.hbtns{width:calc(100% + 24px);margin:0 -12px;padding:2px 12px 4px}.hbtns .tg,.hbtns .hb{font-size:14px;padding:8px 12px}}
+.ask .mbox{max-width:440px}.ask .mb p{font-size:16px;line-height:1.5;margin:0;color:#333}.ask .mf{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ask .big{padding:0 14px}.ask .no{background:#fff;color:var(--ink);border:1.5px solid var(--line)}.ask .danger{background:#B42318!important;border-color:#B42318!important;color:#fff!important}
 @media (max-width:700px){nav.tabs{flex-wrap:nowrap;scrollbar-width:none;padding:12px 12px 2px}nav.tabs::-webkit-scrollbar{display:none}nav.tabs button{flex:none;padding:9px 14px;font-size:14.5px}}
 @media (max-width:520px){.ht{font-size:18px}header .logo small{font-size:12.5px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -296,6 +297,8 @@ const VCPWA=(function(){
     close(); lastFocus=document.activeElement;
     const el=document.createElement('div'); el.className='pwa-sheet'; el.innerHTML='<div class="pwa-card" role="dialog" aria-modal="true" aria-labelledby="pwaT"><button class="pwa-x" aria-label="Close">×</button><h2 id="pwaT">'+esc(title)+'</h2>'+body+(actions||'')+'</div>';
     el.addEventListener('click',e=>{ if(e.target===el||e.target.closest('.pwa-x')) close(); });
+    el.addEventListener('keydown',e=>{ if(e.key!=='Tab') return; const f=[...el.querySelectorAll('button,a[href],input,[tabindex]:not([tabindex="-1"])')].filter(x=>x.offsetParent);   // keep keyboard focus inside
+      if(!f.length) return; const a=f[0], z=f[f.length-1]; if(e.shiftKey&&document.activeElement===a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey&&document.activeElement===z){ e.preventDefault(); a.focus(); } });
     document.body.appendChild(el); el.querySelector('.pwa-x').focus();
     return el;
   }
@@ -481,7 +484,13 @@ const put=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(_){} }
 const tm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'});
 let tab='new', seen=new Set(get('vcb-store-seen',[])), soundOn=get('vcb-store-sound',true);
 const orders=()=>get('vcb-demo-orders',{});
-function edit(token,f){ const all=orders(); if(!all[token]) return; f(all[token]); all[token].updated=Date.now(); put('vcb-demo-orders',all); VCS.push(token,all[token]); draw(); }
+// Nothing left to fill (every item out of stock and no substitute pending or accepted): close the order and tell the customer.
+function closeIfEmpty(o){ if(o.cancelled||['picked_up','cancelled','pending_payment'].includes(o.status)||!(o.items||[]).length) return;
+  if(o.items.some(i=>+i.qty>0||(i.sub&&(i.sub.status==='offered'||i.sub.status==='accepted')))) return;
+  const paid=paidOf(o); o.cancelled=true; o.status='cancelled'; o.refund_at=Date.now();
+  o.cancel_reason='None of the items were in stock, so the order was cancelled.'+(atCounter(o)||!paid?' Nothing was charged.':' Your payment is refunded.');
+  text(o,'Sorry, none of the items in order '+o.order_no+' are in stock, so the order is cancelled. '+(atCounter(o)||!paid?'Nothing was charged.':money(paid)+' is refunded to your card within 7 business days.')); }
+function edit(token,f){ const all=orders(); if(!all[token]) return; f(all[token]); closeIfEmpty(all[token]); all[token].updated=Date.now(); put('vcb-demo-orders',all); VCS.push(token,all[token]); draw(); }
 const stOf=o=>o.cancelled?'cancelled':!o.paid_at?'unpaid':o.status==='pending_payment'?'received':o.status;
 const TABS=[['new','New',s=>s==='received'],['prep','Preparing',s=>s==='picking'],['ready','Ready for pickup',s=>s==='ready'],['done','Done',s=>s==='picked_up'||s==='cancelled'],['all','All orders',()=>true]];
 const ST={received:'New',picking:'Preparing',ready:'Ready for pickup',picked_up:'Picked up',cancelled:'Cancelled'};
@@ -571,10 +580,13 @@ document.addEventListener('click',e=>{
       text(o,'Hi '+firstName(o)+', your Village Craft order '+o.order_no+' is ready for pickup at 552 LaGuardia Pl. Show this order number at the counter'+(age?' with your photo ID (21+)':'')+(atCounter(o)&&dueOf(o,'ready')>0?' and pay '+money(dueOf(o,'ready'))+' (cash or card).':'.')); }); if(tab!=='all') tab='ready'; draw(); toast('Customer texted: order is ready'); }
   if(a.dataset.act==='collect'){ const d=dueOf(o,stOf(o)); if(d>0){ edit(t,x=>{ x.extra_collected=+((x.extra_collected||0)+d).toFixed(2); x.extra_method=a.dataset.m; x.extra_collected_at=Date.now(); }); draw(); toast(money(d)+' collected ('+a.dataset.m+')'); } return; }
   if(a.dataset.act==='handover'){ if(dueOf(o,stOf(o))>0){ toast('Collect the substitute difference first'); return; } edit(t,o=>{ o.status='picked_up'; o.done_at=Date.now(); o.id_checked=o.items.some(i=>i.age_restricted)?Date.now():null; }); if(tab!=='all') tab='done'; draw(); toast('Order '+o.order_no+' handed over'); }
-  if(a.dataset.act==='noid'){ if(!confirm('Remove the 21+ items from '+o.order_no+' and refund them?')) return;
+  if((a.dataset.act==='noid'||a.dataset.act==='cancel')&&!a.dataset.sure){ const cnt=a.dataset.act==='noid';
+    ask(cnt?'Remove the 21+ items?':'Cancel order '+o.order_no+'?', cnt?'No valid ID shown for order '+o.order_no+'. The 21+ items come off the order and the customer is told'+(atCounter(o)?'.':' they are refunded.'):(atCounter(o)?'Nothing was charged. The customer is told right away.':money(paidOf(o))+' is refunded to the customer\'s card, and they are told right away.'), cnt?'Remove 21+ items':'Cancel order', 'Keep order')
+      .then(ok=>{ if(ok){ a.dataset.sure='1'; a.click(); delete a.dataset.sure; } }); return; }
+  if(a.dataset.act==='noid'){
     edit(t,o=>{ o.items.forEach(i=>{ if(i.age_restricted){ i.qty=0; i.missing=true; } if(i.sub&&i.sub.status==='accepted'&&i.sub.age){ i.sub.status='declined'; i.qty=0; } }); o.refund_at=Date.now();
       text(o,'Your 21+ items from order '+o.order_no+' were removed because a valid ID wasn\'t shown at pickup. '+(atCounter(o)?'They are taken off your bill.':'They are refunded to your card within 7 business days.')); }); }
-  if(a.dataset.act==='cancel'){ if(!confirm('Cancel order '+o.order_no+(atCounter(o)?'? Nothing was charged.':' and refund '+money(paidOf(o))+'?'))) return;
+  if(a.dataset.act==='cancel'){
     edit(t,o=>{ o.cancelled=true; o.status='cancelled'; o.cancel_reason='Cancelled by the store. Your payment is refunded.'; o.refund_at=Date.now();
       text(o,'Sorry, Village Craft couldn\'t fill order '+o.order_no+'. '+(atCounter(o)?'Nothing was charged.':money(paidOf(o))+' is refunded to your card within 7 business days.')); }); if(tab!=='all') tab='done'; draw(); }
 });
@@ -615,7 +627,19 @@ $('#qrBtn').addEventListener('click',()=>{
   $('#mfoot').innerHTML='<a class="big" style="display:grid;place-items:center;text-decoration:none" href="poster.html" target="_blank">Open printable poster</a>';
   $('#modal').hidden=false;
 });
-$('#taking').addEventListener('click',()=>{ put('vcb-taking',!get('vcb-taking',true)); draw(); });
+$('#taking').addEventListener('click',()=>{ put('vcb-taking',!get('vcb-taking',true)); draw(); syncTaking(true); });
+// "Orders paused" is shared through the relay, so customers' phones (and any other store screen) see it
+function syncTaking(send){ if(!VCS.url) return; const u=VCS.url+(VCS.url.includes('?')?'&':'?');
+  if(send) fetch(VCS.url,{method:'POST',body:JSON.stringify({action:'status',store:'Village Craft Beer',taking:get('vcb-taking',true)})}).catch(()=>{});
+  else fetch(u+'st=1&store='+encodeURIComponent('Village Craft Beer')).then(r=>r.json()).then(d=>{ if(typeof d.taking==='boolean'&&d.taking!==get('vcb-taking',true)){ put('vcb-taking',d.taking); draw(); } }).catch(()=>{}); }
+syncTaking(false); setInterval(()=>{ if(!document.hidden) syncTaking(false); },30000);
+// A calm, on-brand confirm in place of the browser's plain pop-up
+function ask(title,body,yes,no){ return new Promise(res=>{ const m=document.createElement('div'); m.className='modal ask'; m.innerHTML='<div class="mbox" role="alertdialog" aria-modal="true" aria-labelledby="askT" aria-describedby="askB"><header role="presentation"><h2 id="askT"></h2></header><div class="mb"><p id="askB"></p></div><div class="mf"><button class="big no" data-no></button><button class="big danger" data-yes></button></div></div>';
+  m.querySelector('#askT').textContent=title; m.querySelector('#askB').textContent=body; m.querySelector('[data-yes]').textContent=yes; m.querySelector('[data-no]').textContent=no||'Back';
+  const prev=document.activeElement, done=v=>{ m.remove(); document.removeEventListener('keydown',k); if(prev&&prev.focus) prev.focus(); res(v); };
+  const k=e=>{ if(e.key==='Escape') done(false); if(e.key==='Tab'){ const b=[...m.querySelectorAll('button')]; const i=b.indexOf(document.activeElement); e.preventDefault(); b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus(); } };
+  m.addEventListener('click',e=>{ if(e.target===m||e.target.closest('[data-no]')) done(false); else if(e.target.closest('[data-yes]')) done(true); });
+  document.addEventListener('keydown',k); document.body.appendChild(m); m.querySelector('[data-no]').focus(); }); }
 $('#sound').addEventListener('click',()=>{ soundOn=!soundOn; put('vcb-store-sound',soundOn); draw(); if(soundOn) ding(); });
 let actx=null;
 window.__vcSound={ unlock(){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.resume) actx.resume(); }catch(_){} }, test(){ ding(); } };

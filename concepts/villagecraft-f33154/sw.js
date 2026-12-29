@@ -1,8 +1,8 @@
 // Village Craft app worker (built by build_shop.py): instant repeat loads, works on a weak signal, and shows order notifications.
 // Pages: served from the cache straight away and refreshed in the background; every new deploy changes VERSION, so phones
 // fetch the new pages once and use them from the next open. Product photos: cached on first view. Orders always go to the network.
-const VERSION='c65d2ccf52cc', SHELL='vc-shell-'+VERSION, IMG='vc-img-1', FONTS='vc-fonts-1', MAX_IMG=600;
-const PRE=['./','./manifest.webmanifest','./icon-192.png','./badge-96.png','./img/s/hero.webp'];
+const VERSION='3c586cb714ea', SHELL='vc-shell-'+VERSION, IMG='vc-img-1', FONTS='vc-fonts-1', MAX_IMG=600;
+const PRE=['./','./manifest.webmanifest','./icon-192.png','./badge-96.png','./img/s/hero.webp','./img/s/hero-m.webp'];
 const SCOPE=new URL(self.registration.scope);
 
 self.addEventListener('install',e=>{
@@ -24,6 +24,7 @@ self.addEventListener('fetch',e=>{
     if(r.mode==='navigate') return e.respondWith(page(e,u));
     if(/\.(webp|png|jpe?g|svg)$/.test(u.pathname)) return e.respondWith(image(e,r));
     if(/\.webmanifest$/.test(u.pathname)) return e.respondWith(fresh(e,r,SHELL));
+    if(/\/details\.json$/.test(u.pathname)) return e.respondWith(fresh(e,r,SHELL));   // product details: work offline, refresh in background
     return;
   }
   if(u.hostname==='fonts.googleapis.com'||u.hostname==='fonts.gstatic.com') return e.respondWith(fresh(e,r,FONTS));
