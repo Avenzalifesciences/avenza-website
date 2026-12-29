@@ -951,7 +951,7 @@ const DATA={"products":[{"id":"threes-brewing-logical-conclusion-hazy-ipa","name
 // ===== Demo order sync: paid demo orders and store updates go through Avenza's Google Apps Script relay =====
 // (shared/google-apps-script/DemoOrders.gs). With no relay URL, the demo works within one browser only.
 const VCS=(function(){
-  const URL="https://script.google.com/macros/s/AKfycbyePPJYhDCYOmlnqdDboQ3LOu-unggN4KChh6A1rTVfmeQn9WkYTkK48aUYWZf9ZZ3s/exec", STORE='Village Craft Beer', subs=[]; let imgOf=()=>'', since=0, busy=false, mine=null;
+  const URL="https://script.google.com/macros/s/AKfycbyePPJYhDCYOmlnqdDboQ3LOu-unggN4KChh6A1rTVfmeQn9WkYTkK48aUYWZf9ZZ3s/exec", STORE='Village Craft Beer', subs=[]; let imgOf=()=>'', since=0, busy=false, mine=null; const seenTk=new Set();
   const get=(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(_){ return d; } };
   const put=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(_){} };
   // Send a change to the relay. The relay merges it with its copy and answers with the merged order, which we apply
@@ -987,7 +987,8 @@ const VCS=(function(){
   let busyAt=0;
   async function poll(){ if(document.hidden) return; if(busy&&Date.now()-busyAt<25000) return; busy=true; busyAt=Date.now(); const ac=typeof AbortController!=='undefined'?new AbortController():null, tm=ac&&setTimeout(()=>ac.abort(),12000);
     try{ const tks=mine?mine():null; if(tks&&!tks.length){ busy=false; return; }
-      const d=await (await fetch(URL+(URL.includes('?')?'&':'?')+'since='+since+(tks?'&tks='+encodeURIComponent(tks.slice(0,20).join(',')):''),ac?{signal:ac.signal,cache:'no-store'}:{cache:'no-store'})).json(); since=Math.max(since,(d.now||0)-60000);
+      const fresh=tks&&tks.slice(0,20).some(t=>!seenTk.has(t)); if(tks) tks.forEach(t=>seenTk.add(t));   // a new order in the list (e.g. handed over from Safari): fetch it in full
+      const d=await (await fetch(URL+(URL.includes('?')?'&':'?')+'since='+(fresh?0:since)+(tks?'&tks='+encodeURIComponent(tks.slice(0,20).join(',')):''),ac?{signal:ac.signal,cache:'no-store'}:{cache:'no-store'})).json(); since=Math.max(since,(d.now||0)-60000);
       const ch=(d.orders||[]).filter(x=>x&&x.tk&&x.o&&apply(x.tk,x.o)).map(x=>x.tk); ch.forEach(tk=>subs.forEach(f=>f(tk))); }catch(_){}
     if(tm) clearTimeout(tm); busy=false; }
   // mineFn: the shop passes its own order tokens, so a shopper only ever downloads their own orders
@@ -1037,7 +1038,7 @@ const VCPWA=(function(){
       if(d.type==='open'&&d.url){ const h=new URL(d.url).hash; if(h&&location.hash!==h) location.hash=h; } });
     // Auto-update: each time the app opens or comes back to the front, ask the site for its build number.
     // If it's newer, fetch the new version and reload into it as soon as nobody is mid-checkout.
-    const BUILD='7d30e7ee4a7f'; let newer=false, lastCheck=0;
+    const BUILD='86f73776fdd5'; let newer=false, lastCheck=0;
     const idle=()=>!document.querySelector('.pwa-sheet,#pm:not([hidden]),#modal:not([hidden])')&&!document.body.classList.contains('cartopen')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
     const swap=()=>{ if(!newer) return; if(!idle()) return setTimeout(swap,4000); try{ sessionStorage.setItem('vc-updated',BUILD); }catch(_){} location.reload(); };
     async function checkVer(){ if(BUILD.length!==12||Date.now()-lastCheck<20000) return; lastCheck=Date.now();
@@ -1054,8 +1055,41 @@ const VCPWA=(function(){
       else { const busy=()=>document.body.classList.contains('cartopen')||/^#\/checkout/.test(location.hash)||document.querySelector('.pwa-sheet,#pm:not([hidden]),#gate:not([hidden])')||/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||'');
         const t=setInterval(()=>{ if(!busy()){ clearInterval(t); location.reload(); } },3000); } });   // customer app: pick up a new version without a manual restart
   }
-  window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferred=e; fire(); });
-  window.addEventListener('appinstalled',()=>{ deferred=null; put('vc-installed',Date.now()); fire(); });
+  window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferred=e; fire(); });   // Chrome only offers this while the app is NOT installed
+  window.addEventListener('appinstalled',()=>{ deferred=null; put('vc-installed-'+ROLE,Date.now()); fire(); });
+
+  // --- "already on this phone" ---
+  // iPhone lets people add the same site to the Home Screen again and again (Apple gives sites no way to block it), so we
+  // stop asking: the installed app tells the relay "phone <id> has the app", using a random id kept in a cookie, which
+  // iPhone copies from Safari into the app when it's added. Safari then hides every install offer, and an order placed
+  // later in Safari is handed to the app. Android/Chrome: it reports installed apps itself (getInstalledRelatedApps).
+  const DK='vcd_'+ROLE, CPATH=new URL(BASE,location.href).pathname, SEC=location.protocol==='https:'?';secure':'';
+  function devId(){ const c=document.cookie.split('; ').find(x=>x.startsWith(DK+'=')); let v=c?c.slice(DK.length+1):get(DK,'');
+    if(!/^[\w-]{12,40}$/.test(v)) v=((self.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).replace(/[^\w-]/g,'').slice(0,40);
+    put(DK,v); document.cookie=DK+'='+v+';path='+CPATH+';max-age=34560000;samesite=lax'+SEC; return v; }
+  const DEV=devId(); let has=false;   // has: this phone already has the app
+  const hasLocal=()=>{ const t=get('vc-installed-'+ROLE,0), a=get('vc-app-'+ROLE,null); return (t>Date.now()-45*864e5)||!!(a&&a.app&&a.at>Date.now()-6*36e5); };
+  const relay=(q,body)=>url()?fetch(url()+(body?'':(url().includes('?')?'&':'?')+q),body?{method:'POST',body:JSON.stringify(body)}:{cache:'no-store'}).then(r=>r.json()):Promise.reject();
+  let seenAt=0;
+  function appOpened(){   // in the installed app: say so, and pick up orders that were placed in Safari
+    if(!standalone()||Date.now()-seenAt<30000) return; seenAt=Date.now();
+    relay('',{action:'inst',role:ROLE,dev:DEV}).then(d=>{ if(!d||!d.ok||ROLE!=='shop'||!(d.tks||[]).length) return;
+      const list=get('vcb-orders',[]), known=new Set(list.map(x=>x.token)), fresh=d.tks.filter(x=>x.tk&&!known.has(x.tk));
+      if(!fresh.length) return; fresh.forEach(x=>list.unshift({token:x.tk,no:x.no||'',at:x.at||Date.now()})); list.sort((a,b)=>b.at-a.at); put('vcb-orders',list.slice(0,20));
+      if(typeof VCS!=='undefined'&&VCS.now) VCS.now();
+      const n=fresh.sort((a,b)=>b.at-a.at)[0]; if(Date.now()-n.at<3*36e5&&(!location.hash||location.hash==='#/')) location.hash='#/order/'+n.tk;
+      fire(); }).catch(()=>{}); }
+  function checkHas(){   // in Safari / the browser: does this phone already have the app?
+    if(standalone()) return; has=hasLocal(); if(has) fire();
+    if(navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(a=>{ if(a&&a.length&&!deferred){ has=true; fire(); } }).catch(()=>{});
+    const a=get('vc-app-'+ROLE,null); if(a&&a.at>Date.now()-10*60000) return;
+    relay('inst='+encodeURIComponent(DEV)+'&role='+ROLE).then(d=>{ put('vc-app-'+ROLE,{app:!!(d&&d.app),at:Date.now()}); const h=hasLocal(); if(h!==has){ has=h; fire(); } }).catch(()=>{}); }
+  const hasApp=()=>!standalone()&&!deferred&&has;
+  function handToApp(token,no){   // an order placed in Safari on a phone that has the app: put it in the app too
+    if(!hasApp()||ROLE!=='shop') return; const h=get('vc-handed',{}); if(h[token]) return;
+    relay('',{action:'hand',role:ROLE,dev:DEV,tk:token,no:no||''}).then(d=>{ if(d&&d.ok){ h[token]=Date.now(); const ks=Object.keys(h); if(ks.length>20) delete h[ks[0]]; put('vc-handed',h); } }).catch(()=>{}); }
+  setTimeout(()=>{ appOpened(); checkHas(); },1200);
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ appOpened(); checkHas(); } });
 
   // --- notifications ---
   const b64=s=>{ s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; return Uint8Array.from(atob(s),c=>c.charCodeAt(0)); };
@@ -1077,7 +1111,7 @@ const VCPWA=(function(){
   }
   function state(kind,k){
     if(!url()) return 'off';
-    if(!canPush()) return iOS&&!standalone()?'install':'unsupported';
+    if(!canPush()) return iOS&&!standalone()?(hasApp()?'inapp':'install'):'unsupported';
     if(Notification.permission==='denied') return 'denied';
     if(Notification.permission==='granted'&&get('vc-push',{})[doneKey(kind,k)]) return 'on';
     return 'ask';
@@ -1090,8 +1124,11 @@ const VCPWA=(function(){
   async function auto(kind,k,no){ if(state(kind,k)!=='ask'||Notification.permission!=='granted') return false; try{ await register(kind,k,no); return true; }catch(_){ return false; } }
 
   // --- install ---
-  const installable=()=>!standalone()&&(!!deferred||iOS);
-  async function install(){
+  const installable=()=>!standalone()&&!hasApp()&&(!!deferred||iOS);
+  async function install(again){
+    if(hasApp()&&again!==true){ const app=ROLE==='store'?'VC Orders':'Village Craft';
+      const el=sheet('The app is already on this '+(iPad?'iPad':iOS?'iPhone':matchMedia('(max-width: 820px)').matches?'phone':'device'),'<p class="pwa-lead">Open <b>'+app+'</b> from your Home Screen'+(iOS?'':' (or tap <b>⋮</b>, then <b>Open in '+app+'</b>)')+'. There\'s no need to add it again'+(ROLE==='shop'?', and orders you place here show up in it too.':'.')+'</p><div class="pwa-have"><img src="'+BASE+(ROLE==='store'?'store/':'')+'icon-192.png" alt="" width="64" height="64"><span><b>'+app+'</b><small>Look for this icon on your Home Screen</small></span></div>','<div class="pwa-acts"><button class="pwa-btn" data-pwa="ok">Got it</button><button class="pwa-lnk" data-pwa="again">Deleted it? Add it again</button></div>');
+      el.querySelector('[data-pwa=ok]').addEventListener('click',close); el.querySelector('[data-pwa=again]').addEventListener('click',()=>{ has=false; put('vc-app-'+ROLE,{app:false,at:Date.now()}); install(true); }); return; }
     if(deferred){ const d=deferred; deferred=null; d.prompt(); try{ await d.userChoice; }catch(_){} fire(); return; }
     const el=sheet(ROLE==='store'?'Install the orders app':'Get the Village Craft app', iOS?iosSteps():otherSteps());
     if(iOS){ const a=document.createElement('div'); a.className='pwa-point'+(iPad?' top':''); a.setAttribute('aria-hidden','true'); a.textContent=iPad?'↑':'↓'; el.appendChild(a); }
@@ -1152,11 +1189,12 @@ const VCPWA=(function(){
     if(FINAL.includes(o.status)){ box.innerHTML=''; if(o.status!=='pending_payment'){ const f=get('vc-final',{}); f[token]=Date.now(); const ks=Object.keys(f); if(ks.length>40) delete f[ks[0]]; put('vc-final',f); } return; }
     if(await auto('order',token,o.order_no)&&!document.getElementById('pwaBox')) return;
     const b=document.getElementById('pwaBox'); if(!b) return;
-    const st=state('order',token);
+    const st=state('order',token); handToApp(token,o.order_no);
     const more=deferred?'<button class="pwa-lnk" data-pwa="install">or install the app</button>':'';
     b.innerHTML={
       on:'<div class="pwa-on">🔔 Live updates are on. We\'ll notify this phone at each step.</div>',
       ask:'<div class="pwa-box"><div><b>🔔 Get live updates on this phone</b><span>Like a delivery app: we notify you when the store starts, if an item needs your answer, and when it\'s ready.</span></div><button class="pwa-btn" data-pwa="enable">Turn on updates</button>'+more+'<p class="pwa-err" hidden></p></div>',
+      inapp:'<div class="pwa-box"><div><b>📲 This order is in your Village Craft app</b><span>Open Village Craft from your Home Screen for live updates. No need to add it again.</span></div></div>',
       install:'<div class="pwa-box"><div><b>📲 Get live updates, like a delivery app</b><span>On iPhone, add Village Craft to your Home Screen. Your order comes with it, and the app can send you updates.</span></div><button class="pwa-btn" data-pwa="install">Show me how</button></div>',
       denied:'<div class="pwa-on off">🔕 Notifications are blocked for this site. Allow them in your browser settings to get live updates.</div>'
     }[st]||'';
@@ -1170,7 +1208,13 @@ const VCPWA=(function(){
   function bar(){   // a small "get the app" bar on phones, from the second visit, until dismissed (30 days)
     if(ROLE!=='shop'||standalone()||!matchMedia('(max-width: 820px)').matches) return;
     const v=get('vc-visits',0)+1; put('vc-visits',v);
-    const show=()=>{ if(document.querySelector('.pwa-bar')||!installable()||get('vc-bar-no',0)>Date.now()-14*864e5||/^#\/order\//.test(location.hash)||document.body.classList.contains('cartopen')) return;
+    const show=()=>{ if(!document.querySelector('.pwa-bar')&&hasApp()&&!get('vc-open-no',0)&&!/^#\/order\//.test(location.hash)&&!document.body.classList.contains('cartopen')){   // the phone has the app: point there
+        const el=document.createElement('div'); el.className='pwa-bar'; el.setAttribute('role','region'); el.setAttribute('aria-label','Open the app');
+        el.innerHTML='<img src="'+BASE+'icon-192.png" alt="" width="44" height="44"><span><b>You have the Village Craft app</b><small>Faster, with live pickup alerts</small></span><button class="pwa-btn sm" data-pwa="open">Open app</button><button class="pwa-x" aria-label="Not now">×</button>';
+        el.querySelector('[data-pwa=open]').addEventListener('click',()=>{ el.remove(); install(); });
+        el.querySelector('.pwa-x').addEventListener('click',()=>{ try{ sessionStorage.setItem('vc-open-no','1'); }catch(_){} el.remove(); });
+        try{ if(sessionStorage.getItem('vc-open-no')) return; }catch(_){} document.body.appendChild(el); return; }
+      if(document.querySelector('.pwa-bar')||!installable()||get('vc-bar-no',0)>Date.now()-14*864e5||/^#\/order\//.test(location.hash)||document.body.classList.contains('cartopen')) return;
       const el=document.createElement('div'); el.className='pwa-bar'; el.setAttribute('role','region'); el.setAttribute('aria-label','Get the app');
       el.innerHTML='<img src="'+BASE+'icon-192.png" alt="" width="44" height="44"><span><b>Village Craft app</b><small>Free · order faster · live pickup alerts</small></span><button class="pwa-btn sm" data-pwa="get">'+(deferred?'Install':'Get app')+'</button><button class="pwa-x" aria-label="Not now">×</button>';
       el.querySelector('[data-pwa=get]').addEventListener('click',()=>{ el.remove(); install(); });
@@ -1313,6 +1357,7 @@ const VCPWA=(function(){
     +'.pwa-hl{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#E6F0FF;color:#0A66D8;box-shadow:0 0 0 3px #0A66D8;animation:pwaP 1.4s infinite}'
     +'@keyframes pwaP{50%{box-shadow:0 0 0 6px rgba(10,102,216,.25)}}.pwa-hl svg{width:20px;height:20px}'
     +'.pwa-row-mock{display:flex;flex-direction:column;gap:3px;align-items:center;text-align:center;font-size:11px;line-height:1.15;font-weight:600;background:#F2F2F7;border-radius:9px;padding:6px 8px;box-shadow:0 0 0 3px #0A66D8;max-width:100%;box-sizing:border-box}.pwa-row-mock svg{width:18px;height:18px}'
+    +'.pwa-have{display:flex;align-items:center;gap:14px;background:#F4F1EA;border-radius:16px;padding:14px 16px;margin:14px 0 18px}.pwa-have img{width:64px;height:64px;border-radius:15px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.15)}.pwa-have b{display:block;font-size:17px}.pwa-have small{display:block;color:#6B665D;font-size:14px;margin-top:2px}'
     +'.pwa-point{position:fixed;left:50%;bottom:calc(6px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:201;font-size:38px;font-weight:900;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5);animation:pwaB 1s infinite;pointer-events:none}'
     +'.pwa-point.top{top:4px;bottom:auto;left:auto;right:70px;transform:none}@keyframes pwaB{50%{translate:0 8px}}.pwa-point.top{animation-name:pwaT}@keyframes pwaT{50%{translate:0 -8px}}'
     +'.pwa-sheet:has(.pwa-point:not(.top)) .pwa-card{margin-bottom:54px;border-radius:20px}'
@@ -1322,7 +1367,7 @@ const VCPWA=(function(){
   document.head.appendChild(css);
   const boot=()=>{ footer(); ordersUi(); menu(); bar(); storeUi(); };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
-  return {orderBox,install,installable,state,enable,on:f=>subs.push(f),standalone};
+  return {orderBox,install,installable,state,enable,on:f=>subs.push(f),standalone,hasApp,dev:()=>DEV};
 })();
 
 (function(){

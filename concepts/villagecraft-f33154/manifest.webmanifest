@@ -31,6 +31,19 @@
    "purpose": "maskable"
   }
  ],
+ "related_applications": [
+  {
+   "platform": "webapp",
+   "url": "https://avenzatechnologies.com/concepts/villagecraft-f33154/manifest.webmanifest"
+  }
+ ],
+ "handle_links": "preferred",
+ "launch_handler": {
+  "client_mode": [
+   "navigate-existing",
+   "auto"
+  ]
+ },
  "shortcuts": [
   {
    "name": "Beer & Cider",
