@@ -37,6 +37,7 @@ header .logo .m{width:52px;height:52px;border-radius:13px;font-size:20px}header 
 .hbtns{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.hbtns>*{flex:none;white-space:nowrap}
 @media (max-width:1240px){.hsp{display:none}header .logo{flex:1 1 100%}.hbtns{flex-wrap:nowrap;overflow-x:auto;width:calc(100% + 40px);margin:0 -20px;padding:2px 20px 4px;justify-content:flex-start;scrollbar-width:none}.hbtns::-webkit-scrollbar{display:none}}
 @media (max-width:700px){.hbtns{width:calc(100% + 24px);margin:0 -12px;padding:2px 12px 4px}.hbtns .tg,.hbtns .hb{font-size:14px;padding:8px 12px}}
+.rated{margin:8px 0;font-weight:700;color:#3D3A33;font-size:14.5px}.rated span{color:#D99A1E;font-size:18px;letter-spacing:1px}.rated i{font-style:normal;color:#D9D4CA}
 .ask .mbox{max-width:440px}.ask .mb p{font-size:16px;line-height:1.5;margin:0;color:#333}.ask .mf{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ask .big{padding:0 14px}.ask .no{background:#fff;color:var(--ink);border:1.5px solid var(--line)}.ask .danger{background:#B42318!important;border-color:#B42318!important;color:#fff!important}
 @media (max-width:700px){nav.tabs{flex-wrap:nowrap;scrollbar-width:none;padding:12px 12px 2px}nav.tabs::-webkit-scrollbar{display:none}nav.tabs button{flex:none;padding:9px 14px;font-size:14.5px}}
 @media (max-width:520px){.ht{font-size:18px}header .logo small{font-size:12.5px}}
@@ -384,10 +385,11 @@ const VCPWA=(function(){
     let hb=null, mb=null;
     if(home){ hb=document.createElement('section'); hb.className='pwa-orders'; hb.setAttribute('aria-label','Your orders'); home.insertBefore(hb,home.firstChild); }
     if(mf){ mb=document.createElement('div'); mb.className='pwa-morders'; const top=document.getElementById('mOpen'); top&&top.parentNode===mf.parentNode?top.after(mb):mf.parentNode.insertBefore(mb,mf); }
-    const draw=()=>{ const list=myOrders(), act=list.filter(x=>live(x.st)), past=list.length-act.length;
+    let draw=()=>{ const list=myOrders(), act=list.filter(x=>live(x.st)), past=list.length-act.length;
       if(hb){ hb.hidden=!act.length; hb.innerHTML=act.length?'<div class="pwa-oh"><h2>'+(act.length>1?'Orders in progress':'Your order is in progress')+'</h2>'+(past?'<button type="button" class="pwa-all">My orders</button>':'')+'</div>'+act.slice(0,3).map(orderRow).join(''):''; }
       if(mb){ mb.hidden=!list.length; mb.innerHTML=(act.length?'<div class="pwa-mh">In progress</div>'+act.slice(0,2).map(orderRow).join(''):'')
         +(list.length?'<button type="button" class="pwa-mitem pwa-all"><span>🧾</span>My orders<em>'+list.length+'</em></button>':''); } };
+    const draw0=draw; draw=()=>{ draw0(); setTimeout(thankNext,700); };
     draw(); subs.push(draw);
     window.addEventListener('storage',e=>{ if(e.key==='vcb-demo-orders'||e.key==='vcb-orders') draw(); });
     window.addEventListener('hashchange',draw); setInterval(draw,15000);
@@ -396,6 +398,28 @@ const VCPWA=(function(){
       if(e.target.closest('.pwa-all')){ const x=document.getElementById('mclose'); if(x&&!document.getElementById('mmenu').hidden) x.click(); allOrders(); }
       if(e.target.closest('.pwa-morders .pwa-ord')){ const x=document.getElementById('mclose'); if(x) setTimeout(()=>x.click(),0); }
       if(e.target.closest('.pwa-sheet .pwa-ord')) setTimeout(close,0); }); }
+  // The finish, like a delivery app: once an order is picked up (or cancelled) a thank-you screen appears once,
+  // with "Order again", a quick rating and "Done" back to the home screen. Finished orders then live under My orders.
+  function thankNext(){ if(ROLE!=='shop'||document.querySelector('.pwa-sheet,#pm:not([hidden]),#gate:not([hidden])')||document.body.classList.contains('cartopen')) return;
+    const seen=get('vc-thanks',{}), all=get('vcb-demo-orders',{});
+    const x=myOrders().find(x=>(x.st==='picked_up'||x.st==='cancelled')&&!seen[x.token]&&Date.now()-x.at<864e5); if(!x) return;
+    seen[x.token]=Date.now(); const ks=Object.keys(seen); if(ks.length>60) delete seen[ks[0]]; put('vc-thanks',seen);
+    const o=all[x.token]||{}, first=String((o.customer||{}).name||'').split(' ')[0], done=x.st==='picked_up';
+    const body=done?'<div class="pwa-done"><div class="pwa-tick" aria-hidden="true">✓</div><p class="pwa-dsub">Order '+esc(x.no)+' picked up'+(o.done_at?' at '+new Date(o.done_at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'')+(x.total?' · $'+x.total.toFixed(2):'')+'</p></div>'
+      +'<div class="pwa-rate" role="group" aria-labelledby="rateQ"><p id="rateQ">How was your pickup?</p><div class="pwa-stars">'+[1,2,3,4,5].map(n=>'<button type="button" data-star="'+n+'" aria-label="'+n+' star'+(n>1?'s':'')+'" aria-pressed="false">★</button>').join('')+'</div>'
+      +'<div class="pwa-tags" hidden>'+['Quick pickup','Friendly staff','Great selection','Good substitute'].map(t=>'<button type="button" data-tag="'+t+'" aria-pressed="false">'+t+'</button>').join('')+'</div><p class="pwa-rthx" aria-live="polite"></p></div>'
+      :'<div class="pwa-done"><div class="pwa-tick x" aria-hidden="true">✕</div><p class="pwa-dsub">'+esc(o.cancel_reason||('Order '+x.no+' was cancelled.'))+'</p></div>';
+    const el=sheet(done?(first?'Enjoy, '+first+'!':'Enjoy!'):'Order '+x.no+' cancelled', body,
+      '<div class="pwa-acts"><button class="pwa-btn" data-again>'+(done?'Order again':'Shop again')+'</button><button class="pwa-btn ghost" data-fin>Done</button></div><button class="pwa-lnk pwa-rcpt" data-rcpt>View receipt</button>');
+    el.classList.add('pwa-thanks'); let r={stars:0,tags:[]};
+    const saveR=()=>{ const a=get('vcb-demo-orders',{}); if(!a[x.token]) return; a[x.token].rating={stars:r.stars,tags:r.tags,at:Date.now()}; a[x.token].updated=Date.now(); put('vcb-demo-orders',a); if(typeof VCS!=='undefined') VCS.push(x.token,a[x.token]); };
+    el.addEventListener('click',e=>{ const st=e.target.closest('[data-star]'), tg=e.target.closest('[data-tag]');
+      if(st){ r.stars=+st.dataset.star; el.querySelectorAll('[data-star]').forEach(b=>{ const on=+b.dataset.star<=r.stars; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(+b.dataset.star===r.stars)); });
+        el.querySelector('.pwa-tags').hidden=false; el.querySelector('.pwa-rthx').textContent=r.stars>=4?'Thanks! Anything stand out?':'Thanks for telling us. The store will see this.'; saveR(); }
+      if(tg){ const on=tg.getAttribute('aria-pressed')!=='true'; tg.setAttribute('aria-pressed',String(on)); r.tags=on?r.tags.concat(tg.dataset.tag):r.tags.filter(t=>t!==tg.dataset.tag); saveR(); }
+      if(e.target.closest('[data-fin]')){ close(); location.hash='#/'; }
+      if(e.target.closest('[data-again]')){ close(); location.hash='#/'; if(done&&window.VCSHOP) setTimeout(()=>window.VCSHOP.reorder(x.token),60); }
+      if(e.target.closest('[data-rcpt]')){ close(); location.hash='#/order/'+x.token; } }); }
   function allOrders(){ const list=myOrders(), act=list.filter(x=>live(x.st)), past=list.filter(x=>!live(x.st));
     sheet('My orders',(act.length?'<div class="pwa-mh">In progress</div>'+act.map(orderRow).join(''):'')+(past.length?'<div class="pwa-mh">Past orders</div>'+past.map(orderRow).join(''):'')+(list.length?'':'<p class="pwa-lead">No orders yet.</p>')+'<p class="pwa-fine">Orders from the last 30 days on this phone.</p>'); }
   function footer(){ const f=document.querySelector('footer.site'); if(!f||ROLE!=='shop') return;
@@ -448,6 +472,14 @@ const VCPWA=(function(){
     +'@keyframes pwaU{from{transform:translateY(20px);opacity:0}}.pwa-bar img{border-radius:9px}.pwa-bar span{flex:1;line-height:1.2}.pwa-bar b{display:block;font-size:15px}.pwa-bar small{font-size:12.5px;color:#56605B}'
     +'.pwa-bar .pwa-x{position:static;width:36px;height:36px;font-size:20px}body:has(.pwa-bar) .orderpill{display:none!important}'
     +'.pwa-foot .pwa-lnk{color:inherit}'
+    +'.pwa-thanks .pwa-card{text-align:center}.pwa-thanks .pwa-card h2{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:28px;margin-top:4px}.pwa-done{margin:-4px 0 14px}'
+    +'.pwa-tick{width:64px;height:64px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font-size:30px;font-weight:800;color:#fff;background:linear-gradient(155deg,#2E7D55,#1B4332);box-shadow:0 8px 22px -8px rgba(27,67,50,.6);animation:pwaPop .45s cubic-bezier(.2,1.4,.4,1)}.pwa-tick.x{background:#8A938E}'
+    +'@keyframes pwaPop{from{transform:scale(.4);opacity:0}}@media (prefers-reduced-motion:reduce){.pwa-tick{animation:none}}.pwa-dsub{color:#56605B;font-size:15px;margin:0}'
+    +'.pwa-rate{background:#F6F4EF;border-radius:16px;padding:14px 12px;margin:0 0 16px}.pwa-rate p{margin:0;font-weight:700;font-size:15.5px}.pwa-stars{display:flex;justify-content:center;gap:4px;margin:6px 0 2px}'
+    +'.pwa-stars button{width:48px;height:48px;border:0;background:none;font-size:34px;line-height:1;color:#CFC8BA;cursor:pointer;border-radius:10px}.pwa-stars button.on{color:#E2A93B}.pwa-stars button:focus-visible{outline:3px solid #1B4332}'
+    +'.pwa-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 0 4px}.pwa-tags button{min-height:40px;border:1.5px solid #D9D4CA;background:#fff;border-radius:999px;padding:0 14px;font:inherit;font-size:14px;font-weight:600;color:#2B2A27;cursor:pointer}'
+    +'.pwa-tags button[aria-pressed=true]{background:#1B4332;border-color:#1B4332;color:#fff}.pwa-rthx{font-weight:500!important;font-size:14px!important;color:#56605B;min-height:1em;margin-top:6px!important}'
+    +'.pwa-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pwa-btn.ghost{background:#fff;color:#1B4332;box-shadow:inset 0 0 0 1.5px #CFC8BA}.pwa-rcpt{display:block;margin:12px auto 0;background:none;border:0;font:inherit;font-weight:700;color:#1B4332;text-decoration:underline;min-height:44px;cursor:pointer}'
     +'.pwa-orders{margin:14px auto 6px;max-width:1180px;padding:0 16px}.pwa-orders[hidden],.pwa-morders[hidden]{display:none}.pwa-oh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.pwa-oh h2{font-size:18px;margin:0;font-weight:800}'
     +'.pwa-all{margin-left:auto;background:none;border:0;color:#1B4332;font:inherit;font-weight:800;font-size:14.5px;text-decoration:underline;cursor:pointer;padding:6px 0}'
     +'.pwa-ord{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"no st i" "sm sm i";column-gap:10px;row-gap:3px;align-items:center;text-decoration:none;color:#14221B;background:#fff;border:1.5px solid #E4E0D6;border-radius:14px;padding:12px 14px;margin:0 0 8px;min-height:44px}'
@@ -557,6 +589,7 @@ function card(t,o,s){
   if(due>0) h+='<div class="duebox'+(atCounter(o)?' cnt':'')+'">'+(atCounter(o)?'<b>💵 Not paid yet: customer pays '+money(due)+' at the counter.</b> Take cash or card before handing over the order.':'<b>🔴 Customer still owes '+money(due)+' for the substitute.</b> They can pay it on their order page, or take it at the counter before handing over the order.')
     +'<span class="dueacts"><button data-act="collect" data-m="cash" data-t="'+t+'">Collected '+money(due)+' in cash</button><button data-act="collect" data-m="card" data-t="'+t+'">Collected by card</button></span></div>';
   if(refund>0) h+='<div class="ref">↩ Refund '+money(refund)+' to the customer\'s card'+(s==='picked_up'||s==='cancelled'?' · sent':' · sent automatically')+'. They see it within 7 business days.</div>';
+  if(o.rating&&o.rating.stars) h+='<div class="rated" aria-label="Customer rating '+o.rating.stars+' of 5"><span>'+'★'.repeat(o.rating.stars)+'<i>'+'★'.repeat(5-o.rating.stars)+'</i></span>'+(o.rating.tags&&o.rating.tags.length?' · '+esc(o.rating.tags.join(' · ')):'')+'</div>';
   const last=(o.texts||[]).slice(-1)[0]; if(last) h+='<div class="txt"><b>Text sent to customer · '+tm(last.at)+'</b>'+esc(last.msg)+'</div>';
   h+='<div class="fa">';
   if(s==='received') h+='<button class="big gold" data-act="accept" data-t="'+t+'">Accept and start picking</button><button class="lnk" data-act="cancel" data-t="'+t+'">Can\'t fill this order? Cancel and refund</button>';
