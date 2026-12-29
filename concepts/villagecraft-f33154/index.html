@@ -741,6 +741,8 @@ footer.site div > a{display:inline-flex;align-items:center;min-height:28px;paddi
   .perks>div{padding:7px 12px 7px 9px!important}.perks b{font-size:13px!important;white-space:nowrap}.perks small{display:none!important}
 }
 
+.pxnote{background:#FFF6DF;border:1px solid #F0D58C;color:#5C4400;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14.5px;font-weight:600}
+
 </style>
 </head>
 <body data-page="home">
@@ -999,7 +1001,7 @@ const VCPWA=(function(){
       if(d.type==='open'&&d.url){ const h=new URL(d.url).hash; if(h&&location.hash!==h) location.hash=h; } });
     // Auto-update: each time the app opens or comes back to the front, ask the site for its build number.
     // If it's newer, fetch the new version and reload into it as soon as nobody is mid-checkout.
-    const BUILD='a106b65e93c0'; let newer=false, lastCheck=0;
+    const BUILD='97bb41292cc3'; let newer=false, lastCheck=0;
     const idle=()=>!document.querySelector('.pwa-sheet,#pm:not([hidden]),#modal:not([hidden])')&&!document.body.classList.contains('cartopen')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
     const swap=()=>{ if(!newer) return; if(!idle()) return setTimeout(swap,4000); try{ sessionStorage.setItem('vc-updated',BUILD); }catch(_){} location.reload(); };
     async function checkVer(){ if(BUILD.length!==12||Date.now()-lastCheck<20000) return; lastCheck=Date.now();
@@ -1646,9 +1648,11 @@ const VCPWA=(function(){
       const z=p.sizes.find(z=>z.size===sz); if(z){ z.price=v; z.real=true; } else p.sizes.push({size:sz,price:v,real:true,added:true}); });
     PXAPP=Object.assign({},m||{}); }
   let PXAPP={}; try{ applyPx(JSON.parse(localStorage.getItem('vc-prices')||'{}')); }catch(_){}
-  function loadPx(){ if(typeof VCS==='undefined'||!VCS.url) return; fetch(VCS.url+(VCS.url.includes('?')?'&':'?')+'prices=1&store='+encodeURIComponent('Village Craft Beer')).then(r=>r.json()).then(d=>{ const m=d&&d.prices||{};
-      if(JSON.stringify(m)===JSON.stringify(PXAPP)) return; applyPx(m); try{ localStorage.setItem('vc-prices',JSON.stringify(m)); }catch(_){}
-      refreshCart(); if(pm.hidden&&$('#cart').hidden&&!['order'].includes(document.body.dataset.page)) route(); }).catch(()=>{}); }
+  function loadPx(quiet){ if(typeof VCS==='undefined'||!VCS.url) return Promise.resolve([]); const before=Object.keys(cart).map(k=>{ const [id,s]=k.split('|'); return [k,byId[id]&&byId[id].sizes[+s]&&byId[id].sizes[+s].price]; });
+    return Promise.race([fetch(VCS.url+(VCS.url.includes('?')?'&':'?')+'prices=1&store='+encodeURIComponent('Village Craft Beer')).then(r=>r.json()),new Promise(r=>setTimeout(()=>r(null),4000))]).then(d=>{ if(!d) return []; const m=d.prices||{};
+      if(JSON.stringify(m)===JSON.stringify(PXAPP)) return []; applyPx(m); try{ localStorage.setItem('vc-prices',JSON.stringify(m)); }catch(_){}
+      const changed=before.filter(([k,v])=>{ const [id,s]=k.split('|'), z=byId[id]&&byId[id].sizes[+s]; return z&&z.price!==v; }).map(([k,v])=>{ const [id,s]=k.split('|'); return {name:byId[id].name,was:v,now:byId[id].sizes[+s].price}; });
+      refreshCart(); if(!quiet&&pm.hidden&&$('#cart').hidden&&!['order'].includes(document.body.dataset.page)) route(); return changed; }).catch(()=>[]); }
   setTimeout(loadPx,1200); setInterval(loadPx,90000); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') loadPx(); });
   function openP(id){
     if(!DET.done&&byId[id]){ const b=document.querySelector('.card[data-p="'+id+'"]'); if(b) b.setAttribute('aria-busy','true'); DET.then(()=>{ if(b) b.removeAttribute('aria-busy'); openP(id); }); return; }
@@ -1736,7 +1740,7 @@ const VCPWA=(function(){
     if(lines.some(([k])=>byId[k.split('|')[0]].age)) $('#cartBody').insertAdjacentHTML('beforeend','<p class="sub" style="margin:14px 0 0;font-size:13.5px">🪪 Your order has 21+ items. Bring a valid photo ID; we check it at pickup.</p>');
   }
   function openCart(){ if(!pm.hidden) closeP(); renderCart(); document.body.classList.add('cartopen'); $('#cart').hidden=false; document.body.style.overflow='hidden'; document.body.classList.add('locked'); }
-  function closeCart(){ view='cart'; document.body.classList.remove('cartopen'); $('#cart').hidden=true; if(pm.hidden){ document.body.style.overflow=''; document.body.classList.remove('locked'); } }
+  function closeCart(){ PXNOTE=''; view='cart'; document.body.classList.remove('cartopen'); $('#cart').hidden=true; if(pm.hidden){ document.body.style.overflow=''; document.body.classList.remove('locked'); } }
   $('#cartBtn').addEventListener('click',openCart);
   $('#orderPill').addEventListener('click',()=>{ if(Object.keys(cart).length) openCart(); else { if(!pm.hidden) closeP(); location.hash='#/c/all'; } });
   // Hamburger menu
@@ -1841,13 +1845,15 @@ const VCPWA=(function(){
     if(!Object.keys(cart).length){ view='cart'; return renderCart(); }
     view='checkout'; ck={loading:true}; renderCheckout();
     try{
+      const pxc=await loadPx(true); PXNOTE=pxc.length?'<div class="pxnote" role="status">🏷️ The store just updated '+(pxc.length>1?'some prices':'a price')+': '+pxc.map(x=>esc(x.name)+' is now '+money(x.now)+(x.was!=null?' (was '+money(x.was)+')':'')).join(', ')+'. Your total below is up to date.</div>':'';
       const items=await cartItems(); const [st,q]=await Promise.all([api.status(),api.quote(items)]);
       ck={items,q,st}; 
     }catch(e){ ck={err:e.message}; }
     if(view==='checkout') renderCheckout();
   }
+  let PXNOTE='';
   function renderCheckout(){
-    $('#cartFoot').hidden=false;
+    $('#cartFoot').hidden=false; if(PXNOTE&&ck&&!ck.loading) setTimeout(()=>{ if(PXNOTE&&!document.querySelector('#cartBody .pxnote')) $('#cartBody').insertAdjacentHTML('afterbegin',PXNOTE); },0);
     if(!ck||ck.loading){ $('#cartBody').innerHTML='<div class="done"><b>Checking prices and stock…</b></div>'; $('#cartFoot').innerHTML=''; return; }
     if(ck.err&&!ck.q){ $('#cartBody').innerHTML='<div class="done"><b>'+esc(ck.err)+'</b></div>'; $('#cartFoot').innerHTML='<button class="addbig" data-checkout>Try again</button><button class="linkbtn" data-back>← Back to cart</button>'; return; }
     const q=ck.q, st=ck.st||{}, byPid={}; ck.items.forEach(i=>byPid[i.product_id]=i.k);

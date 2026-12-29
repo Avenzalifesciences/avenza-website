@@ -38,6 +38,7 @@ header .logo .m{width:52px;height:52px;border-radius:13px;font-size:20px}header 
 @media (max-width:1240px){.hsp{display:none}header .logo{flex:1 1 100%}.hbtns{flex-wrap:nowrap;overflow-x:auto;width:calc(100% + 40px);margin:0 -20px;padding:2px 20px 4px;justify-content:flex-start;scrollbar-width:none}.hbtns::-webkit-scrollbar{display:none}}
 @media (max-width:700px){.hbtns{width:calc(100% + 24px);margin:0 -12px;padding:2px 12px 4px}.hbtns .tg,.hbtns .hb{font-size:14px;padding:8px 12px}}
 .rated{margin:8px 0;font-weight:700;color:#3D3A33;font-size:14.5px}.rated span{color:#D99A1E;font-size:18px;letter-spacing:1px}.rated i{font-style:normal;color:#D9D4CA}
+.pxflag{display:block;margin-top:4px;color:#8A5A00;font-weight:700}
 .chg{display:inline-block;margin-top:6px;background:none;border:1.5px solid var(--line);border-radius:999px;padding:7px 12px;font:700 13.5px var(--sans);color:#1B4332;cursor:pointer;min-height:36px}
 .pxhelp{color:#555;margin:0 0 10px}.pxq{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:10px}
 .pxl{display:grid;gap:10px;max-height:60vh;overflow:auto}.pxp{display:flex;gap:12px;border:1px solid var(--line);border-radius:14px;padding:10px}.pxp>img{width:56px;height:56px;object-fit:contain;background:#F6F4EF;border-radius:10px;flex:none}
@@ -247,7 +248,7 @@ const VCPWA=(function(){
       if(d.type==='open'&&d.url){ const h=new URL(d.url).hash; if(h&&location.hash!==h) location.hash=h; } });
     // Auto-update: each time the app opens or comes back to the front, ask the site for its build number.
     // If it's newer, fetch the new version and reload into it as soon as nobody is mid-checkout.
-    const BUILD='a106b65e93c0'; let newer=false, lastCheck=0;
+    const BUILD='97bb41292cc3'; let newer=false, lastCheck=0;
     const idle=()=>!document.querySelector('.pwa-sheet,#pm:not([hidden]),#modal:not([hidden])')&&!document.body.classList.contains('cartopen')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
     const swap=()=>{ if(!newer) return; if(!idle()) return setTimeout(swap,4000); try{ sessionStorage.setItem('vc-updated',BUILD); }catch(_){} location.reload(); };
     async function checkVer(){ if(BUILD.length!==12||Date.now()-lastCheck<20000) return; lastCheck=Date.now();
@@ -601,7 +602,7 @@ function itemRow(t,o,i,k,s){
   let cls='it'+(i.picked?' done':'')+(i.qty===0?' gone':''), acts='';
   if(s==='picking'&&i.qty>0&&!(sb&&sb.status==='offered'))
     acts='<span class="acts">'+(i.picked?'':'<button class="oos" data-oos="'+t+'|'+k+'">'+(o.subs==='refund'?'Out of stock':'Suggest substitute')+'</button>')+'<button class="pk'+(i.picked?' on':'')+'" data-pick="'+t+'|'+k+'" aria-label="Picked">✓</button></span>';
-  let h='<div class="'+cls+'">'+img+'<div class="n"><span class="q">'+(i.ordered||i.qty)+'×</span>'+esc(i.name)+'<small>'+money(i.unit_price)+' each'+(i.size?' · '+esc(i.size):'')+(i.was_price!=null&&i.was_price!==i.unit_price?' <s>'+money(i.was_price)+'</s>':'')+(i.age_restricted?' · 21+':'')+'</small>'+((s==='received'||s==='picking')&&i.qty>0&&!sb&&!i.picked?'<button class="chg" data-chg="'+t+'|'+k+'">Change price / size</button>':'')+'</div>'+acts;
+  let h='<div class="'+cls+'">'+img+'<div class="n"><span class="q">'+(i.ordered||i.qty)+'×</span>'+esc(i.name)+'<small>'+money(i.unit_price)+' each'+(i.size?' · '+esc(i.size):'')+(i.was_price!=null&&i.was_price!==i.unit_price?' <s>'+money(i.was_price)+'</s>':'')+(i.age_restricted?' · 21+':'')+(()=>{ if(i.price_at||!(s==='received'||s==='picking')) return ''; const p=C.find(x=>x.id===i.pid); if(!p) return ''; const z=(p.sizes||[]).find(z=>z[0]===i.size)||(p.sizes||[])[0]; return z&&z[1]!=null&&Math.abs(z[1]-i.unit_price)>0.004?'<span class="pxflag">Online price is now '+money(z[1])+'. Ordered at '+money(i.unit_price)+'</span>':''; })()+'</small>'+((s==='received'||s==='picking')&&i.qty>0&&!sb&&!i.picked?'<button class="chg" data-chg="'+t+'|'+k+'">Change price / size</button>':'')+'</div>'+acts;
   if(sb) h+='<div class="sb '+(sb.status==='offered'?'wait':sb.status==='declined'?'no':'')+'">'+(sb.status==='offered'?'⏳ Substitute offered, waiting for the customer: ':sb.status==='accepted'?'✓ Customer accepted substitute: ':'✗ Customer declined, item refunded: ')+'<b>'+esc(sb.name)+' × '+sb.qty+'</b>'+(sb.status!=='declined'?' · '+money(sb.unit_price)+' each'+(sb.orig&&sb.unit_price>sb.orig?' (+'+money((sb.unit_price-sb.orig)*sb.qty)+' more, customer pays the difference)':sb.orig&&sb.unit_price<sb.orig?' ('+money((sb.orig-sb.unit_price)*sb.qty)+' back to their card)':''):'')+(sb.status==='accepted'&&s==='picking'?' · pick this instead':'')+'</div>';
   else if(i.missing) h+='<div class="sb no">Out of stock · removed and refunded</div>';
   return h+'</div>';
