@@ -1,7 +1,7 @@
 // Village Craft app worker (built by build_shop.py): instant repeat loads, works on a weak signal, and shows order notifications.
 // Pages: served from the cache straight away and refreshed in the background; every new deploy changes VERSION, so phones
 // fetch the new pages once and use them from the next open. Product photos: cached on first view. Orders always go to the network.
-const VERSION='ea2d10ef38ae', SHELL='vc-shell-'+VERSION, IMG='vc-img-1', FONTS='vc-fonts-1', MAX_IMG=600;
+const VERSION='71805c8411c7', SHELL='vc-shell-'+VERSION, IMG='vc-img-1', FONTS='vc-fonts-1', MAX_IMG=600;
 const PRE=['./','./manifest.webmanifest','./icon-192.png','./badge-96.png','./img/s/hero.webp','./img/s/hero-m.webp'];
 const SCOPE=new URL(self.registration.scope);
 

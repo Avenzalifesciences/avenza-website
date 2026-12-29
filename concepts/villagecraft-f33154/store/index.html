@@ -52,6 +52,18 @@ header .logo .m{width:52px;height:52px;border-radius:13px;font-size:20px}header 
 .undobar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;display:flex;align-items:center;gap:12px;background:#1F1E1B;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:calc(100% - 24px);font-weight:600;font-size:14.5px}
 .undobar button{border:0;background:#E2A93B;color:#1F1E1B;border-radius:999px;font:800 14px var(--sans);padding:0 14px;min-height:38px;cursor:pointer}.undobar [data-undox]{background:none;color:#fff;font-size:20px;padding:0 6px}
 @media (max-width:640px){.pxtop{flex-direction:column;gap:0}.pxbulkb{width:100%}}
+/* Price impact */
+.iimp{display:grid;gap:12px}.iimp>.isub{margin:0}
+.igc{border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:10px;background:#FCFBF8}
+.igc header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}.igc header b{font-size:16px}.igc header small{display:block;color:#6B665D;font-size:12.5px;margin-top:2px}
+.ipct{font-weight:800;color:#1F1E1B}.iverd{border-radius:999px;padding:6px 12px;font-weight:800;font-size:13.5px;white-space:nowrap;border:1.5px solid}
+.igc.good .iverd{background:#E8F3EC;border-color:#9CC5AE;color:#14532D}.igc.bad .iverd{background:#FDF0E7;border-color:#E9B48F;color:#8A3B12}.igc.even .iverd{background:#F1F0EC;border-color:#D6D2C8;color:#3D3A33}.igc.wait .iverd{background:#F6F4EF;border-color:#E3DED3;color:#5E5A52}
+.iba{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.iba div{background:#fff;border:1px solid #EEEAE1;border-radius:12px;padding:9px 11px}.iba span{display:block;font-size:12px;color:#5E5A52;font-weight:600}.iba b{display:block;font-size:16px;margin:2px 0}.iba em{font-style:normal;font-size:12.5px;font-weight:800;color:#3D3A33}
+.iwhy{margin:0;font-size:14.5px;line-height:1.45;color:#2B2A27}
+.ibx{display:flex;align-items:flex-end;gap:2px;height:64px}.ibx span{flex:1;height:100%;display:flex;align-items:flex-end;position:relative}.ibx i{display:block;width:100%;border-radius:3px 3px 0 0}.ibx .b i{background:#C9C3B6}.ibx .a i{background:#1B4332}.ibx .cut{margin-left:6px}.ibx .cut::before{content:'';position:absolute;left:-5px;top:0;bottom:0;border-left:2px dashed #8A8478}
+.ilg{display:flex;gap:14px;font-size:12px;color:#5E5A52;font-weight:600}.ilg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}.ilg .b{background:#C9C3B6}.ilg .a{background:#1B4332}
+.igc details summary{cursor:pointer;font-weight:700;font-size:13.5px;color:#1B4332;min-height:32px;display:flex;align-items:center}
+@media (max-width:640px){.iba{grid-template-columns:1fr 1fr}.iba div:last-child{grid-column:1/-1}}
 /* Insights */
 .ins{display:grid;gap:14px;padding-bottom:max(24px,env(safe-area-inset-bottom))}.mbox:has(#ins) .mb{overflow:auto}
 .itop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
@@ -81,9 +93,9 @@ header .logo .m{width:52px;height:52px;border-radius:13px;font-size:20px}header 
 /* Prices: a full page, not a small window */
 .modal:has(#pxl,#ins){padding:0;place-items:stretch;background:var(--bg,#F4F1EA)}
 .mbox:has(#pxl,#ins){max-width:none!important;width:100%!important;height:100%;max-height:none!important;border-radius:0!important}
-.mbox:has(#pxl,#ins) header{position:sticky;top:0;z-index:2;background:#1B4332;color:#fff;padding:14px max(18px,env(safe-area-inset-left)) 14px 18px;padding-top:max(14px,env(safe-area-inset-top))}
-.mbox:has(#pxl,#ins) header h2{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:24px;color:#fff;margin:0}
-.mbox:has(#pxl,#ins) header .x{background:rgba(255,255,255,.14);color:#fff;font-size:15px;font-weight:800;border-radius:999px;padding:0 16px;width:auto;min-height:42px}
+.mbox:has(#pxl,#ins)>header{position:sticky;top:0;z-index:2;background:#1B4332;color:#fff;padding:14px max(18px,env(safe-area-inset-left)) 14px 18px;padding-top:max(14px,env(safe-area-inset-top))}
+.mbox:has(#pxl,#ins)>header h2{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:24px;color:#fff;margin:0}
+.mbox:has(#pxl,#ins)>header .x{background:rgba(255,255,255,.14);color:#fff;font-size:15px;font-weight:800;border-radius:999px;padding:0 16px;width:auto;min-height:42px}
 .mbox:has(#pxl,#ins) .mb{flex:1;display:flex;flex-direction:column;padding:14px max(18px,calc((100% - 1240px)/2));min-height:0}
 .mbox:has(#pxl,#ins) .pxl{flex:1;max-height:none;min-height:0;align-content:start;padding-bottom:max(18px,env(safe-area-inset-bottom))}
 .mbox:has(#pxl,#ins) .mf{display:none}
@@ -300,7 +312,7 @@ const VCPWA=(function(){
       if(d.type==='open'&&d.url){ const h=new URL(d.url).hash; if(h&&location.hash!==h) location.hash=h; } });
     // Auto-update: each time the app opens or comes back to the front, ask the site for its build number.
     // If it's newer, fetch the new version and reload into it as soon as nobody is mid-checkout.
-    const BUILD='ea2d10ef38ae'; let newer=false, lastCheck=0;
+    const BUILD='71805c8411c7'; let newer=false, lastCheck=0;
     const idle=()=>!document.querySelector('.pwa-sheet,#pm:not([hidden]),#modal:not([hidden])')&&!document.body.classList.contains('cartopen')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
     const swap=()=>{ if(!newer) return; if(!idle()) return setTimeout(swap,4000); try{ sessionStorage.setItem('vc-updated',BUILD); }catch(_){} location.reload(); };
     async function checkVer(){ if(BUILD.length!==12||Date.now()-lastCheck<20000) return; lastCheck=Date.now();
@@ -750,7 +762,8 @@ function applyPxC(){ C.forEach((p,i)=>{ p.sizes=ORIGC[i].sizes.map(z=>z.slice())
 applyPxC();
 function loadPx(){ if(!VCS.url) return Promise.resolve(); return fetch(VCS.url+(VCS.url.includes('?')?'&':'?')+'prices=1&store='+encodeURIComponent(STORE)).then(r=>r.json()).then(d=>{ if(d&&d.prices){ PXM=d.prices; put('vcb-prices',PXM); applyPxC(); } }).catch(()=>{}); }
 loadPx(); setInterval(loadPx,120000);
-function savePx(id,size,price){ const k=id+'|'+size; if(price==='') delete PXM[k]; else PXM[k]=price; put('vcb-prices',PXM); applyPxC();
+function pxLog(list){ const L=get('vcb-px-log',[]).concat(list.map(x=>Object.assign({t:Date.now()},x))).slice(-600); put('vcb-px-log',L); }
+function savePx(id,size,price){ const k=id+'|'+size; { const c=C.find(p=>p.id===id), z=c&&c.sizes.find(y=>y[0]===size); const o=(ORIGC.find(p=>p.id===id)||{sizes:[]}).sizes.find(y=>y[0]===size), nv=price===''?(o&&o[1]):+price; if(z&&z[1]!=null&&nv!=null&&Math.abs(nv-z[1])>=0.005) pxLog([{id,was:+z[1],now:+nv}]); } if(price==='') delete PXM[k]; else PXM[k]=price; put('vcb-prices',PXM); applyPxC();
   if(!VCS.url) return Promise.resolve(true);
   return fetch(VCS.url,{method:'POST',body:JSON.stringify({action:'price',store:STORE,id,size,price})}).then(r=>r.json()).then(d=>{ if(d&&d.prices){ PXM=d.prices; put('vcb-prices',PXM); applyPxC(); } return !!(d&&d.ok); }).catch(()=>false); }
 // Prices by department and category, same as the shop; search works across everything
@@ -789,9 +802,11 @@ function insSample(){ let x=7; const rnd=()=>(x=(x*16807)%2147483647)/2147483647
   const baskets=[[['Cigarettes',1],['Lighters',.55],['Gum & Mints',.25],['Water',.2]],[['Craft IPA',1],['Chips',.6],['Meat Snacks',.25]],[['Domestic',1],['Chips',.5],['Nuts & Seeds',.3]],[['Energy Drinks',1],['Bars',.45],['Nuts & Seeds',.2]],
     [['Nicotine pouches',1],['Energy Drinks',.35],['Gum & Mints',.3]],[['Soda',1],['Chips',.55],['Candy',.35]],[['Hard Seltzer',1],['Chips',.4],['Candy',.2]],[['Coffee Drinks',1],['Cookies',.4],['Bars',.3]],[['Water',1],['Bars',.4]],[['Import Lager',1],['Chips',.55],['Pretzels',.2]]];
   const hw=[0,0,0,0,0,0,.2,.6,1,1.1,1,1.2,1.6,1.4,1.1,1.2,1.6,2.2,2.6,2.4,2,1.6,1.1,.5];
+  const CH=[{cat:'Cigarettes',t:now-12*864e5,m:1.1,keep:.97},{cat:'Chips',t:now-10*864e5,m:.9,more:.45},{cat:'Energy Drinks',t:now-8*864e5,m:1.15,keep:.5}]; INS.slog=[];
+  CH.forEach(c=>by(c.cat).forEach(p=>INS.slog.push({id:p.id,was:p.price,now:r9(p.price*c.m,c.m>1),t:c.t,bulk:1})));
   for(let d=0;d<30;d++){ const day=new Date(now-d*864e5), dow=day.getDay(), n=Math.round((dow===5||dow===6?22:dow===0?15:12)*(0.8+rnd()*.5));
     for(let k=0;k<n;k++){ let h=0, r=rnd()*hw.reduce((a,b)=>a+b,0); while(r>hw[h]){ r-=hw[h]; h++; } const t=new Date(day); t.setHours(h,Math.floor(rnd()*60),0,0); if(t>now) continue;
-      const bk=pick(baskets), items=[]; bk.forEach(([c,pr])=>{ if(rnd()<pr){ const ps=by(c); if(!ps.length) return; const p=ps[Math.floor(Math.pow(rnd(),1.8)*ps.length)]; items.push({pid:p.id,name:p.name,qty:rnd()<.8?1:2,ordered:1,unit_price:p.price,dept:p.dept}); } });
+      const bk=pick(baskets), items=[]; bk.forEach(([c,pr])=>{ if(rnd()<pr){ const ps=by(c); if(!ps.length) return; const p=ps[Math.floor(Math.pow(rnd(),1.8)*ps.length)], ch=CH.find(x=>x.cat===c&&+t>=x.t); if(ch&&ch.keep&&rnd()>ch.keep) return; items.push({pid:p.id,name:p.name,qty:rnd()<(ch&&ch.more?.8-ch.more:.8)?1:2,ordered:1,unit_price:ch?r9(p.price*ch.m,ch.m>1):p.price,dept:p.dept}); } });
       if(!items.length) continue; if(rnd()<.06){ const it=items[0]; if(rnd()<.6){ const alt=by(insCat(it.pid).cat||'')[0]; if(alt) it.sub={id:alt.id,name:alt.name,qty:it.qty,unit_price:alt.price,status:rnd()<.75?'accepted':'declined'}; } else { it.missing=true; it.qty=0; } }
       const cn=pick(names), canc=rnd()<.04, acc=+t+60e3*(1+rnd()*4), rdy=acc+60e3*(3+rnd()*9), dn=rdy+60e3*(2+rnd()*25);
       out['s'+d+'-'+k]={order_no:'S-'+(d*100+k),created:+t,customer:{name:cn,phone:'•••-•••-'+(1000+Math.floor(rnd()*40))},items,pay_at:rnd()<.35?'counter':'online',paid_at:+t,status:canc?'cancelled':d===0&&rnd()<.3?'ready':'picked_up',cancelled:canc,accepted_at:acc,ready_at:rdy,done_at:dn,
@@ -800,9 +815,49 @@ function insSample(){ let x=7; const rnd=()=>(x=(x*16807)%2147483647)/2147483647
 async function insLoad(){ const local=orders(); let all=Object.assign({},local);
   if(VCS.url){ try{ const d=await (await fetch(VCS.url+(VCS.url.includes('?')?'&':'?')+'since='+(Date.now()-90*864e5))).json(); (d.orders||[]).forEach(x=>{ if(x&&x.tk&&x.o&&!all[x.tk]) all[x.tk]=x.o; }); }catch(_){} }
   INS.all=all; }
+// ===== Price impact: for each price change, compare the same number of days before and after =====
+function insImpact(src,log){ const live=Object.values(src).filter(o=>o&&o.created&&!(o.cancelled||o.status==='cancelled')&&(o.paid_at||o.pay_at==='counter'||o.status!=='pending_payment'));
+  if(!live.length) return []; const ots=live.map(o=>o.created).sort((a,b)=>a-b), first=ots[0], now=Date.now(), byP={}, byK={};
+  live.forEach(o=>(o.items||[]).forEach(i=>{ if(!(+i.qty>0)||i.sub||i.was_price!=null||i.missing||!i.pid) return; const x={t:o.created,p:+(+i.unit_price).toFixed(2),q:+i.qty};
+    (byP[i.pid]=byP[i.pid]||[]).push(x); const k=i.pid+'|'+(String(i.product_id||'').split('|')[1]||'0'); (byK[k]=byK[k]||[]).push(x); }));
+  Object.values(byP).concat(Object.values(byK)).forEach(L=>L.sort((a,b)=>a.t-b.t));
+  const cnt=(a,b)=>{ let n=0; for(const t of ots){ if(t>=b) break; if(t>=a) n++; } return n; };
+  // 1) changes the store screen logged (exact time; every product counted, also ones that stopped selling)
+  const lg=(log||[]).filter(x=>x&&x.id&&x.t&&Math.abs(+x.now-+x.was)>=0.005).sort((a,b)=>a.t-b.t), pts=[], seen={};
+  lg.forEach(x=>{ const k=x.id+'@'+Math.round(x.t/6e4); if(seen[k]) return; seen[k]=1; pts.push({pid:x.id,T:x.t,was:+x.was,now:+x.now,L:byP[x.id]||[]}); });
+  // 2) changes seen only in orders (made on another tablet): the price paid changed between two orders
+  Object.entries(byK).forEach(([k,L])=>{ const pid=k.split('|')[0]; for(let j=1;j<L.length;j++) if(Math.abs(L[j].p-L[j-1].p)>=0.01&&!lg.some(x=>x.id===pid&&x.t>L[j-1].t-36e5&&x.t<=L[j].t+36e5)) pts.push({pid,T:L[j].t,was:L[j-1].p,now:L[j].p,L}); });
+  const out=[]; pts.forEach(c=>{ const nxt=pts.filter(y=>y.pid===c.pid&&y.T>c.T).map(y=>y.T), end=Math.min(now,...nxt);
+    if(nxt.length&&end-c.T<36e5) return;   // changed and changed back within the hour: a correction or a test, not a price change
+    const W=Math.max(0,Math.min(14*864e5,c.T-first,end-c.T));
+    const nd=W>=864e5?Math.round(W/864e5):0, days=Array(nd*2).fill(0); let ub=0,ua=0,rb=0,ra=0;
+    c.L.forEach(x=>{ if(x.t>=c.T-W&&x.t<c.T){ ub+=x.q; rb+=x.q*x.p; } else if(x.t>=c.T&&x.t<c.T+W){ ua+=x.q; ra+=x.q*x.p; } if(nd){ const di=Math.floor((x.t-(c.T-W))/(2*W)*nd*2); if(di>=0&&di<nd*2) days[di]+=x.q; } });
+    out.push({pid:c.pid,T:c.T,was:c.was,now:c.now,W,ub,ua,rb,ra,nb:W?cnt(c.T-W,c.T):0,na:W?cnt(c.T,c.T+W):0,days}); });
+  // a bulk change (or several single changes) in one category, same day, same direction = one group
+  const G={}; out.forEach(c=>{ const p=insCat(c.pid), up=c.now>c.was, key=(p.cat||'Other')+'|'+up+'|'+new Date(c.T).toDateString(); (G[key]=G[key]||{cat:p.cat||'Other',up,T:c.T,items:[]}).items.push(Object.assign({name:p.name||c.pid,img:p.img},c)); });
+  return Object.values(G).map(g=>{ const I=g.items, W=Math.min(...I.map(x=>x.W)), sum=f=>I.reduce((a,x)=>a+f(x),0);
+    const rate=f=>sum(x=>x.W>=36e5?f(x)/(x.W/864e5):0), ub=rate(x=>x.ub), ua=rate(x=>x.ua), rb=rate(x=>x.rb), ra=rate(x=>x.ra);
+    const IW=I.filter(x=>x.W>=36e5), nb=IW.length?IW.reduce((a,x)=>a+x.nb/(x.W/864e5),0)/IW.length:0, na=IW.length?IW.reduce((a,x)=>a+x.na/(x.W/864e5),0)/IW.length:0, traffic=nb?(na-nb)/nb:0;
+    const adj=v=>traffic>-1?v/(1+traffic):v, dU=ub?(adj(ua)-ub)/ub*100:0, dR=rb?(adj(ra)-rb)/rb*100:0, dP=sum(x=>(x.now-x.was)/x.was)/I.length*100, units=sum(x=>x.ub+x.ua);
+    const nd=Math.max(...I.map(x=>x.days.length)), days=Array(nd).fill(0); I.forEach(x=>{ if(x.days.length===nd) x.days.forEach((v,i)=>days[i]+=v); });
+    let v; if(W<2*864e5||units<8) v={ic:'⏳',t:'Too early to tell',c:'wait',why:(W<864e5?'Changed '+(W<36e5?'just now':'today')+'.':'Only '+Math.round(W/864e5)+' day'+(W<1.5*864e5?'':'s')+' of sales on each side so far.')+' Check back after a few more days of orders.'};
+    else if(g.up) v=dR>=3?{ic:'✅',t:'Worth it',c:'good',why:'More money per day (+'+Math.round(dR)+'%) and customers mostly kept buying ('+(dU>=0?'+':'')+Math.round(dU)+'% sold).'}:dR>-3?{ic:'➖',t:'About even',c:'even',why:'Fewer sold, about the same money. The higher price is not hurting, but not helping much either.'}:{ic:'⚠️',t:'Customers pulled back',c:'bad',why:'Sold '+Math.abs(Math.round(dU))+'% less and made '+Math.abs(Math.round(dR))+'% less. Consider going back to the old price.'};
+    else v=dR>=3?{ic:'✅',t:'Lower price paid off',c:'good',why:'Sold '+Math.round(dU)+'% more, enough to make '+Math.round(dR)+'% more money per day.'}:dR>-3?{ic:'➖',t:'About even',c:'even',why:'Sold more, but about the same money. Fine if the goal was more customers.'}:{ic:'⚠️',t:'Not worth it',c:'bad',why:'Did not sell enough more to make up for the lower price ('+Math.round(dR)+'% money per day).'};
+    return {cat:g.cat,up:g.up,T:g.T,n:I.length,items:I.sort((a,b)=>(b.ub+b.ua)-(a.ub+a.ua)),W,ub,ua,rb,ra,dU,dR,dP,traffic,el:dP&&v.c!=='wait'?dU/dP:null,days,v}; }).sort((a,b)=>b.T-a.T); }
+function impactCard(G,from){ const M=money, L=G.filter(g=>g.T>=from), f1=v=>v>=10?Math.round(v):v.toFixed(1), sg=v=>(v>=0?'+':'−')+Math.abs(Math.round(v))+'%';
+  const legend='<div class="ilg" aria-hidden="true"><span><i class="b"></i>Before</span><span><i class="a"></i>After</span></div>';
+  return '<section class="icard iimp" id="insImpact"><h3>Price changes: what happened</h3><p class="isub">Each change compares the same number of days before and after, up to 2 weeks, and adjusts for how busy the store was.</p>'
+   +(L.length?L.map(g=>{ const mx=Math.max(1,...g.days), h=g.days.length/2, dt=new Date(g.T);
+     const bars=g.days.length?'<div class="ibx" role="img" aria-label="Units sold per day, '+h+' days before and after">'+g.days.map((v,i)=>'<span class="'+(i<h?'b':'a')+(i===h?' cut':'')+'" title="'+(i<h?'Before':'After')+': '+v+' sold"><i style="height:'+(v?Math.max(4,v/mx*100):0).toFixed(0)+'%"></i></span>').join('')+'</div>'+legend:'';
+     return '<article class="igc '+g.v.c+'"><header><div><b>'+esc(g.cat)+'</b> · '+g.n+' price'+(g.n>1?'s':'')+' '+(g.up?'raised':'lowered')+' <span class="ipct">'+sg(g.dP)+'</span><small>'+dt.toLocaleDateString([], {month:'short',day:'numeric'})+' '+dt.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+(g.W>=864e5?' · '+Math.round(g.W/864e5)+' days each side':'')+'</small></div><span class="iverd"><span aria-hidden="true">'+g.v.ic+'</span> '+g.v.t+'</span></header>'
+      +(g.v.c==='wait'?'':'<div class="iba"><div><span>Sold per day</span><b>'+f1(g.ub)+' → '+f1(g.ua)+'</b><em>'+sg(g.dU)+'</em></div><div><span>Money per day</span><b>'+M(g.rb)+' → '+M(g.ra)+'</b><em>'+sg(g.dR)+'</em></div><div><span>Store traffic</span><b>'+sg(g.traffic*100)+'</b><em>'+(Math.abs(g.traffic)<.05?'about the same':g.traffic>0?'busier after':'quieter after')+'</em></div></div>')
+      +'<p class="iwhy">'+g.v.why+(g.el!=null&&Math.abs(g.dP)>=1?(()=>{ const per=g.up?g.el:-g.el, v=Math.abs(per); return ' Each 1% the price went '+(g.up?'up':'down')+', sales went '+(per<0?'down':'up')+' about '+(v>=10?Math.round(v):v.toFixed(1))+'%.'; })():'')+'</p>'+bars
+      +'<details><summary>See each product ('+g.n+')</summary><table class="itab"><thead><tr><th scope="col">Product</th><th scope="col">Price</th><th scope="col">Sold before → after</th></tr></thead><tbody>'+g.items.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+M(x.was)+' → <b>'+M(x.now)+'</b></td><td>'+(x.W?x.ub+' → '+x.ua:'–')+'</td></tr>').join('')+'</tbody></table></details></article>'; }).join('')
+   :'<p class="iempty">No price changes in this range. When you change a price (🏷️ Prices), this shows whether customers kept buying and whether the store made more money.</p>')+'</section>'; }
 const med=a=>{ if(!a.length) return null; const b=a.slice().sort((x,y)=>x-y); return b[Math.floor(b.length/2)]; };
 const pct=(a,b)=>b?Math.round(a/b*100):0, fmtMin=m=>m==null?'–':m<60?Math.round(m)+' min':(m/60).toFixed(1)+' h';
-function insStats(){ const src=INS.sample?insSample():(INS.all||orders()), from=INS.days?Date.now()-INS.days*864e5:0;
+let SMP=null; const insSampleCache=()=>SMP||(SMP=insSample());
+function insStats(){ const src=INS.sample?insSampleCache():(INS.all||orders()), from=INS.days?Date.now()-INS.days*864e5:0;
   const os=Object.values(src).filter(o=>o&&o.created>=from&&(o.paid_at||o.pay_at==='counter'||o.status!=='pending_payment'));
   const live=os.filter(o=>!(o.cancelled||o.status==='cancelled')), done=os.filter(o=>o.status==='picked_up');
   const rev=live.reduce((a,o)=>a+totals(o).total,0), items={}, cats={}, brands={}, pairs={}, inOrders={}, hours=Array(24).fill(0), hrev=Array(24).fill(0), dow=Array(7).fill(0);
@@ -842,13 +897,15 @@ function insDraw(){ const S=insStats(), M=money, el=$('#ins'); if(!el) return;
   const wk=S.dow.indexOf(Math.max(...S.dow)); if(S.N) tips.push('📅 <b>'+D[wk]+'</b> is the busiest day. Stock the top sellers the night before.');
   if(S.oosTop[0]) tips.push('📦 <b>'+esc(S.oosTop[0][0])+'</b> ran out '+S.oosTop[0][1]+' time'+(S.oosTop[0][1]>1?'s':'')+'. Order more, or mark it out of stock online.');
   if(S.prep!=null) tips.push('⚡ Orders are ready in <b>'+fmtMin(S.prep)+'</b> (median) after you accept them.'+(S.prep>10?' Under 10 min keeps ratings high.':' That is quick. Customers notice.'));
+  const IMP=insImpact(INS.sample?insSampleCache():(INS.all||orders()),INS.sample?INS.slog:get('vcb-px-log',[])), fromT=INS.days?Date.now()-INS.days*864e5:0, i1=IMP.find(g=>g.T>=fromT&&g.v.c!=='wait');
+  if(i1) tips.unshift('🏷️ '+esc(i1.cat)+' '+(i1.up?'price rise':'price cut')+' ('+(i1.dP>0?'+':'')+Math.round(i1.dP)+'%): <b>'+i1.v.t+'</b>. '+i1.v.why);
   const lead=S.leaders.slice(0,12);
   el.innerHTML='<div class="itop"><div class="irange" role="group" aria-label="Date range">'+[[1,'Today'],[7,'7 days'],[30,'30 days'],[0,'All time']].map(([d,t])=>'<button data-ird="'+d+'" aria-pressed="'+(INS.days===d)+'" class="'+(INS.days===d?'on':'')+'">'+t+'</button>').join('')+'</div>'
     +'<label class="chk2 isamp"><input type="checkbox" id="insSample"'+(INS.sample?' checked':'')+'> Show a sample month</label></div>'
     +(INS.sample?'<div class="isbanner">📊 SAMPLE DATA. Made-up orders that show how this page looks after a busy month. Untick “Show a sample month” to see the store’s real orders.</div>':few?'<div class="isbanner soft">Only '+S.N+' real order'+(S.N===1?'':'s')+' in this range so far. Numbers get meaningful after a few dozen. Tick “Show a sample month” to preview.</div>':'')
     +'<div class="ikpis">'+[[S.N,'Orders'],[M(S.rev),'Sales'],[M(S.aov),'Average order'],[S.upo.toFixed(1),'Items per order'],[S.repeatPct+'%','Repeat customers'],[S.rated?S.avgStar.toFixed(1)+' ★':'–','Pickup rating ('+S.rated+')'],[fmtMin(S.prep),'Time to ready'],[fmtMin(S.wait),'Wait to pick up'],[S.oosRate+'%','Items out of stock'],[pct(S.canc,S.os.length)+'%','Cancelled']].map(([v,l])=>'<div class="ikpi"><b>'+v+'</b><span>'+l+'</span></div>').join('')+'</div>'
     +(tips.length?'<section class="icard itips"><h3>What to do with this</h3><ul>'+tips.map(t=>'<li>'+t+'</li>').join('')+'</ul></section>':'')
-    +'<div class="igrid">'
+    +impactCard(IMP,fromT)+'<div class="igrid">'
     +'<section class="icard"><div class="ich"><h3>Top sellers</h3><div class="iseg" role="group" aria-label="Rank by"><button data-iby="qty" aria-pressed="'+(INS.by==='qty')+'" class="'+(INS.by==='qty'?'on':'')+'">Units</button><button data-iby="rev" aria-pressed="'+(INS.by==='rev')+'" class="'+(INS.by==='rev'?'on':'')+'">Sales $</button></div></div>'
       +(top.length?'<ol class="itopl">'+top.map((it,i)=>{ const v=INS.by==='qty'?it.qty:it.rev, mx=INS.by==='qty'?top[0].qty:top[0].rev; return '<li><span class="irk">'+(i+1)+'</span>'+(it.img?'<img src="'+esc(it.img)+'" alt="">':'<span class="iph"></span>')+'<span class="inm"><b>'+esc(it.name)+'</b><small>'+esc(it.cat)+' · in '+it.orders+' order'+(it.orders>1?'s':'')+'</small><span class="ibt"><i style="width:'+Math.max(3,v/mx*100).toFixed(1)+'%"></i></span></span><span class="ivl">'+(INS.by==='qty'?it.qty+' sold':M(it.rev))+'</span></li>'; }).join('')+'</ol>':'<p class="iempty">No sales in this range yet.</p>')+'</section>'
     +'<section class="icard"><h3>Bought together</h3><p class="isub">Items that end up in the same order. % = how often the first item’s orders also had the second.</p>'
@@ -867,7 +924,7 @@ function insDraw(){ const S=insStats(), M=money, el=$('#ins'); if(!el) return;
 $('#insBtn').addEventListener('click',async()=>{ mctx=null; $('#mt').textContent='Insights'; const xb=document.querySelector('#modal [data-mx]'); xb.dataset.lbl=xb.dataset.lbl||xb.textContent; xb.textContent='← Back to orders'; xb.setAttribute('aria-label','Back to orders');
   $('#mbody').innerHTML='<div id="ins" class="ins"><p class="iempty">Loading orders…</p></div>'; $('#mfoot').innerHTML=''; $('#modal').hidden=false; insDraw(); await insLoad(); insDraw(); });
 document.addEventListener('click',e=>{ const r=e.target.closest('[data-ird]'), b=e.target.closest('[data-iby]'); if(r){ INS.days=+r.dataset.ird; insDraw(); } if(b){ INS.by=b.dataset.iby; insDraw(); } });
-document.addEventListener('change',e=>{ if(e.target.id==='insSample'){ INS.sample=e.target.checked; insDraw(); } });
+document.addEventListener('change',e=>{ if(e.target.id==='insSample'){ INS.sample=e.target.checked; SMP=null; insDraw(); } });
 // ===== Change many prices at once: whole store, a department or a category, by a percentage =====
 let BULK={pct:10,scope:'all',round:true};
 const r9=(v,up)=>+Math.max(0.09,(up?Math.ceil((v+0.01)*10-1e-9):Math.floor((v+0.01)*10+1e-9))/10-0.01).toFixed(2);   // shelf-style: ends in 9 ($2.79, $26.39); up when raising, down when lowering
@@ -885,7 +942,7 @@ document.addEventListener('click',async e=>{
   const bs=e.target.closest('[data-bs]'); if(bs){ BULK.scope=bs.dataset.bs; bulkDraw(); return; }
   const go=e.target.closest('[data-bgo]'); if(!go) return; const t=bulkTargets(); if(!t.length) return;
   go.disabled=true; go.textContent='Saving '+t.length+' prices…';
-  const before=Object.assign({},PXM), set={}; t.forEach(x=>set[x.k]=x.now); Object.assign(PXM,set); put('vcb-prices',PXM); applyPxC();
+  const before=Object.assign({},PXM), set={}; t.forEach(x=>set[x.k]=x.now); pxLog(t.map(x=>({id:x.k.split('|')[0],was:x.was,now:x.now,bulk:1}))); Object.assign(PXM,set); put('vcb-prices',PXM); applyPxC();
   const undo={}; t.forEach(x=>undo[x.k]=before[x.k]!=null?before[x.k]:''); put('vcb-px-undo',undo);
   let ok=false; if(VCS.url){ try{ const d=await (await fetch(VCS.url,{method:'POST',body:JSON.stringify({action:'prices',store:STORE,set})})).json(); ok=!!(d&&d.ok&&d.prices); if(ok){ PXM=d.prices; put('vcb-prices',PXM); applyPxC(); } }catch(_){} } else ok=true;
   $('#pxbulk').hidden=true; pxList($('#pxq').value);
@@ -896,6 +953,7 @@ function undoToast(msg,canUndo){ let b=document.getElementById('undoBar'); if(!b
   b.innerHTML='<span>'+esc(msg)+'</span>'+(canUndo?'<button data-undo>Undo</button>':'')+'<button data-undox aria-label="Dismiss">×</button>'; b.hidden=false; clearTimeout(b._t); b._t=setTimeout(()=>{ b.hidden=true; },20000); }
 document.addEventListener('click',async e=>{ if(e.target.closest('[data-undox]')){ document.getElementById('undoBar').hidden=true; return; }
   if(!e.target.closest('[data-undo]')) return; const set=get('vcb-px-undo',null); if(!set) return; document.getElementById('undoBar').hidden=true;
+  { const L=[]; Object.keys(set).forEach(k=>{ const [id,sz]=k.split('|'), c=C.find(p=>p.id===id), z=c&&c.sizes.find(y=>y[0]===sz), o=(ORIGC.find(p=>p.id===id)||{sizes:[]}).sizes.find(y=>y[0]===sz), nv=set[k]===''?(o&&o[1]):+set[k]; if(z&&z[1]!=null&&nv!=null) L.push({id,was:+z[1],now:+nv,bulk:1}); }); pxLog(L); }
   Object.keys(set).forEach(k=>{ if(set[k]==='') delete PXM[k]; else PXM[k]=set[k]; }); put('vcb-prices',PXM); applyPxC();
   if(VCS.url){ try{ const d=await (await fetch(VCS.url,{method:'POST',body:JSON.stringify({action:'prices',store:STORE,set})})).json(); if(d&&d.prices){ PXM=d.prices; put('vcb-prices',PXM); applyPxC(); } }catch(_){} }
   put('vcb-px-undo',null); if($('#pxl')) pxList($('#pxq').value); toast('✓ Prices put back'); });
