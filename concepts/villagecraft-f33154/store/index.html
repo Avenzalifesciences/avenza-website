@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Online orders · Village Craft Beer &amp; Smoke</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%231B4332%22/%3E%3Ctext x=%2232%22 y=%2242%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2226%22 fill=%22white%22 text-anchor=%22middle%22%3EVC%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="VC Orders">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
-:root{--g:#1B4332;--g2:#2D6A4F;--ink:#141414;--muted:#666;--line:#E6E2DC;--bg:#F6F5F2;--tile:#F1EFEB;--gold:#F7C948;--red:#B42318;--sans:'Archivo',system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+:root{--g:#1B4332;--g2:#2D6A4F;--ink:#141414;--muted:#666;--line:#E6E2DC;--bg:#F6F5F2;--tile:#F1EFEB;--gold:#F7C948;--red:#B42318;--sans:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
 button{font:inherit;cursor:pointer;color:inherit}
@@ -28,7 +28,8 @@ header{position:sticky;top:0;z-index:20;background:var(--g);color:#fff;display:f
 .tg i{width:10px;height:10px;border-radius:50%;background:#4ADE80}.tg.off i{background:#F87171}
 .hb{background:#fff;color:var(--g);border:0;border-radius:999px;padding:9px 15px;font-weight:800}
 nav.tabs{display:flex;gap:8px;padding:14px 20px 0;overflow-x:auto;flex-wrap:wrap}
-.ht{font-size:24px;margin:0;font-weight:900;display:block;line-height:1.15;letter-spacing:-.01em}
+.ht{font-size:25px;margin:0;font-weight:600;display:block;line-height:1.15;letter-spacing:-.015em;font-family:'Fraunces',Georgia,serif}
+header .logo .m{background:linear-gradient(155deg,#FFFFFF,#F3EEE2);color:#163A2A;font-family:'Fraunces',Georgia,serif;font-weight:600;box-shadow:inset 0 0 0 1.5px rgba(201,165,74,.7)}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 header .logo .m{width:52px;height:52px;border-radius:13px;font-size:20px}header .logo small{font-size:14px;opacity:.85;margin-top:2px}
 .hb.gold{background:#E9C46A;color:#14221B}
@@ -36,6 +37,7 @@ header .logo .m{width:52px;height:52px;border-radius:13px;font-size:20px}header 
 .hbtns{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.hbtns>*{flex:none;white-space:nowrap}
 @media (max-width:1240px){.hsp{display:none}header .logo{flex:1 1 100%}.hbtns{flex-wrap:nowrap;overflow-x:auto;width:calc(100% + 40px);margin:0 -20px;padding:2px 20px 4px;justify-content:flex-start;scrollbar-width:none}.hbtns::-webkit-scrollbar{display:none}}
 @media (max-width:700px){.hbtns{width:calc(100% + 24px);margin:0 -12px;padding:2px 12px 4px}.hbtns .tg,.hbtns .hb{font-size:14px;padding:8px 12px}}
+@media (max-width:700px){nav.tabs{flex-wrap:nowrap;scrollbar-width:none;padding:12px 12px 2px}nav.tabs::-webkit-scrollbar{display:none}nav.tabs button{flex:none;padding:9px 14px;font-size:14.5px}}
 @media (max-width:520px){.ht{font-size:18px}header .logo small{font-size:12.5px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .sndgate{position:fixed;left:12px;right:12px;bottom:12px;z-index:90;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#FDECEA;border:2px solid var(--red);border-radius:14px;padding:12px 16px}
@@ -379,16 +381,20 @@ const VCPWA=(function(){
     let hb=null, mb=null;
     if(home){ hb=document.createElement('section'); hb.className='pwa-orders'; hb.setAttribute('aria-label','Your orders'); home.insertBefore(hb,home.firstChild); }
     if(mf){ mb=document.createElement('div'); mb.className='pwa-morders'; const top=document.getElementById('mOpen'); top&&top.parentNode===mf.parentNode?top.after(mb):mf.parentNode.insertBefore(mb,mf); }
-    const draw=()=>{ const list=myOrders();
-      if(hb){ const act=list.filter(x=>live(x.st)), recent=act.length?act:list.slice(0,1).filter(x=>Date.now()-x.at<2*864e5);
-        hb.hidden=!list.length; hb.innerHTML=list.length?'<div class="pwa-oh"><h2>'+(act.length?'Your order'+(act.length>1?'s':'')+' in progress':'Your last order')+'</h2>'+(list.length>recent.length?'<button type="button" class="pwa-all">All orders ('+list.length+')</button>':'')+'</div>'+(recent.length?recent:list.slice(0,1)).slice(0,3).map(orderRow).join(''):''; }
-      if(mb){ mb.hidden=!list.length; mb.innerHTML=list.length?'<div class="pwa-mh">Your orders</div>'+list.slice(0,8).map(orderRow).join(''):''; } };
+    const draw=()=>{ const list=myOrders(), act=list.filter(x=>live(x.st)), past=list.length-act.length;
+      if(hb){ hb.hidden=!act.length; hb.innerHTML=act.length?'<div class="pwa-oh"><h2>'+(act.length>1?'Orders in progress':'Your order is in progress')+'</h2>'+(past?'<button type="button" class="pwa-all">My orders</button>':'')+'</div>'+act.slice(0,3).map(orderRow).join(''):''; }
+      if(mb){ mb.hidden=!list.length; mb.innerHTML=(act.length?'<div class="pwa-mh">In progress</div>'+act.slice(0,2).map(orderRow).join(''):'')
+        +(list.length?'<button type="button" class="pwa-mitem pwa-all"><span>🧾</span>My orders<em>'+list.length+'</em></button>':''); } };
     draw(); subs.push(draw);
     window.addEventListener('storage',e=>{ if(e.key==='vcb-demo-orders'||e.key==='vcb-orders') draw(); });
     window.addEventListener('hashchange',draw); setInterval(draw,15000);
     if(typeof VCS!=='undefined') VCS.on(draw);
-    document.addEventListener('click',e=>{ if(e.target.closest('.pwa-all')){ const b=document.getElementById('burger'); if(b) b.click(); }
-      if(e.target.closest('.pwa-morders .pwa-ord')){ const x=document.getElementById('mclose'); if(x) setTimeout(()=>x.click(),0); } }); }
+    document.addEventListener('click',e=>{
+      if(e.target.closest('.pwa-all')){ const x=document.getElementById('mclose'); if(x&&!document.getElementById('mmenu').hidden) x.click(); allOrders(); }
+      if(e.target.closest('.pwa-morders .pwa-ord')){ const x=document.getElementById('mclose'); if(x) setTimeout(()=>x.click(),0); }
+      if(e.target.closest('.pwa-sheet .pwa-ord')) setTimeout(close,0); }); }
+  function allOrders(){ const list=myOrders(), act=list.filter(x=>live(x.st)), past=list.filter(x=>!live(x.st));
+    sheet('My orders',(act.length?'<div class="pwa-mh">In progress</div>'+act.map(orderRow).join(''):'')+(past.length?'<div class="pwa-mh">Past orders</div>'+past.map(orderRow).join(''):'')+(list.length?'':'<p class="pwa-lead">No orders yet.</p>')+'<p class="pwa-fine">Orders from the last 30 days on this phone.</p>'); }
   function footer(){ const f=document.querySelector('footer.site'); if(!f||ROLE!=='shop') return;
     const d=document.createElement('div'); d.className='pwa-foot'; f.insertBefore(d,f.querySelector('.fine'));
     const draw=()=>{ d.innerHTML=installable()?'<b>Get the app</b><button class="pwa-lnk" data-pwa="install">📲 Install Village Craft</button><br>Live pickup updates on your phone.':''; const x=d.querySelector('[data-pwa]'); if(x) x.addEventListener('click',install); };
@@ -444,7 +450,7 @@ const VCPWA=(function(){
     +'.pwa-ord{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"no st i" "sm sm i";column-gap:10px;row-gap:3px;align-items:center;text-decoration:none;color:#14221B;background:#fff;border:1.5px solid #E4E0D6;border-radius:14px;padding:12px 14px;margin:0 0 8px;min-height:44px}'
     +'.pwa-ord b{grid-area:no;font-size:16.5px}.pwa-ord small{grid-area:sm;color:#56605B;font-size:13.5px}.pwa-ord i{grid-area:i;font-style:normal;font-size:26px;color:#8A938E}'
     +'.pwa-ost{grid-area:st;justify-self:start;font-size:12.5px;font-weight:800;border-radius:999px;padding:3px 10px;background:#EEF6F1;color:#1B4332}.pwa-ost.r{background:#1E7B34;color:#fff}.pwa-ost.d{background:#EEE;color:#555}.pwa-ost.x{background:#FDECEC;color:#A50E25}.pwa-ost.w{background:#FFF4D6;color:#7A4F00}'
-    +'.pwa-ord:focus-visible{outline:3px solid #F2C94C;outline-offset:2px}.pwa-morders{margin:10px 0}.pwa-mh{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#56605B;margin:6px 4px 8px}.pwa-morders .pwa-ord{margin-bottom:6px;padding:10px 12px}'
+    +'.pwa-sheet .pwa-ord{margin-bottom:8px}.pwa-sheet .pwa-mh{margin-top:14px}.pwa-ord:focus-visible{outline:3px solid #F2C94C;outline-offset:2px}.pwa-morders{margin:10px 0}.pwa-mh{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#56605B;margin:6px 4px 8px}.pwa-morders .pwa-ord{margin-bottom:6px;padding:10px 12px}'
     +'.pwa-lead{font-size:16px;color:#33413A;margin:0 0 14px;line-height:1.45}.pwa-visual{display:grid;gap:12px}'
     +'.pwa-step{display:grid;grid-template-columns:30px 112px 1fr;gap:12px;align-items:center;background:#F6F4EE;border-radius:14px;padding:12px}'
     +'.pwa-step p{margin:0;font-size:15.5px;line-height:1.35}.pwa-step p small{display:block;color:#56605B;font-size:13px;margin-top:4px}'
