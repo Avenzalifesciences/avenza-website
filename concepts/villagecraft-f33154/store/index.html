@@ -52,15 +52,41 @@ header .logo .m{width:52px;height:52px;border-radius:13px;font-size:20px}header 
 .undobar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;display:flex;align-items:center;gap:12px;background:#1F1E1B;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:calc(100% - 24px);font-weight:600;font-size:14.5px}
 .undobar button{border:0;background:#E2A93B;color:#1F1E1B;border-radius:999px;font:800 14px var(--sans);padding:0 14px;min-height:38px;cursor:pointer}.undobar [data-undox]{background:none;color:#fff;font-size:20px;padding:0 6px}
 @media (max-width:640px){.pxtop{flex-direction:column;gap:0}.pxbulkb{width:100%}}
+/* Insights */
+.ins{display:grid;gap:14px;padding-bottom:max(24px,env(safe-area-inset-bottom))}.mbox:has(#ins) .mb{overflow:auto}
+.itop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.irange,.iseg{display:inline-flex;background:#ECE8DF;border-radius:999px;padding:3px}.irange button,.iseg button{border:0;background:none;border-radius:999px;padding:8px 14px;font:700 14px var(--sans);cursor:pointer;min-height:38px;color:#3D3A33}.irange button.on,.iseg button.on{background:#1B4332;color:#fff}
+.iseg button{padding:6px 12px;min-height:34px;font-size:13px}
+.isbanner{background:#FFF3CF;border:1.5px solid #E2A93B;color:#5C4400;border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px}.isbanner.soft{background:#F6F4EF;border-color:#E3DED3;color:#4A4740;font-weight:600}
+.ikpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.ikpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.ikpi b{display:block;font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:28px;color:#1F1E1B;line-height:1.1}.ikpi span{font-size:13px;color:#5E5A52;font-weight:600}
+.igrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:14px}
+.icard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px;min-width:0}.icard h3{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:20px;margin:0 0 6px}.icard h4{margin:16px 0 8px;font-size:14px;color:#3D3A33}
+.ich{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.ich h3{margin:0}.isub{margin:0 0 10px;color:#5E5A52;font-size:13.5px}.iempty{color:#6B665D;margin:8px 0}
+.itips{background:#F1F6F3;border-color:#CFE0D6}.itips ul{margin:0;padding-left:0;list-style:none;display:grid;gap:8px}.itips li{font-size:15px;line-height:1.45}
+.itopl{list-style:none;margin:0;padding:0;display:grid;gap:8px}.itopl li,.ipairs li{display:flex;align-items:center;gap:10px}.irk{width:22px;text-align:center;font-weight:800;color:#6B665D;flex:none}
+.itopl img,.iph{width:40px;height:40px;object-fit:contain;background:#F6F4EF;border-radius:10px;flex:none}.inm{flex:1;min-width:0}.inm b{font-size:14.5px}.inm small{display:block;color:#6B665D;font-size:12.5px}
+.ivl{font-weight:800;white-space:nowrap;font-size:14px;color:#1F1E1B}
+.ibt{display:block;height:6px;background:#EFEBE3;border-radius:999px;margin-top:5px;overflow:hidden}.ibt i{display:block;height:100%;background:#2E7D55;border-radius:0 4px 4px 0}
+.ipairs{list-style:none;margin:0;padding:0;display:grid;gap:10px}.ipi{display:flex;flex:none}.ipi img{width:34px;height:34px;object-fit:contain;background:#F6F4EF;border-radius:50%;border:2px solid #fff}.ipi img+img{margin-left:-10px}
+.ibars{display:grid;gap:7px}.ibar{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:10px;align-items:center;font-size:13.5px}.ibl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#2B2A27;font-weight:600}.ibar .ibt{margin:0;height:10px}.ibar b{font-size:13px;white-space:nowrap}
+.icol{display:flex;align-items:flex-end;height:150px;gap:0;padding-top:18px}.icb{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;outline:none}
+.icb i{display:block;width:calc(100% - 4px);max-width:28px;background:#9CC5AE;border-radius:4px 4px 0 0}.icb.hi i{background:#1B4332}.icb small{position:absolute;bottom:-18px;font-size:10.5px;color:#6B665D;white-space:nowrap}
+.icb .icv{position:absolute;top:-16px;font-size:11px;font-weight:800;color:#1F1E1B;opacity:0;transition:opacity .15s;white-space:nowrap}.icb:hover .icv,.icb:focus .icv,.icb.hi .icv{opacity:1}.icb:hover i,.icb:focus i{background:#2E7D55}
+.icol{margin-bottom:22px}
+.itab{width:100%;border-collapse:collapse;font-size:13.5px}.itab th{text-align:left;color:#6B665D;font-weight:700;padding:6px 6px;border-bottom:1px solid var(--line)}.itab td{padding:8px 6px;border-bottom:1px solid #F1EEE7;vertical-align:top}
+.imini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.imini div{background:#F6F4EF;border-radius:12px;padding:10px}.imini b{display:block;font-size:20px}.imini span{font-size:12px;color:#5E5A52}
+.itags{display:flex;flex-wrap:wrap;gap:6px}.itags span{background:#EEF4F0;color:#1B4332;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700}
+@media (max-width:640px){.ikpi b{font-size:23px}.ikpis{grid-template-columns:repeat(2,1fr)}.itab th:nth-child(4),.itab td:nth-child(4){display:none}}
 /* Prices: a full page, not a small window */
-.modal:has(#pxl){padding:0;place-items:stretch;background:var(--bg,#F4F1EA)}
-.mbox:has(#pxl){max-width:none!important;width:100%!important;height:100%;max-height:none!important;border-radius:0!important}
-.mbox:has(#pxl) header{position:sticky;top:0;z-index:2;background:#1B4332;color:#fff;padding:14px max(18px,env(safe-area-inset-left)) 14px 18px;padding-top:max(14px,env(safe-area-inset-top))}
-.mbox:has(#pxl) header h2{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:24px;color:#fff;margin:0}
-.mbox:has(#pxl) header .x{background:rgba(255,255,255,.14);color:#fff;font-size:15px;font-weight:800;border-radius:999px;padding:0 16px;width:auto;min-height:42px}
-.mbox:has(#pxl) .mb{flex:1;display:flex;flex-direction:column;padding:14px max(18px,calc((100% - 1240px)/2));min-height:0}
-.mbox:has(#pxl) .pxl{flex:1;max-height:none;min-height:0;align-content:start;padding-bottom:max(18px,env(safe-area-inset-bottom))}
-.mbox:has(#pxl) .mf{display:none}
+.modal:has(#pxl,#ins){padding:0;place-items:stretch;background:var(--bg,#F4F1EA)}
+.mbox:has(#pxl,#ins){max-width:none!important;width:100%!important;height:100%;max-height:none!important;border-radius:0!important}
+.mbox:has(#pxl,#ins) header{position:sticky;top:0;z-index:2;background:#1B4332;color:#fff;padding:14px max(18px,env(safe-area-inset-left)) 14px 18px;padding-top:max(14px,env(safe-area-inset-top))}
+.mbox:has(#pxl,#ins) header h2{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:24px;color:#fff;margin:0}
+.mbox:has(#pxl,#ins) header .x{background:rgba(255,255,255,.14);color:#fff;font-size:15px;font-weight:800;border-radius:999px;padding:0 16px;width:auto;min-height:42px}
+.mbox:has(#pxl,#ins) .mb{flex:1;display:flex;flex-direction:column;padding:14px max(18px,calc((100% - 1240px)/2));min-height:0}
+.mbox:has(#pxl,#ins) .pxl{flex:1;max-height:none;min-height:0;align-content:start;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.mbox:has(#pxl,#ins) .mf{display:none}
 @media (min-width:900px){.pxl{grid-template-columns:1fr 1fr}}@media (min-width:1500px){.pxl{grid-template-columns:1fr 1fr 1fr}}
 .pxtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid var(--line)}.pxtabs::-webkit-scrollbar{display:none}
 .pxtabs button{flex:none;border:0;background:#F1EEE7;border-radius:999px;padding:9px 14px;font:700 14px var(--sans);cursor:pointer;color:#2B2A27;min-height:40px}.pxtabs button span{font-size:12px;opacity:.7;margin-left:2px}
@@ -179,6 +205,7 @@ main{padding:16px 20px 60px;display:grid;grid-template-columns:repeat(auto-fill,
   <button class="tg" id="pushBtn" hidden></button>
   <button class="hb gold" id="installBtn" hidden>⬇ Install app</button>
   <button class="hb" id="setupBtn">Tablet setup</button>
+  <button class="hb" id="insBtn">📊 Insights</button>
   <button class="hb" id="pxBtn">🏷️ Prices</button>
   <button class="hb" id="qrBtn">QR code</button>
   </div>
@@ -273,7 +300,7 @@ const VCPWA=(function(){
       if(d.type==='open'&&d.url){ const h=new URL(d.url).hash; if(h&&location.hash!==h) location.hash=h; } });
     // Auto-update: each time the app opens or comes back to the front, ask the site for its build number.
     // If it's newer, fetch the new version and reload into it as soon as nobody is mid-checkout.
-    const BUILD='09702edfa360'; let newer=false, lastCheck=0;
+    const BUILD='298b302ffe99'; let newer=false, lastCheck=0;
     const idle=()=>!document.querySelector('.pwa-sheet,#pm:not([hidden]),#modal:not([hidden])')&&!document.body.classList.contains('cartopen')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
     const swap=()=>{ if(!newer) return; if(!idle()) return setTimeout(swap,4000); try{ sessionStorage.setItem('vc-updated',BUILD); }catch(_){} location.reload(); };
     async function checkVer(){ if(BUILD.length!==12||Date.now()-lastCheck<20000) return; lastCheck=Date.now();
@@ -751,6 +778,96 @@ document.addEventListener('submit',async e=>{ const f=e.target.closest('[data-px
   const ok=await savePx(id,sz,+(+raw).toFixed(2)); toast(ok?'✓ Saved. Online price for '+sz+' is now '+money(+raw):'Saved on this screen. It will reach the website when online'); pxList($('#pxq').value); });
 document.addEventListener('click',e=>{ const d=e.target.closest('[data-pxd]'), c=e.target.closest('[data-pxc]'); if(!d&&!c) return; if(d){ PXF={d:d.dataset.pxd,c:''}; if(BULK.scope==='cat') BULK.scope='dept'; } else PXF.c=c.dataset.pxc; pxList($('#pxq').value); $('#pxl').scrollTop=0; bulkDraw(); });
 document.addEventListener('click',async e=>{ const d=e.target.closest('[data-pxdel]'); if(!d) return; const f=d.closest('[data-px]'); await savePx(f.dataset.px,f.dataset.sz,''); toast('✓ Back to the original price'); pxList($('#pxq').value); });
+// ===== Insights: what sells, what goes together, when the store is busy, how pickups go =====
+let INS={days:30,sample:false,by:'qty',all:null};
+const insCat=id=>C.find(p=>p.id===id)||{};
+function insLines(o){ return (o.items||[]).map(i=>{ const sb=i.sub&&i.sub.status==='accepted'?i.sub:null; if(sb) return {pid:sb.id,name:sb.name,qty:+sb.qty||1,price:+sb.unit_price||0};
+  return +i.qty>0?{pid:i.pid,name:i.name,qty:+i.qty,price:+i.unit_price||0}:null; }).filter(Boolean); }
+// clearly labeled sample month, so the page can be shown before real orders build up
+function insSample(){ let x=7; const rnd=()=>(x=(x*16807)%2147483647)/2147483647, pick=a=>a[Math.floor(rnd()*a.length)];
+  const by=c=>C.filter(p=>p.cat===c&&p.price), out={}, now=Date.now(), names=['Sam','Ana','Lee','Pat','Mo','Kai','Rio','Jo','Ivy','Max','Nia','Ben','Zoe','Ray','Eli','Mia','Tom','Ada','Gus','Lu'];
+  const baskets=[[['Cigarettes',1],['Lighters',.55],['Gum & Mints',.25],['Water',.2]],[['Craft IPA',1],['Chips',.6],['Meat Snacks',.25]],[['Domestic',1],['Chips',.5],['Nuts & Seeds',.3]],[['Energy Drinks',1],['Bars',.45],['Nuts & Seeds',.2]],
+    [['Nicotine pouches',1],['Energy Drinks',.35],['Gum & Mints',.3]],[['Soda',1],['Chips',.55],['Candy',.35]],[['Hard Seltzer',1],['Chips',.4],['Candy',.2]],[['Coffee Drinks',1],['Cookies',.4],['Bars',.3]],[['Water',1],['Bars',.4]],[['Import Lager',1],['Chips',.55],['Pretzels',.2]]];
+  const hw=[0,0,0,0,0,0,.2,.6,1,1.1,1,1.2,1.6,1.4,1.1,1.2,1.6,2.2,2.6,2.4,2,1.6,1.1,.5];
+  for(let d=0;d<30;d++){ const day=new Date(now-d*864e5), dow=day.getDay(), n=Math.round((dow===5||dow===6?22:dow===0?15:12)*(0.8+rnd()*.5));
+    for(let k=0;k<n;k++){ let h=0, r=rnd()*hw.reduce((a,b)=>a+b,0); while(r>hw[h]){ r-=hw[h]; h++; } const t=new Date(day); t.setHours(h,Math.floor(rnd()*60),0,0); if(t>now) continue;
+      const bk=pick(baskets), items=[]; bk.forEach(([c,pr])=>{ if(rnd()<pr){ const ps=by(c); if(!ps.length) return; const p=ps[Math.floor(Math.pow(rnd(),1.8)*ps.length)]; items.push({pid:p.id,name:p.name,qty:rnd()<.8?1:2,ordered:1,unit_price:p.price,dept:p.dept}); } });
+      if(!items.length) continue; if(rnd()<.06){ const it=items[0]; if(rnd()<.6){ const alt=by(insCat(it.pid).cat||'')[0]; if(alt) it.sub={id:alt.id,name:alt.name,qty:it.qty,unit_price:alt.price,status:rnd()<.75?'accepted':'declined'}; } else { it.missing=true; it.qty=0; } }
+      const cn=pick(names), canc=rnd()<.04, acc=+t+60e3*(1+rnd()*4), rdy=acc+60e3*(3+rnd()*9), dn=rdy+60e3*(2+rnd()*25);
+      out['s'+d+'-'+k]={order_no:'S-'+(d*100+k),created:+t,customer:{name:cn,phone:'•••-•••-'+(1000+Math.floor(rnd()*40))},items,pay_at:rnd()<.35?'counter':'online',paid_at:+t,status:canc?'cancelled':d===0&&rnd()<.3?'ready':'picked_up',cancelled:canc,accepted_at:acc,ready_at:rdy,done_at:dn,
+        rating:!canc&&rnd()<.45?{stars:rnd()<.7?5:rnd()<.7?4:3,tags:rnd()<.6?[pick(['Quick pickup','Friendly staff','Great selection','Good substitute'])]:[]}:null}; } }
+  return out; }
+async function insLoad(){ const local=orders(); let all=Object.assign({},local);
+  if(VCS.url){ try{ const d=await (await fetch(VCS.url+(VCS.url.includes('?')?'&':'?')+'since='+(Date.now()-90*864e5))).json(); (d.orders||[]).forEach(x=>{ if(x&&x.tk&&x.o&&!all[x.tk]) all[x.tk]=x.o; }); }catch(_){} }
+  INS.all=all; }
+const med=a=>{ if(!a.length) return null; const b=a.slice().sort((x,y)=>x-y); return b[Math.floor(b.length/2)]; };
+const pct=(a,b)=>b?Math.round(a/b*100):0, fmtMin=m=>m==null?'–':m<60?Math.round(m)+' min':(m/60).toFixed(1)+' h';
+function insStats(){ const src=INS.sample?insSample():(INS.all||orders()), from=INS.days?Date.now()-INS.days*864e5:0;
+  const os=Object.values(src).filter(o=>o&&o.created>=from&&(o.paid_at||o.pay_at==='counter'||o.status!=='pending_payment'));
+  const live=os.filter(o=>!(o.cancelled||o.status==='cancelled')), done=os.filter(o=>o.status==='picked_up');
+  const rev=live.reduce((a,o)=>a+totals(o).total,0), items={}, cats={}, brands={}, pairs={}, inOrders={}, hours=Array(24).fill(0), hrev=Array(24).fill(0), dow=Array(7).fill(0);
+  const days=INS.days||Math.max(1,Math.ceil((Date.now()-Math.min(...os.map(o=>o.created),Date.now()))/864e5)), daily=Array(Math.min(days,90)).fill(0).map(()=>({n:0,r:0}));
+  live.forEach(o=>{ const L=insLines(o), t=new Date(o.created), tot=totals(o).total; hours[t.getHours()]++; hrev[t.getHours()]+=tot; dow[t.getDay()]++;
+    const di=Math.floor((Date.now()-o.created)/864e5); if(daily[di]){ daily[di].n++; daily[di].r+=tot; }
+    const ids=[...new Set(L.map(l=>l.pid))];
+    L.forEach(l=>{ const c=insCat(l.pid), it=items[l.pid]=items[l.pid]||{id:l.pid,name:c.name||l.name,img:c.img,cat:c.cat||'Other',brand:c.brand||'',qty:0,rev:0,orders:0}; it.qty+=l.qty; it.rev+=l.qty*l.price;
+      const cc=cats[it.cat]=cats[it.cat]||{cat:it.cat,qty:0,rev:0}; cc.qty+=l.qty; cc.rev+=l.qty*l.price; if(it.brand){ const bb=brands[it.brand]=brands[it.brand]||{b:it.brand,rev:0,qty:0}; bb.rev+=l.qty*l.price; bb.qty+=l.qty; } });
+    ids.forEach(a=>{ inOrders[a]=(inOrders[a]||0)+1; if(items[a]) items[a].orders++; });
+    for(let i=0;i<ids.length;i++) for(let j=i+1;j<ids.length;j++){ const k=[ids[i],ids[j]].sort().join('~'); pairs[k]=(pairs[k]||0)+1; } });
+  const N=live.length, pairList=Object.entries(pairs).map(([k,n])=>{ const [a,b]=k.split('~'), ca=insCat(a), cb=insCat(b), lift=N?(n/N)/(((inOrders[a]||1)/N)*((inOrders[b]||1)/N)):0;
+      const [x,y]=(inOrders[a]||0)>=(inOrders[b]||0)?[a,b]:[b,a]; return {a:insCat(x).name||x,b:insCat(y).name||y,ia:insCat(x).img,ib:insCat(y).img,n,conf:pct(n,inOrders[x]),lift}; }).filter(p=>p.n>=2).sort((p,q)=>q.n-p.n||q.lift-p.lift).slice(0,10);
+  const catPairs={}; live.forEach(o=>{ const cs=[...new Set(insLines(o).map(l=>insCat(l.pid).cat).filter(Boolean))]; for(let i=0;i<cs.length;i++) for(let j=i+1;j<cs.length;j++){ const k=[cs[i],cs[j]].sort().join(' + '); catPairs[k]=(catPairs[k]||0)+1; } });
+  const itemList=Object.values(items), byCat={}; itemList.forEach(it=>{ (byCat[it.cat]=byCat[it.cat]||[]).push(it); });
+  const leaders=Object.entries(byCat).map(([c,l])=>({cat:c,top:l.sort((a,b)=>b.qty-a.qty)[0],n:l.reduce((a,x)=>a+x.qty,0),second:l[1]})).sort((a,b)=>b.n-a.n);
+  const prepM=done.concat(live.filter(o=>o.ready_at)).filter(o=>o.ready_at&&o.accepted_at).map(o=>(o.ready_at-o.accepted_at)/6e4).filter(m=>m>=0&&m<600);
+  const waitM=done.filter(o=>o.done_at&&o.ready_at).map(o=>(o.done_at-o.ready_at)/6e4).filter(m=>m>=0&&m<1440);
+  const lines=os.flatMap(o=>o.items||[]), oos=lines.filter(i=>i.missing||i.sub), subsOff=lines.filter(i=>i.sub), subsOk=subsOff.filter(i=>i.sub.status==='accepted');
+  const oosBy={}; oos.forEach(i=>{ const n=insCat(i.pid).name||i.name; oosBy[n]=(oosBy[n]||0)+1; });
+  const rated=os.filter(o=>o.rating&&o.rating.stars), stars=[0,0,0,0,0], tags={}; rated.forEach(o=>{ stars[o.rating.stars-1]++; (o.rating.tags||[]).forEach(t=>tags[t]=(tags[t]||0)+1); });
+  const cust={}; live.forEach(o=>{ const c=o.customer||{}, k=String(c.name||'').trim().toLowerCase()+'|'+String(c.phone||'').slice(-4); cust[k]=(cust[k]||0)+1; });
+  const cv=Object.values(cust), repeat=cv.filter(n=>n>1).length, counter=live.filter(o=>o.pay_at==='counter').length;
+  const units=itemList.reduce((a,x)=>a+x.qty,0);
+  return {os,N,rev,aov:N?rev/N:0,units,upo:N?units/N:0,done:done.length,canc:os.length-N,hours,hrev,dow,daily,itemList,leaders,pairList,catPairs:Object.entries(catPairs).sort((a,b)=>b[1]-a[1]).slice(0,6),
+    brands:Object.values(brands).sort((a,b)=>b.rev-a.rev).slice(0,8),cats:Object.values(cats).sort((a,b)=>b.rev-a.rev),prep:med(prepM),wait:med(waitM),oosRate:pct(oos.length,lines.length),subsOff:subsOff.length,subsOk:subsOk.length,
+    oosTop:Object.entries(oosBy).sort((a,b)=>b[1]-a[1]).slice(0,5),rated:rated.length,avgStar:rated.length?rated.reduce((a,o)=>a+o.rating.stars,0)/rated.length:0,stars,tags:Object.entries(tags).sort((a,b)=>b[1]-a[1]),
+    custN:cv.length,repeat,repeatPct:pct(repeat,cv.length),counterPct:pct(counter,N)}; }
+const bars=(rows,val,fmt,lbl)=>{ const mx=Math.max(1,...rows.map(val)); return '<div class="ibars">'+rows.map(r=>'<div class="ibar" title="'+esc(lbl(r))+': '+fmt(val(r))+'"><span class="ibl">'+lbl(r)+'</span><span class="ibt"><i style="width:'+Math.max(2,val(r)/mx*100).toFixed(1)+'%"></i></span><b>'+fmt(val(r))+'</b></div>').join('')+'</div>'; };
+function colChart(vals,labels,fmt,hi){ const mx=Math.max(1,...vals), W=100/vals.length;
+  return '<div class="icol" role="img" aria-label="'+esc(vals.map((v,i)=>labels[i]+' '+fmt(v)).join(', '))+'">'+vals.map((v,i)=>'<div class="icb'+(i===hi?' hi':'')+'" style="width:'+W+'%" tabindex="0"><span class="icv">'+fmt(v)+'</span><i style="height:'+(v?Math.max(3,v/mx*100):0).toFixed(1)+'%"></i><small>'+labels[i]+'</small></div>').join('')+'</div>'; }
+function insDraw(){ const S=insStats(), M=money, el=$('#ins'); if(!el) return;
+  const few=!INS.sample&&S.N<10, hl=h=>h===0?'12a':h<12?h+'a':h===12?'12p':(h-12)+'p', busy=S.hours.indexOf(Math.max(...S.hours)), D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const top=S.itemList.slice().sort(INS.by==='qty'?(a,b)=>b.qty-a.qty:(a,b)=>b.rev-a.rev).slice(0,10);
+  const tips=[]; if(S.pairList[0]) tips.push('🛒 <b>'+S.pairList[0].conf+'%</b> of orders with '+esc(S.pairList[0].a)+' also had '+esc(S.pairList[0].b)+'. Keep them next to each other on the shelf and suggest it at the counter.');
+  if(S.N) tips.push('⏰ Busiest hour is <b>'+hl(busy)+'–'+hl((busy+1)%24)+'</b> ('+S.hours[busy]+' orders). Have a second person on picking then.');
+  const wk=S.dow.indexOf(Math.max(...S.dow)); if(S.N) tips.push('📅 <b>'+D[wk]+'</b> is the busiest day. Stock the top sellers the night before.');
+  if(S.oosTop[0]) tips.push('📦 <b>'+esc(S.oosTop[0][0])+'</b> ran out '+S.oosTop[0][1]+' time'+(S.oosTop[0][1]>1?'s':'')+'. Order more, or mark it out of stock online.');
+  if(S.prep!=null) tips.push('⚡ Orders are ready in <b>'+fmtMin(S.prep)+'</b> (median) after you accept them.'+(S.prep>10?' Under 10 min keeps ratings high.':' That is quick. Customers notice.'));
+  const lead=S.leaders.slice(0,12);
+  el.innerHTML='<div class="itop"><div class="irange" role="group" aria-label="Date range">'+[[1,'Today'],[7,'7 days'],[30,'30 days'],[0,'All time']].map(([d,t])=>'<button data-ird="'+d+'" aria-pressed="'+(INS.days===d)+'" class="'+(INS.days===d?'on':'')+'">'+t+'</button>').join('')+'</div>'
+    +'<label class="chk2 isamp"><input type="checkbox" id="insSample"'+(INS.sample?' checked':'')+'> Show a sample month</label></div>'
+    +(INS.sample?'<div class="isbanner">📊 SAMPLE DATA. Made-up orders that show how this page looks after a busy month. Untick “Show a sample month” to see the store’s real orders.</div>':few?'<div class="isbanner soft">Only '+S.N+' real order'+(S.N===1?'':'s')+' in this range so far. Numbers get meaningful after a few dozen. Tick “Show a sample month” to preview.</div>':'')
+    +'<div class="ikpis">'+[[S.N,'Orders'],[M(S.rev),'Sales'],[M(S.aov),'Average order'],[S.upo.toFixed(1),'Items per order'],[S.repeatPct+'%','Repeat customers'],[S.rated?S.avgStar.toFixed(1)+' ★':'–','Pickup rating ('+S.rated+')'],[fmtMin(S.prep),'Time to ready'],[fmtMin(S.wait),'Wait to pick up'],[S.oosRate+'%','Items out of stock'],[pct(S.canc,S.os.length)+'%','Cancelled']].map(([v,l])=>'<div class="ikpi"><b>'+v+'</b><span>'+l+'</span></div>').join('')+'</div>'
+    +(tips.length?'<section class="icard itips"><h3>What to do with this</h3><ul>'+tips.map(t=>'<li>'+t+'</li>').join('')+'</ul></section>':'')
+    +'<div class="igrid">'
+    +'<section class="icard"><div class="ich"><h3>Top sellers</h3><div class="iseg" role="group" aria-label="Rank by"><button data-iby="qty" aria-pressed="'+(INS.by==='qty')+'" class="'+(INS.by==='qty'?'on':'')+'">Units</button><button data-iby="rev" aria-pressed="'+(INS.by==='rev')+'" class="'+(INS.by==='rev'?'on':'')+'">Sales $</button></div></div>'
+      +(top.length?'<ol class="itopl">'+top.map((it,i)=>{ const v=INS.by==='qty'?it.qty:it.rev, mx=INS.by==='qty'?top[0].qty:top[0].rev; return '<li><span class="irk">'+(i+1)+'</span>'+(it.img?'<img src="'+esc(it.img)+'" alt="">':'<span class="iph"></span>')+'<span class="inm"><b>'+esc(it.name)+'</b><small>'+esc(it.cat)+' · in '+it.orders+' order'+(it.orders>1?'s':'')+'</small><span class="ibt"><i style="width:'+Math.max(3,v/mx*100).toFixed(1)+'%"></i></span></span><span class="ivl">'+(INS.by==='qty'?it.qty+' sold':M(it.rev))+'</span></li>'; }).join('')+'</ol>':'<p class="iempty">No sales in this range yet.</p>')+'</section>'
+    +'<section class="icard"><h3>Bought together</h3><p class="isub">Items that end up in the same order. % = how often the first item’s orders also had the second.</p>'
+      +(S.pairList.length?'<ul class="ipairs">'+S.pairList.map(p=>'<li><span class="ipi">'+(p.ia?'<img src="'+esc(p.ia)+'" alt="">':'')+(p.ib?'<img src="'+esc(p.ib)+'" alt="">':'')+'</span><span class="inm"><b>'+esc(p.a)+'</b> + '+esc(p.b)+'<small>'+p.n+' orders together'+(p.lift>=1.5?' · '+p.lift.toFixed(1)+'× more than chance':'')+'</small></span><span class="ivl">'+p.conf+'%</span></li>').join('')+'</ul>':'<p class="iempty">Needs a few orders with 2+ items.</p>')
+      +(S.catPairs.length?'<h4>Category combos</h4>'+bars(S.catPairs,r=>r[1],v=>v+' orders',r=>esc(r[0])):'')+'</section>'
+    +'<section class="icard"><h3>Top seller in each category</h3>'+(lead.length?'<table class="itab"><thead><tr><th scope="col">Category</th><th scope="col">Best seller</th><th scope="col">Sold</th><th scope="col">Runner-up</th></tr></thead><tbody>'+lead.map(l=>'<tr><td>'+esc(l.cat)+'</td><td><b>'+esc(l.top.name)+'</b></td><td>'+l.top.qty+' of '+l.n+'</td><td>'+(l.second?esc(l.second.name):'–')+'</td></tr>').join('')+'</tbody></table>':'<p class="iempty">No sales yet.</p>')+'</section>'
+    +'<section class="icard"><h3>Orders by hour</h3><p class="isub">When orders come in. Busiest: '+hl(busy)+'.</p>'+colChart(S.hours.slice(6),S.hours.slice(6).map((_,i)=>hl(i+6)),v=>String(v),busy-6)+'</section>'
+    +'<section class="icard"><h3>'+(INS.days===1?'Today':'Sales by day')+'</h3>'+(INS.days===1?'<p class="isub">'+S.N+' orders · '+M(S.rev)+'</p>':colChart(S.daily.slice().reverse().map(d=>Math.round(d.r)),S.daily.slice().reverse().map((_,i,a)=>{ const t=new Date(Date.now()-(a.length-1-i)*864e5); return a.length>14?(t.getDate()%5===0?String(t.getDate()):''):D[t.getDay()].slice(0,2)+' '+t.getDate(); }),v=>'$'+v,-1))
+      +'<h4>By weekday</h4>'+colChart(S.dow,D,v=>String(v),wk)+'</section>'
+    +'<section class="icard"><h3>Sales by category</h3>'+bars(S.cats.slice(0,10),r=>r.rev,v=>M(v),r=>esc(r.cat))+'<h4>Top brands</h4>'+bars(S.brands,r=>r.rev,v=>M(v),r=>esc(r.b))+'</section>'
+    +'<section class="icard"><h3>Stock &amp; substitutes</h3><div class="imini"><div><b>'+S.oosRate+'%</b><span>of items were out of stock</span></div><div><b>'+S.subsOff+'</b><span>substitutes offered</span></div><div><b>'+pct(S.subsOk,S.subsOff)+'%</b><span>accepted</span></div></div>'
+      +(S.oosTop.length?'<h4>Ran out most</h4>'+bars(S.oosTop,r=>r[1],v=>v+'×',r=>esc(r[0])):'<p class="iempty">Nothing ran out. 👍</p>')+'</section>'
+    +'<section class="icard"><h3>Customers &amp; ratings</h3><div class="imini"><div><b>'+S.custN+'</b><span>customers</span></div><div><b>'+S.repeatPct+'%</b><span>ordered again</span></div><div><b>'+S.counterPct+'%</b><span>paid at the counter</span></div></div>'
+      +(S.rated?'<h4>Pickup ratings</h4>'+bars([5,4,3,2,1].map(n=>[n,S.stars[n-1]]),r=>r[1],v=>String(v),r=>r[0]+' ★')+(S.tags.length?'<p class="itags">'+S.tags.map(([t,n])=>'<span>'+esc(t)+' · '+n+'</span>').join('')+'</p>':''):'<p class="iempty">No ratings yet. Customers rate after pickup.</p>')+'</section>'
+    +'</div>'; }
+$('#insBtn').addEventListener('click',async()=>{ mctx=null; $('#mt').textContent='Insights'; const xb=document.querySelector('#modal [data-mx]'); xb.dataset.lbl=xb.dataset.lbl||xb.textContent; xb.textContent='← Back to orders'; xb.setAttribute('aria-label','Back to orders');
+  $('#mbody').innerHTML='<div id="ins" class="ins"><p class="iempty">Loading orders…</p></div>'; $('#mfoot').innerHTML=''; $('#modal').hidden=false; insDraw(); await insLoad(); insDraw(); });
+document.addEventListener('click',e=>{ const r=e.target.closest('[data-ird]'), b=e.target.closest('[data-iby]'); if(r){ INS.days=+r.dataset.ird; insDraw(); } if(b){ INS.by=b.dataset.iby; insDraw(); } });
+document.addEventListener('change',e=>{ if(e.target.id==='insSample'){ INS.sample=e.target.checked; insDraw(); } });
 // ===== Change many prices at once: whole store, a department or a category, by a percentage =====
 let BULK={pct:10,scope:'all',round:true};
 const r9=(v,up)=>+Math.max(0.09,(up?Math.ceil((v+0.01)*10-1e-9):Math.floor((v+0.01)*10+1e-9))/10-0.01).toFixed(2);   // shelf-style: ends in 9 ($2.79, $26.39); up when raising, down when lowering
