@@ -1009,7 +1009,7 @@ const VCPWA=(function(){
       if(d.type==='open'&&d.url){ const h=new URL(d.url).hash; if(h&&location.hash!==h) location.hash=h; } });
     // Auto-update: each time the app opens or comes back to the front, ask the site for its build number.
     // If it's newer, fetch the new version and reload into it as soon as nobody is mid-checkout.
-    const BUILD='298b302ffe99'; let newer=false, lastCheck=0;
+    const BUILD='ea2d10ef38ae'; let newer=false, lastCheck=0;
     const idle=()=>!document.querySelector('.pwa-sheet,#pm:not([hidden]),#modal:not([hidden])')&&!document.body.classList.contains('cartopen')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
     const swap=()=>{ if(!newer) return; if(!idle()) return setTimeout(swap,4000); try{ sessionStorage.setItem('vc-updated',BUILD); }catch(_){} location.reload(); };
     async function checkVer(){ if(BUILD.length!==12||Date.now()-lastCheck<20000) return; lastCheck=Date.now();
@@ -1651,7 +1651,7 @@ const VCPWA=(function(){
       let fi=null; if(p.flavors.length){ fi=p.flavors.findIndex(f=>String(i.name||'').includes(f)); if(fi<0) fi=p.flavors.length===1?0:null; if(fi==null) return; }
       const k=key(id,si,fi); cart[k]=(cart[k]||0)+q; n+=q; });
     save(); refreshCart(); return n; }
-  window.VCSHOP={reorder:t=>{ const n=reorder(t); if(n){ toast('✓ '+n+' item'+(n>1?'s':'')+' added to your cart'); setTimeout(()=>{ const b=document.getElementById('cartBtn'); if(b) b.click(); },350); } else toast('Those items aren\'t available right now'); return n; }};
+  window.VCSHOP={prices:()=>{ const o={}; Object.values(byId).forEach(p=>(p.sizes||[]).forEach(z=>{ o[p.id+'|'+z.size]=z.price; })); return o; },reorder:t=>{ const n=reorder(t); if(n){ toast('✓ '+n+' item'+(n>1?'s':'')+' added to your cart'); setTimeout(()=>{ const b=document.getElementById('cartBtn'); if(b) b.click(); },350); } else toast('Those items aren\'t available right now'); return n; }};
   document.addEventListener('click',e=>{ const r=e.target.closest('[data-reorder]'); if(r){ e.preventDefault(); location.hash='#/'; setTimeout(()=>window.VCSHOP.reorder(r.dataset.reorder),50); } });
   const PXORIG=Object.fromEntries(P.map(p=>[p.id,p.sizes.map(z=>Object.assign({},z))]));
   function applyPx(m){ const touched=new Set(Object.keys(PXAPP).concat(Object.keys(m||{})).map(k=>k.slice(0,k.indexOf('|'))));
