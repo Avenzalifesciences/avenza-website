@@ -13,6 +13,12 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap"></noscript>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%231B4332%22/%3E%3Ctext x=%2232%22 y=%2242%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2226%22 fill=%22white%22 text-anchor=%22middle%22%3EVC%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Village Craft">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
   :root{
     --garnet:#1B4332; --garnet-2:#2D6A4F; --ink:#141414; --muted:#666; --line:#ECE8E4; --bg:#FFFFFF; --tile:#F5F4F2;
@@ -822,7 +828,205 @@ const VCS=(function(){
     busy=false; }
   // mineFn: the shop passes its own order tokens, so a shopper only ever downloads their own orders
   function start(f,every,mineFn){ imgOf=f||imgOf; mine=mineFn||null; if(!URL) return; poll(); setInterval(poll,every||4000); document.addEventListener('visibilitychange',poll); }
-  return {push,start,on:f=>subs.push(f),live:!!URL};
+  return {push,start,on:f=>subs.push(f),live:!!URL,url:URL,now:()=>{ if(URL) poll(); }};
+})();
+
+// ===== Install as an app + order notifications (PWA). Shared by the shop and the store screen; build_shop.py sets ROLE and BASE. =====
+// Android / desktop: notifications work right in the browser, and "Install app" adds an icon. iPhone / iPad: Apple only allows
+// web notifications once the site is added to the Home Screen, so we show the two taps that takes.
+const VCPWA=(function(){
+  const ROLE='shop', BASE='./', STORE='Village Craft Beer';
+  const iOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const canPush=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+  const get=(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(_){ return d; } };
+  const put=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(_){} };
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let reg=null, deferred=null; const subs=[]; const fire=()=>subs.forEach(f=>{ try{ f(); }catch(_){} });
+
+  // iPhone: a manifest without start_url makes the Home Screen app open on the page it was added from, so an order page
+  // added to the Home Screen opens on that order (with ?o=<token>, which survives even if the #hash is dropped).
+  if(ROLE==='shop'&&iOS&&!standalone()){ const l=document.querySelector('link[rel=manifest]'); if(l) l.href=BASE+'app-ios.webmanifest'; }
+  if(ROLE==='shop') handoff();
+  // ?o= is only for adding an order page to the Home Screen: drop it once the shopper moves on
+  if(ROLE==='shop') window.addEventListener('hashchange',()=>{ if(!location.hash.startsWith('#/order/')&&/[?&]o=/.test(location.search)) history.replaceState(null,'',location.pathname+location.hash); });
+
+  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+    navigator.serviceWorker.register(BASE+'sw.js',{scope:BASE}).then(r=>{ reg=r; fire();
+      if(ROLE==='store') setInterval(()=>r.update().catch(()=>{}),30*60000);   // the tablet stays open for days: pick up new versions
+    }).catch(()=>{});
+    navigator.serviceWorker.addEventListener('message',e=>{ const d=e.data||{};
+      if(d.type==='push'&&typeof VCS!=='undefined') VCS.now();
+      if(d.type==='open'&&d.url){ const h=new URL(d.url).hash; if(h&&location.hash!==h) location.hash=h; } });
+    let had=!!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{   // a new version took over: on the store tablet, reload when idle
+      if(!had){ had=true; return; }
+      if(ROLE==='store'){ const idle=()=>document.querySelector('.modal:not([hidden]),.pwa-sheet')||/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||'');
+        const t=setInterval(()=>{ if(!idle()){ clearInterval(t); location.reload(); } },5000); } });
+  }
+  window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferred=e; fire(); });
+  window.addEventListener('appinstalled',()=>{ deferred=null; put('vc-installed',Date.now()); fire(); });
+
+  // --- notifications ---
+  const b64=s=>{ s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; return Uint8Array.from(atob(s),c=>c.charCodeAt(0)); };
+  const url=()=>typeof VCS!=='undefined'&&VCS.url;
+  async function vapid(){ const c=get('vc-vapid',null); if(c&&c.at>Date.now()-864e5) return c.key;
+    const d=await (await fetch(url()+(url().includes('?')?'&':'?')+'vapid=1')).json(); if(!d.key) throw new Error('no key'); put('vc-vapid',{key:d.key,at:Date.now()}); return d.key; }
+  async function subscription(make){
+    const r=reg||await navigator.serviceWorker.ready; let s=await r.pushManager.getSubscription(), key=null;
+    if(s&&make){ key=await vapid(); const sk=s.options&&s.options.applicationServerKey; if(sk&&btoa(String.fromCharCode(...new Uint8Array(sk))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')!==key){ await s.unsubscribe(); s=null; } }
+    if(!s&&make) s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(key||await vapid())});
+    return s;
+  }
+  const doneKey=(kind,k)=>kind+':'+k;
+  async function register(kind,k,no){
+    const s=await subscription(true), j=s.toJSON();
+    const r=await fetch(url(),{method:'POST',body:JSON.stringify({action:'sub',kind,key:k,no:no||'',sub:{endpoint:j.endpoint,keys:j.keys}})});
+    const d=await r.json().catch(()=>({})); if(!d.ok) throw new Error(d.error||'Could not turn on notifications');
+    const done=get('vc-push',{}); done[doneKey(kind,k)]=j.endpoint; const ks=Object.keys(done); if(ks.length>30) delete done[ks[0]]; put('vc-push',done);
+  }
+  function state(kind,k){
+    if(!url()) return 'off';
+    if(!canPush()) return iOS&&!standalone()?'install':'unsupported';
+    if(Notification.permission==='denied') return 'denied';
+    if(Notification.permission==='granted'&&get('vc-push',{})[doneKey(kind,k)]) return 'on';
+    return 'ask';
+  }
+  async function enable(kind,k,no){
+    if(Notification.permission!=='granted'){ const p=await Notification.requestPermission(); if(p!=='granted') throw new Error(p==='denied'?'Notifications are blocked. You can allow them in your browser settings.':'Notifications were not turned on.'); }
+    try{ await register(kind,k,no); }catch(_){ throw new Error('Couldn\'t turn on updates right now. Please try again in a minute.'); }
+  }
+  // Already allowed on this phone (an earlier order): sign up a new order without asking again.
+  async function auto(kind,k,no){ if(state(kind,k)!=='ask'||Notification.permission!=='granted') return false; try{ await register(kind,k,no); return true; }catch(_){ return false; } }
+
+  // --- install ---
+  const installable=()=>!standalone()&&(!!deferred||iOS);
+  async function install(){
+    if(deferred){ const d=deferred; deferred=null; d.prompt(); try{ await d.userChoice; }catch(_){} fire(); return; }
+    sheet(ROLE==='store'?'Install the orders app':'Add Village Craft to your Home Screen', iOS?iosSteps():otherSteps());
+  }
+  const shareIcon='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 3l4 4-1.4 1.4L13 6.8V15h-2V6.8L9.4 8.4 8 7zM5 10h3v2H7v8h10v-8h-1v-2h3v12H5z"/></svg>';
+  function iosSteps(){ const app=ROLE==='store'?'VC Orders':'Village Craft';
+    return '<ol class="pwa-steps"><li><b>Tap Share</b> '+shareIcon+' in Safari\'s toolbar'+(navigator.userAgent.includes('CriOS')?' (in Chrome: the share icon at the top)':'')+'.</li>'
+      +'<li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>'
+      +'<li>Open <b>'+app+'</b> from your Home Screen and tap <b>'+(ROLE==='store'?'Turn on alerts':'Turn on updates')+'</b>.</li></ol>'
+      +(ROLE==='shop'?'<p class="pwa-fine">Your order comes with you into the app. Apple allows website notifications only from the Home Screen (iOS 16.4 or later).</p>':''); }
+  function otherSteps(){ return '<ol class="pwa-steps"><li>Open your browser menu <b>⋮</b>.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>'; }
+  let lastFocus=null;
+  function sheet(title,body,actions){
+    close(); lastFocus=document.activeElement;
+    const el=document.createElement('div'); el.className='pwa-sheet'; el.innerHTML='<div class="pwa-card" role="dialog" aria-modal="true" aria-labelledby="pwaT"><button class="pwa-x" aria-label="Close">×</button><h2 id="pwaT">'+esc(title)+'</h2>'+body+(actions||'')+'</div>';
+    el.addEventListener('click',e=>{ if(e.target===el||e.target.closest('.pwa-x')) close(); });
+    document.body.appendChild(el); el.querySelector('.pwa-x').focus();
+    return el;
+  }
+  function close(){ const el=document.querySelector('.pwa-sheet'); if(el){ el.remove(); if(lastFocus&&lastFocus.focus) lastFocus.focus(); } }
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
+
+  // --- shop: the iPhone hand-off, the order page box and the install bar ---
+  function handoff(){
+    const q=new URLSearchParams(location.search), o=q.get('o');
+    let list=get('vcb-orders',[]); const known=new Set(list.map(x=>x.token));
+    const add=x=>{ if(x&&x.token&&!known.has(x.token)){ list.unshift({token:x.token,no:x.no||'',at:x.at||Date.now()}); known.add(x.token); } };
+    if(o&&/^[\w-]{4,60}$/.test(o)) add({token:o});
+    try{ const c=document.cookie.split('; ').find(x=>x.startsWith('vco=')); if(c) JSON.parse(decodeURIComponent(c.slice(4))).forEach(add); }catch(_){}
+    list=list.slice(0,20); put('vcb-orders',list);
+    if(standalone()&&o&&!location.hash.startsWith('#/order/')) history.replaceState(null,'',location.pathname+'#/order/'+o);
+    else if(standalone()&&(!location.hash||location.hash==='#/')&&!sessionStorage.getItem('vc-opened')){   // opening the app: show an order in progress
+      const live=list.find(x=>Date.now()-x.at<3*36e5); if(live) history.replaceState(null,'',location.pathname+'#/order/'+live.token); }
+    try{ sessionStorage.setItem('vc-opened','1'); }catch(_){}
+  }
+  function remember(token,no){   // a cookie too, because iPhone copies cookies (not saved data) into a Home Screen app
+    const list=get('vcb-orders',[]); if(!list.some(x=>x.token===token)){ list.unshift({token,no:no||'',at:Date.now()}); put('vcb-orders',list.slice(0,20)); }
+    const keep=get('vcb-orders',[]).filter(x=>Date.now()-x.at<2*864e5).slice(0,5).map(x=>({token:x.token,no:x.no,at:x.at}));
+    document.cookie='vco='+encodeURIComponent(JSON.stringify(keep))+';path='+location.pathname.replace(/[^/]*$/,'')+';max-age=172800;samesite=lax'+(location.protocol==='https:'?';secure':'');
+  }
+  const FINAL=['picked_up','delivered','cancelled','pending_payment'];
+  async function orderBox(token,o){
+    const box=document.getElementById('pwaBox'); if(!box) return;
+    remember(token,o.order_no);
+    if(FINAL.includes(o.status)){ box.innerHTML=''; return; }
+    if(await auto('order',token,o.order_no)&&!document.getElementById('pwaBox')) return;
+    const b=document.getElementById('pwaBox'); if(!b) return;
+    const st=state('order',token);
+    const more=deferred?'<button class="pwa-lnk" data-pwa="install">or install the app</button>':'';
+    b.innerHTML={
+      on:'<div class="pwa-on">🔔 Live updates are on. We\'ll notify this phone at each step.</div>',
+      ask:'<div class="pwa-box"><div><b>🔔 Get live updates on this phone</b><span>Like a delivery app: we notify you when the store starts, if an item needs your answer, and when it\'s ready.</span></div><button class="pwa-btn" data-pwa="enable">Turn on updates</button>'+more+'<p class="pwa-err" hidden></p></div>',
+      install:'<div class="pwa-box"><div><b>📲 Get live updates, like a delivery app</b><span>On iPhone, add Village Craft to your Home Screen. Your order comes with it, and the app can send you updates.</span></div><button class="pwa-btn" data-pwa="install">Show me how</button></div>',
+      denied:'<div class="pwa-on off">🔕 Notifications are blocked for this site. Allow them in your browser settings to get live updates.</div>'
+    }[st]||'';
+    if(st==='install'){ const u=new URL(location.href); u.searchParams.set('o',token); history.replaceState(null,'',u.pathname+u.search+u.hash); }
+    b.querySelectorAll('[data-pwa]').forEach(x=>x.addEventListener('click',async()=>{
+      if(x.dataset.pwa==='install') return install();
+      x.disabled=true; x.textContent='Turning on…';
+      try{ await enable('order',token,o.order_no); orderBox(token,o); }catch(e){ const er=b.querySelector('.pwa-err'); er.textContent=e.message; er.hidden=false; x.disabled=false; x.textContent='Turn on updates'; }
+    }));
+  }
+  function bar(){   // a small "get the app" bar on phones, from the second visit, until dismissed (30 days)
+    if(ROLE!=='shop'||standalone()||!matchMedia('(max-width: 820px)').matches) return;
+    const v=get('vc-visits',0)+1; put('vc-visits',v);
+    const show=()=>{ if(document.querySelector('.pwa-bar')||!installable()||v<2||get('vc-bar-no',0)>Date.now()-30*864e5) return;
+      const el=document.createElement('div'); el.className='pwa-bar'; el.setAttribute('role','region'); el.setAttribute('aria-label','Get the app');
+      el.innerHTML='<img src="'+BASE+'icon-192.png" alt="" width="36" height="36"><span><b>Village Craft app</b><small>Order faster · live pickup updates</small></span><button class="pwa-btn sm" data-pwa="get">Get app</button><button class="pwa-x" aria-label="Not now">×</button>';
+      el.querySelector('[data-pwa=get]').addEventListener('click',()=>{ el.remove(); install(); });
+      el.querySelector('.pwa-x').addEventListener('click',()=>{ put('vc-bar-no',Date.now()); el.remove(); });
+      document.body.appendChild(el); };
+    setTimeout(show,2500); subs.push(show);
+  }
+  function footer(){ const f=document.querySelector('footer.site'); if(!f||ROLE!=='shop') return;
+    const d=document.createElement('div'); d.className='pwa-foot'; f.insertBefore(d,f.querySelector('.fine'));
+    const draw=()=>{ d.innerHTML=installable()?'<b>Get the app</b><button class="pwa-lnk" data-pwa="install">📲 Install Village Craft</button><br>Live pickup updates on your phone.':''; const x=d.querySelector('[data-pwa]'); if(x) x.addEventListener('click',install); };
+    draw(); subs.push(draw); }
+
+  // --- store screen: alerts button and tablet setup ---
+  function storeUi(){
+    const btn=document.getElementById('pushBtn'), setup=document.getElementById('setupBtn'); if(!btn) return;
+    const draw=()=>{ const st=state('store',STORE);
+      btn.hidden=st==='off'||st==='unsupported'; btn.classList.toggle('off',st!=='on');
+      btn.textContent={on:'🔔 Alerts on',ask:'🔕 Turn on alerts',install:'📲 Install app',denied:'🔕 Alerts blocked'}[st]||''; };
+    btn.addEventListener('click',async()=>{ const st=state('store',STORE);
+      if(st==='install') return install();
+      if(st==='denied') return sheet('Alerts are blocked','<p>This browser was told not to show notifications for this site. Open the browser\'s site settings, allow Notifications, then tap the button again.</p>');
+      if(st==='on') return sheet('Order alerts are on','<p>This device gets a notification for every new online order and every substitute answer, even when the screen is off or another app is open.</p>');
+      btn.disabled=true; btn.textContent='Turning on…';
+      try{ await enable('store',STORE); }catch(e){ sheet('Alerts not turned on','<p>'+esc(e.message)+'</p>'); }
+      btn.disabled=false; draw(); });
+    if(setup) setup.addEventListener('click',()=>{
+      const st=state('store',STORE), acts='<div class="pwa-acts">'+(installable()?'<button class="pwa-btn" data-pwa="install">Install the app</button>':'')+(st==='ask'?'<button class="pwa-btn line" data-pwa="alerts">Turn on alerts</button>':'')+'</div>';
+      const el=sheet('Set up the order tablet',
+        '<h3>Android tablet (best)</h3><ol class="pwa-steps"><li>Open this page in <b>Chrome</b> and tap <b>Install app</b> (below, or in Chrome\'s <b>⋮</b> menu).</li><li>Open <b>VC Orders</b> from the home screen and tap <b>Turn on alerts</b>.</li>'
+        +'<li>Settings → Display → Screen timeout: the longest. Keep the tablet on its charger.</li><li>Optional: Settings → Security → <b>App pinning</b>, so the tablet stays on the orders app.</li></ol>'
+        +'<h3>iPad</h3><ol class="pwa-steps"><li>In <b>Safari</b> tap Share '+shareIcon+' → <b>Add to Home Screen</b>.</li><li>Open <b>VC Orders</b> from the Home Screen and tap <b>Turn on alerts</b>.</li>'
+        +'<li>Settings → Display &amp; Brightness → Auto-Lock: <b>Never</b>.</li><li>Optional: Settings → Accessibility → <b>Guided Access</b>, so the iPad stays on the orders app.</li></ol>'
+        +'<p class="pwa-fine">Keep the sound on and the volume up. New orders ring every 20 seconds until someone accepts them.</p>',acts);
+      el.querySelectorAll('[data-pwa]').forEach(x=>x.addEventListener('click',()=>{ close(); if(x.dataset.pwa==='install') install(); else btn.click(); }));
+    });
+    draw(); subs.push(draw);
+  }
+
+  const css=document.createElement('style'); css.textContent=
+    '.pwa-sheet{position:fixed;inset:0;z-index:200;background:rgba(10,20,15,.5);display:flex;align-items:flex-end;justify-content:center;animation:pwaF .15s}'
+    +'@media (min-width:700px){.pwa-sheet{align-items:center}}@keyframes pwaF{from{opacity:0}}'
+    +'.pwa-card{position:relative;background:#fff;color:#14221B;width:min(520px,100%);max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:22px 22px 26px;box-shadow:0 -8px 40px rgba(0,0,0,.25)}'
+    +'@media (min-width:700px){.pwa-card{border-radius:20px}}.pwa-card h2{font-size:21px;margin:0 40px 12px 0;line-height:1.25}.pwa-card h3{font-size:16px;margin:16px 0 6px}'
+    +'.pwa-x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:#F0EEE8;font-size:22px;line-height:1;color:#14221B;cursor:pointer}'
+    +'.pwa-steps{margin:0;padding-left:22px;display:grid;gap:9px;font-size:16px;line-height:1.45}.pwa-steps svg{vertical-align:-4px;color:#0A66D8}'
+    +'.pwa-fine{font-size:13.5px;color:#56605B;margin:14px 0 0}.pwa-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}'
+    +'.pwa-btn{background:#1B4332;color:#fff;border:0;border-radius:999px;padding:12px 18px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;min-height:44px}'
+    +'.pwa-btn.line{background:#fff;color:#1B4332;box-shadow:inset 0 0 0 2px #1B4332}.pwa-btn.sm{padding:9px 14px;min-height:40px;font-size:14px}.pwa-btn:disabled{opacity:.6}'
+    +'.pwa-lnk{background:none;border:0;padding:6px 0;font:inherit;font-weight:700;color:#1B4332;text-decoration:underline;cursor:pointer;min-height:32px}'
+    +'.pwa-box{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#EEF6F1;border:1.5px solid #B7D7C4;border-radius:14px;padding:14px 16px;margin:14px 0 4px}'
+    +'.pwa-box>div{flex:1 1 220px}.pwa-box b{display:block;font-size:16px}.pwa-box span{display:block;font-size:14px;color:#3D4A43;margin-top:3px;line-height:1.4}'
+    +'.pwa-err{flex-basis:100%;margin:0;color:#B00020;font-size:14px}.pwa-on{background:#EEF6F1;border-radius:12px;padding:10px 14px;margin:14px 0 4px;font-size:14.5px;font-weight:600;color:#1B4332}.pwa-on.off{background:#FFF3E0;color:#6B3A00}'
+    +'.pwa-bar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px 10px 10px 12px;box-shadow:0 6px 30px rgba(0,0,0,.22);animation:pwaU .25s}'
+    +'@keyframes pwaU{from{transform:translateY(20px);opacity:0}}.pwa-bar img{border-radius:9px}.pwa-bar span{flex:1;line-height:1.2}.pwa-bar b{display:block;font-size:15px}.pwa-bar small{font-size:12.5px;color:#56605B}'
+    +'.pwa-bar .pwa-x{position:static;width:36px;height:36px;font-size:20px}body:has(.pwa-bar) .orderpill{display:none!important}'
+    +'.pwa-foot .pwa-lnk{color:inherit}'
+    +'header .tg.off{background:rgba(255,255,255,.12)}';
+  document.head.appendChild(css);
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>{ footer(); bar(); storeUi(); }); else { footer(); bar(); storeUi(); }
+  return {orderBox,install,installable,state,enable,on:f=>subs.push(f),standalone};
 })();
 
 (function(){
@@ -1345,7 +1549,7 @@ const VCS=(function(){
     opToken=token; clearTimeout(opTimer);
     const box=$('#orderBox');
     if(!quiet) box.innerHTML='<div class="obox"><p class="lead">Loading your order…</p></div>';
-    let o; try{ o=await api.track(token); }catch(e){ box.innerHTML='<div class="obox"><h1>Order not found</h1><p class="lead">Check the link, or ask at the counter.</p></div>'; return; }
+    let o; try{ o=await api.track(token); renderOrder.tries=0; }catch(e){ if(!live&&VCS.live&&(renderOrder.tries=(renderOrder.tries||0)+1)<8){ if(!quiet) box.innerHTML='<div class="obox"><p class="lead">Loading your order…</p></div>'; opTimer=setTimeout(()=>renderOrder(token,true),1500); return; } box.innerHTML='<div class="obox"><h1>Order not found</h1><p class="lead">Check the link, or ask at the counter.</p></div>'; return; }
     if(opToken!==token) return;
     drawOrder(token,o);
     if(!FINAL.includes(o.status)&&o.status!=='pending_payment') opTimer=setTimeout(()=>renderOrder(token,true),live?15000:3000);
@@ -1362,6 +1566,7 @@ const VCS=(function(){
     const stepIx={received:0,accepted:1,picking:1,ready:2,picked_up:3}[st];
     let h='<div class="obox"><div class="ono">Order '+esc(o.order_no)+(o.demo?' · demo':'')+'</div><h1>'+esc(head[0])+'</h1><p class="lead">'+esc(head[1])+'</p>';
     if(stepIx!=null) h+='<div class="ostep">'+[o.payment==='pay_in_store'?'Placed':'Paid','Preparing','Ready','Picked up'].map((t,i)=>'<div class="'+(i<=stepIx?'on':'')+'">'+t+'</div>').join('')+'</div>';
+    h+='<div id="pwaBox"></div>';
     if(o.id_required&&!FINAL.includes(st)) h+='<span class="idnote">🪪 Bring a valid photo ID for the 21+ items. The store checks it before handing over your order.</span>';
     if((o.items||[]).some(i=>i.sub&&i.sub.status==='offered')) h+='<div class="subask">🔄 An item is out of stock. Please accept or decline the store\'s substitute below.</div>';
     if(o.demo&&st==='received') h+='<p class="demo2">Demo: the order is now on the store screen. Accept it there and this page updates by itself.</p>';
@@ -1385,7 +1590,7 @@ const VCS=(function(){
     if(st==='pending_payment') h+='<div class="paybox"><h3>Pay by card</h3><div id="sqCard" class="sqcard"></div><button class="addbig" id="payBtn">Pay '+money(+o.total)+(o.demo?' (demo)':'')+'</button>'
       +'<p class="ferr" id="payErr" hidden></p><p class="secure">🔒 Card details go straight to Square, the store\'s payment provider. We never see or store your card number.</p></div>';
     h+='<div class="oact">'+(o.can_cancel?'<button class="btn line" id="oCancel">Cancel order</button>':'')+'<a class="btn line" href="#/visit">Store &amp; directions</a></div></div>';
-    $('#orderBox').innerHTML=h;
+    $('#orderBox').innerHTML=h; if(typeof VCPWA!=='undefined') VCPWA.orderBox(token,o);
     if(st==='pending_payment') mountPay(token,o); else if(+o.balance_due>0&&!FINAL.includes(st)) mountPay(token,o,true);
     $$('[data-sub]').forEach(b=>b.addEventListener('click',async()=>{ b.disabled=true; await api.answer(token,+b.dataset.sub,b.dataset.ok==='1'); renderOrder(token,true); }));
     const c=$('#oCancel'); if(c) c.addEventListener('click',async()=>{ if(!confirm('Cancel order '+o.order_no+'?'+(+o.amount_paid>0?' Your payment will be refunded.':''))) return;
