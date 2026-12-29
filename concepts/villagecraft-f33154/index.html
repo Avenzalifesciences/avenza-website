@@ -1754,7 +1754,7 @@ const VCPWA=(function(){
       picked_up:['Picked up. Thanks!','Enjoy, and see you next time.'],
       cancelled:['Order cancelled',o.cancel_reason||'This order was cancelled.'] }[st]||['Order '+st,''];
     const stepIx={received:0,accepted:1,picking:1,ready:2,picked_up:3}[st];
-    let h='<div class="obox"><div class="ono">Order '+esc(o.order_no)+(o.demo?' · demo':'')+'</div><h1>'+esc(head[0])+'</h1><p class="lead">'+esc(head[1])+'</p>';
+    let h='<div class="obox"><div class="ono">'+(st==='pending_payment'?'New order':'Order '+esc(o.order_no))+(o.demo?' · demo':'')+'</div><h1>'+esc(head[0])+'</h1><p class="lead">'+esc(head[1])+'</p>';
     if(stepIx!=null) h+='<div class="ostep">'+[o.payment==='pay_in_store'?'Placed':'Paid','Preparing','Ready','Picked up'].map((t,i)=>'<div class="'+(i<=stepIx?'on':'')+'">'+t+'</div>').join('')+'</div>';
     h+='<div id="pwaBox"></div>';
     if(o.id_required&&!FINAL.includes(st)) h+='<span class="idnote">🪪 Bring a valid photo ID for the 21+ items. The store checks it before handing over your order.</span>';

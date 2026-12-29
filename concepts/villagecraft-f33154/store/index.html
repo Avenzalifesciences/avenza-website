@@ -42,7 +42,9 @@ header .logo .m{width:52px;height:52px;border-radius:13px;font-size:20px}header 
 @media (max-width:700px){nav.tabs{flex-wrap:nowrap;scrollbar-width:none;padding:12px 12px 2px}nav.tabs::-webkit-scrollbar{display:none}nav.tabs button{flex:none;padding:9px 14px;font-size:14.5px}}
 @media (max-width:520px){.ht{font-size:18px}header .logo small{font-size:12.5px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.sndgate{position:fixed;left:12px;right:12px;bottom:12px;z-index:90;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#FDECEA;border:2px solid var(--red);border-radius:14px;padding:12px 16px}
+body:has(#sndGate:not([hidden])){padding-bottom:150px}   /* the banner never covers the order buttons */
+@media (max-width:700px){.sndgate{padding:10px 12px!important;gap:6px!important}.sndgate button{width:100%;padding:12px 14px!important;font-size:15px!important}.sndgate span{font-size:13px}}
+.sndgate{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:90;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#FDECEA;border:2px solid var(--red);border-radius:14px;padding:12px 16px}
 .sndgate button{background:var(--red);color:#fff;border:0;border-radius:999px;padding:12px 20px;font:800 16px var(--sans);cursor:pointer}
 .sndgate span{color:#7a1a12;font-weight:600}
 :focus-visible{outline:3px solid #F2C94C;outline-offset:2px}
@@ -675,8 +677,11 @@ function ask(title,body,yes,no){ return new Promise(res=>{ const m=document.crea
   document.addEventListener('keydown',k); document.body.appendChild(m); m.querySelector('[data-no]').focus(); }); }
 $('#sound').addEventListener('click',()=>{ soundOn=!soundOn; put('vcb-store-sound',soundOn); draw(); if(soundOn) ding(); });
 let actx=null;
-window.__vcSound={ unlock(){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.resume) actx.resume(); }catch(_){} }, test(){ ding(); } };
-function ding(){ if(!soundOn) return; try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended'){ actx.resume(); $('#sndGate').hidden=false; } [0,.18,.36].forEach((d,i)=>{ const o=actx.createOscillator(), g=actx.createGain(); o.frequency.value=[880,1175,1568][i]; g.gain.setValueAtTime(.0001,actx.currentTime+d); g.gain.exponentialRampToValueAtTime(.3,actx.currentTime+d+.02); g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d+.3); o.connect(g).connect(actx.destination); o.start(actx.currentTime+d); o.stop(actx.currentTime+d+.32); }); }catch(_){} }
+window.__vcSound={ unlock(){ try{ if(navigator.audioSession) navigator.audioSession.type='playback';   // iPhone: ring even with the silent switch on (iOS 17+)
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.resume) actx.resume();
+    const b=actx.createBuffer(1,1,22050), s=actx.createBufferSource(); s.buffer=b; s.connect(actx.destination); s.start(0);   // a silent blip inside the tap is what unlocks Safari
+  }catch(_){} return !!actx&&actx.state==='running'; }, running(){ return !!actx&&actx.state==='running'; }, test(){ ding(); } };
+function ding(){ if(!soundOn) return; try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state!=='running'){ actx.resume(); $('#sndGate').hidden=false; } [0,.18,.36].forEach((d,i)=>{ const o=actx.createOscillator(), g=actx.createGain(); o.frequency.value=[880,1175,1568][i]; g.gain.setValueAtTime(.0001,actx.currentTime+d); g.gain.exponentialRampToValueAtTime(.3,actx.currentTime+d+.02); g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d+.3); o.connect(g).connect(actx.destination); o.start(actx.currentTime+d); o.stop(actx.currentTime+d+.32); }); }catch(_){} }
 let tt=null; function toast(m){ let el=$('.toast'); if(!el){ el=document.createElement('div'); el.className='toast'; el.setAttribute('role','status'); document.body.appendChild(el); } el.textContent=m; el.hidden=false; clearTimeout(tt); tt=setTimeout(()=>el.hidden=true,2600); }
 window.addEventListener('storage',e=>{ if(e.key==='vcb-demo-orders') draw(); });
 $('#demoNote').textContent=VCS.live?'Demo store screen. Demo orders paid on the concept site, from any phone or computer, show up here within seconds. In the live version it runs on the store\'s tablet.':'Demo store screen. It shows demo orders placed in this same browser. In the live version it runs on the store\'s tablet and gets every order instantly.';
@@ -695,8 +700,10 @@ setInterval(()=>{ if(soundOn&&!document.hidden&&Object.values(orders()).some(o=>
   const AC=window.AudioContext||window.webkitAudioContext;
   try{ const t=new AC(); if(t.state==='suspended') gate.hidden=false; t.close&&t.close(); }catch(_){}
   async function wake(){ try{ if('wakeLock' in navigator&&!lock){ lock=await navigator.wakeLock.request('screen'); lock.addEventListener('release',()=>{ lock=null; }); } }catch(_){} }
-  function unlock(){ wake(); if(unlocked) return; unlocked=true; window.__vcSound&&__vcSound.unlock(); setTimeout(()=>{ gate.hidden=true; },300); }
-  ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,unlock,{passive:true}));
+  // Keep trying on every tap until the sound is really on: iPhone Safari only allows it when a finger lifts (touchend/click)
+  function unlock(){ wake(); if(unlocked&&__vcSound.running()) return; window.__vcSound&&__vcSound.unlock();
+    setTimeout(()=>{ if(__vcSound.running()){ unlocked=true; gate.hidden=true; } },250); }
+  ['touchend','click','keydown','pointerup'].forEach(ev=>document.addEventListener(ev,unlock,{passive:true}));
   document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&unlocked) wake(); });
   document.getElementById('sndOn').addEventListener('click',()=>{ unlock(); window.__vcSound&&__vcSound.test(); });
 })();
