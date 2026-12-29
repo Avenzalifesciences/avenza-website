@@ -612,7 +612,7 @@ body:has(.paybox) .orderpill{display:none!important}
 
 /* app round 2: iPhone text autosizing made buttons narrower than their text; no "Start an order" pill over the order page */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-.sbtns .btn{min-width:max-content;justify-content:center}
+.sbtns .btn{flex:1 1 auto;min-width:0;height:auto!important;min-height:46px;padding:10px 14px!important;white-space:normal!important;text-align:center;justify-content:center;line-height:1.2}
 body[data-page="order"] .orderpill{display:none!important}
 body[data-page="order"] .opage{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 
@@ -807,13 +807,17 @@ const VCS=(function(){
   const URL="https://script.google.com/macros/s/AKfycbyePPJYhDCYOmlnqdDboQ3LOu-unggN4KChh6A1rTVfmeQn9WkYTkK48aUYWZf9ZZ3s/exec", STORE='Village Craft Beer', subs=[]; let imgOf=()=>'', since=0, busy=false, mine=null;
   const get=(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(_){ return d; } };
   const put=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(_){} };
-  function push(tk,o){ if(!URL) return; const c=JSON.parse(JSON.stringify(o)); (c.items||[]).forEach(i=>{ delete i.img; }); if(c.texts) c.texts=c.texts.slice(-4);
-    fetch(URL,{method:'POST',body:JSON.stringify({tk,o:c,store:STORE,address:'552 LaGuardia Pl, New York',site:location.href.split('#')[0].split('?')[0]})}).catch(()=>{}); }
+  // Send a change to the relay. The relay merges it with its copy and answers with the merged order, which we apply
+  // straight away, so the other side's latest changes show up without waiting for the next check. Retries on a bad signal.
+  function push(tk,o,n){ if(!URL) return; n=n||0; const c=JSON.parse(JSON.stringify(o)); (c.items||[]).forEach(i=>{ delete i.img; }); if(c.texts) c.texts=c.texts.slice(-4);
+    fetch(URL,{method:'POST',body:JSON.stringify({tk,o:c,store:STORE,address:'552 LaGuardia Pl, New York',site:location.href.split('#')[0].split('?')[0]})})
+      .then(r=>r.json()).then(d=>{ if(d&&d.o&&apply(tk,d.o)) subs.forEach(f=>f(tk)); })
+      .catch(()=>{ if(n<4) setTimeout(()=>push(tk,get('vcb-demo-orders',{})[tk]||o,n+1),[2000,4000,8000,15000][n]); }); }
   // Phone and store both edit the same order. Merge field by field so a copy that is a few seconds old can't undo
   // the other side's work: progress only moves forward, payments only add up, an answered substitute stays answered.
   const RANK={pending_payment:0,received:1,accepted:2,picking:3,ready:4,picked_up:5};
   function merge(cur,o){
-    if(!cur) return o; const m=Object.assign({},cur,o);
+    if(!cur) return o; const m=Object.assign({},cur,o); m.updated=Math.max(+cur.updated||0,+o.updated||0); if(cur.customer) m.customer=Object.assign({},o.customer,cur.customer);
     if(cur.cancelled||o.cancelled){ m.cancelled=true; if(cur.status==='cancelled'||o.status==='cancelled') m.status='cancelled'; }
     else if((RANK[cur.status]||0)>(RANK[o.status]||0)) m.status=cur.status;
     ['paid_at','accepted_at','ready_at','done_at','id_checked','refund_at','extra_paid_at','extra_collected_at','extra_method','cancel_reason'].forEach(k=>{ if(m[k]==null&&cur[k]!=null) m[k]=cur[k]; });
@@ -825,15 +829,18 @@ const VCS=(function(){
       return mi; });
     return m;
   }
-  function apply(tk,o){ const all=get('vcb-demo-orders',{}), cur=all[tk]; if(cur&&(cur.updated||0)>=(o.updated||0)) return false;
-    (o.items||[]).forEach(i=>{ if(!i.img&&i.pid) i.img=imgOf(i.pid); }); all[tk]=merge(cur,o); put('vcb-demo-orders',all); return true; }
+  // Never judge by timestamps: the phone's and the store's clocks can differ by a minute. Merge, and redraw if anything changed.
+  const same=(a,b)=>JSON.stringify(a,(k,v)=>k==='img'||k==='updated'?undefined:v)===JSON.stringify(b,(k,v)=>k==='img'||k==='updated'?undefined:v);
+  function apply(tk,o){ const all=get('vcb-demo-orders',{}), cur=all[tk];
+    (o.items||[]).forEach(i=>{ if(!i.img&&i.pid) i.img=imgOf(i.pid); }); const m=merge(cur,o);
+    if(cur&&same(m,cur)) return false; all[tk]=m; put('vcb-demo-orders',all); return true; }
   async function poll(){ if(busy||document.hidden) return; busy=true;
     try{ const tks=mine?mine():null; if(tks&&!tks.length){ busy=false; return; }
       const d=await (await fetch(URL+(URL.includes('?')?'&':'?')+'since='+since+(tks?'&tks='+encodeURIComponent(tks.slice(0,20).join(',')):''))).json(); since=Math.max(since,(d.now||0)-60000);
       const ch=(d.orders||[]).filter(x=>x&&x.tk&&x.o&&apply(x.tk,x.o)).map(x=>x.tk); ch.forEach(tk=>subs.forEach(f=>f(tk))); }catch(_){}
     busy=false; }
   // mineFn: the shop passes its own order tokens, so a shopper only ever downloads their own orders
-  function start(f,every,mineFn){ imgOf=f||imgOf; mine=mineFn||null; if(!URL) return; poll(); setInterval(poll,every||4000); document.addEventListener('visibilitychange',poll); }
+  function start(f,every,mineFn){ imgOf=f||imgOf; mine=mineFn||null; if(!URL) return; poll(); setInterval(poll,every||3000); document.addEventListener('visibilitychange',poll); }
   return {push,start,on:f=>subs.push(f),live:!!URL,url:URL,now:()=>{ if(URL) poll(); }};
 })();
 
@@ -868,7 +875,9 @@ const VCPWA=(function(){
     navigator.serviceWorker.addEventListener('controllerchange',()=>{   // a new version took over: on the store tablet, reload when idle
       if(!had){ had=true; return; }
       if(ROLE==='store'){ const idle=()=>document.querySelector('.modal:not([hidden]),.pwa-sheet')||/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||'');
-        const t=setInterval(()=>{ if(!idle()){ clearInterval(t); location.reload(); } },5000); } });
+        const t=setInterval(()=>{ if(!idle()){ clearInterval(t); location.reload(); } },5000); }
+      else { const busy=()=>document.body.classList.contains('cartopen')||/^#\/checkout/.test(location.hash)||document.querySelector('.pwa-sheet,#pm:not([hidden]),#gate:not([hidden])')||/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||'');
+        const t=setInterval(()=>{ if(!busy()){ clearInterval(t); location.reload(); } },3000); } });   // customer app: pick up a new version without a manual restart
   }
   window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferred=e; fire(); });
   window.addEventListener('appinstalled',()=>{ deferred=null; put('vc-installed',Date.now()); fire(); });
@@ -996,6 +1005,33 @@ const VCPWA=(function(){
     const a=document.createElement('button'); a.type='button'; a.className='pwa-mitem'; a.innerHTML='<span>📲</span>Get the app<em>Free</em>'; m.parentNode.insertBefore(a,m);
     a.addEventListener('click',()=>{ const x=document.getElementById('mclose'); if(x) x.click(); install(); });
     const draw=()=>{ a.hidden=!installable(); }; draw(); subs.push(draw); }
+  // "Your orders": every order this phone placed stays one tap away (home screen and menu), finished ones included.
+  const LBL={pending_payment:['Not paid yet','w'],received:['Order received','a'],accepted:['Preparing','a'],picking:['Preparing','a'],ready:['Ready for pickup','r'],picked_up:['Picked up','d'],cancelled:['Cancelled','x']};
+  function myOrders(){ const all=get('vcb-demo-orders',{}), cut=Date.now()-30*864e5;
+    return get('vcb-orders',[]).filter(x=>x&&x.token&&(x.at||0)>cut).map(x=>{ const o=all[x.token]||{}, st=o.cancelled?'cancelled':(o.status||'received');
+      return {token:x.token,no:o.order_no||x.no||'Order',st,at:o.created||x.at,total:+o.total||0,n:(o.items||[]).reduce((a,i)=>a+(+i.ordered||+i.qty||0),0)}; })
+      .filter(x=>x.st!=='pending_payment'||Date.now()-x.at<36e5).sort((a,b)=>b.at-a.at); }
+  function when(t){ const d=new Date(t), now=new Date(), tm=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+    if(d.toDateString()===now.toDateString()) return 'Today '+tm; const y=new Date(now-864e5); if(d.toDateString()===y.toDateString()) return 'Yesterday '+tm;
+    return d.toLocaleDateString([], {month:'short',day:'numeric'})+' '+tm; }
+  const live=st=>['received','accepted','picking','ready'].includes(st);
+  function orderRow(x){ const l=LBL[x.st]||[x.st,'a'];
+    return '<a class="pwa-ord" href="#/order/'+x.token+'"><span class="pwa-ost '+l[1]+'">'+l[0]+'</span><b>'+esc(x.no)+'</b><small>'+when(x.at)+(x.n?' · '+x.n+' item'+(x.n>1?'s':''):'')+(x.total?' · $'+x.total.toFixed(2):'')+'</small><i aria-hidden="true">›</i></a>'; }
+  function ordersUi(){ if(ROLE!=='shop') return;
+    const home=document.querySelector('main > [data-page="home"]'), mf=document.querySelector('#mmenu .mfoot');
+    let hb=null, mb=null;
+    if(home){ hb=document.createElement('section'); hb.className='pwa-orders'; hb.setAttribute('aria-label','Your orders'); home.insertBefore(hb,home.firstChild); }
+    if(mf){ mb=document.createElement('div'); mb.className='pwa-morders'; const top=document.getElementById('mOpen'); top&&top.parentNode===mf.parentNode?top.after(mb):mf.parentNode.insertBefore(mb,mf); }
+    const draw=()=>{ const list=myOrders();
+      if(hb){ const act=list.filter(x=>live(x.st)), recent=act.length?act:list.slice(0,1).filter(x=>Date.now()-x.at<2*864e5);
+        hb.hidden=!list.length; hb.innerHTML=list.length?'<div class="pwa-oh"><h2>'+(act.length?'Your order'+(act.length>1?'s':'')+' in progress':'Your last order')+'</h2>'+(list.length>recent.length?'<button type="button" class="pwa-all">All orders ('+list.length+')</button>':'')+'</div>'+(recent.length?recent:list.slice(0,1)).slice(0,3).map(orderRow).join(''):''; }
+      if(mb){ mb.hidden=!list.length; mb.innerHTML=list.length?'<div class="pwa-mh">Your orders</div>'+list.slice(0,8).map(orderRow).join(''):''; } };
+    draw(); subs.push(draw);
+    window.addEventListener('storage',e=>{ if(e.key==='vcb-demo-orders'||e.key==='vcb-orders') draw(); });
+    window.addEventListener('hashchange',draw); setInterval(draw,15000);
+    if(typeof VCS!=='undefined') VCS.on(draw);
+    document.addEventListener('click',e=>{ if(e.target.closest('.pwa-all')){ const b=document.getElementById('burger'); if(b) b.click(); }
+      if(e.target.closest('.pwa-morders .pwa-ord')){ const x=document.getElementById('mclose'); if(x) setTimeout(()=>x.click(),0); } }); }
   function footer(){ const f=document.querySelector('footer.site'); if(!f||ROLE!=='shop') return;
     const d=document.createElement('div'); d.className='pwa-foot'; f.insertBefore(d,f.querySelector('.fine'));
     const draw=()=>{ d.innerHTML=installable()?'<b>Get the app</b><button class="pwa-lnk" data-pwa="install">📲 Install Village Craft</button><br>Live pickup updates on your phone.':''; const x=d.querySelector('[data-pwa]'); if(x) x.addEventListener('click',install); };
@@ -1046,6 +1082,12 @@ const VCPWA=(function(){
     +'@keyframes pwaU{from{transform:translateY(20px);opacity:0}}.pwa-bar img{border-radius:9px}.pwa-bar span{flex:1;line-height:1.2}.pwa-bar b{display:block;font-size:15px}.pwa-bar small{font-size:12.5px;color:#56605B}'
     +'.pwa-bar .pwa-x{position:static;width:36px;height:36px;font-size:20px}body:has(.pwa-bar) .orderpill{display:none!important}'
     +'.pwa-foot .pwa-lnk{color:inherit}'
+    +'.pwa-orders{margin:14px auto 6px;max-width:1180px;padding:0 16px}.pwa-orders[hidden],.pwa-morders[hidden]{display:none}.pwa-oh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.pwa-oh h2{font-size:18px;margin:0;font-weight:800}'
+    +'.pwa-all{margin-left:auto;background:none;border:0;color:#1B4332;font:inherit;font-weight:800;font-size:14.5px;text-decoration:underline;cursor:pointer;padding:6px 0}'
+    +'.pwa-ord{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"no st i" "sm sm i";column-gap:10px;row-gap:3px;align-items:center;text-decoration:none;color:#14221B;background:#fff;border:1.5px solid #E4E0D6;border-radius:14px;padding:12px 14px;margin:0 0 8px;min-height:44px}'
+    +'.pwa-ord b{grid-area:no;font-size:16.5px}.pwa-ord small{grid-area:sm;color:#56605B;font-size:13.5px}.pwa-ord i{grid-area:i;font-style:normal;font-size:26px;color:#8A938E}'
+    +'.pwa-ost{grid-area:st;justify-self:start;font-size:12.5px;font-weight:800;border-radius:999px;padding:3px 10px;background:#EEF6F1;color:#1B4332}.pwa-ost.r{background:#1E7B34;color:#fff}.pwa-ost.d{background:#EEE;color:#555}.pwa-ost.x{background:#FDECEC;color:#A50E25}.pwa-ost.w{background:#FFF4D6;color:#7A4F00}'
+    +'.pwa-ord:focus-visible{outline:3px solid #F2C94C;outline-offset:2px}.pwa-morders{margin:10px 0}.pwa-mh{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#56605B;margin:6px 4px 8px}.pwa-morders .pwa-ord{margin-bottom:6px;padding:10px 12px}'
     +'.pwa-lead{font-size:16px;color:#33413A;margin:0 0 14px;line-height:1.45}.pwa-visual{display:grid;gap:12px}'
     +'.pwa-step{display:grid;grid-template-columns:30px 112px 1fr;gap:12px;align-items:center;background:#F6F4EE;border-radius:14px;padding:12px}'
     +'.pwa-step p{margin:0;font-size:15.5px;line-height:1.35}.pwa-step p small{display:block;color:#56605B;font-size:13px;margin-top:4px}'
@@ -1062,7 +1104,7 @@ const VCPWA=(function(){
     +'@media (max-width:400px){.pwa-step{grid-template-columns:28px 92px 1fr;gap:9px}}'
     +'header .tg.off{background:rgba(255,255,255,.12)}';
   document.head.appendChild(css);
-  const boot=()=>{ footer(); menu(); bar(); storeUi(); };
+  const boot=()=>{ footer(); ordersUi(); menu(); bar(); storeUi(); };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
   return {orderBox,install,installable,state,enable,on:f=>subs.push(f),standalone};
 })();
