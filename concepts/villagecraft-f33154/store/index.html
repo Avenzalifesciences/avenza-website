@@ -41,7 +41,13 @@ header .logo .m{width:52px;height:52px;border-radius:13px;font-size:20px}header 
 .pxflag{display:block;margin-top:4px;color:#8A5A00;font-weight:700}
 .chg{display:inline-block;margin-top:6px;background:none;border:1.5px solid var(--line);border-radius:999px;padding:7px 12px;font:700 13.5px var(--sans);color:#1B4332;cursor:pointer;min-height:36px}
 .pxhelp{color:#555;margin:0 0 10px}.pxq{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:10px}
-.pxl{display:grid;gap:10px;max-height:60vh;overflow:auto}.pxp{display:flex;gap:12px;border:1px solid var(--line);border-radius:14px;padding:10px}.pxp>img{width:56px;height:56px;object-fit:contain;background:#F6F4EF;border-radius:10px;flex:none}
+.pxl{display:grid;gap:10px;max-height:52vh;overflow:auto}
+.mbox:has(#pxl){max-width:880px!important;width:94vw}@media (min-width:900px){.pxl{grid-template-columns:1fr 1fr}}
+.pxtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid var(--line)}.pxtabs::-webkit-scrollbar{display:none}
+.pxtabs button{flex:none;border:0;background:#F1EEE7;border-radius:999px;padding:9px 14px;font:700 14px var(--sans);cursor:pointer;color:#2B2A27;min-height:40px}.pxtabs button span{font-size:12px;opacity:.7;margin-left:2px}
+.pxtabs button.on{background:#1B4332;color:#fff}
+.pxcats{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.pxcats button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:600 13.5px var(--sans);cursor:pointer;min-height:36px}.pxcats button span{font-size:11.5px;color:#777}
+.pxcats button.on{border-color:#1B4332;background:#E8F1EC;color:#1B4332}.pxp{display:flex;gap:12px;border:1px solid var(--line);border-radius:14px;padding:10px}.pxp>img{width:56px;height:56px;object-fit:contain;background:#F6F4EF;border-radius:10px;flex:none}
 .pxn{flex:1;min-width:0}.pxn>b{display:block}.pxn>small{color:#666}.pxr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}.pxs{min-width:96px;font-weight:600;font-size:14px}.pxs em{font-style:normal;font-size:11px;background:#E6F4EA;color:#1B4332;border-radius:6px;padding:1px 6px}
 .pxi{display:inline-flex;align-items:center;gap:2px;border:1.5px solid var(--line);border-radius:10px;padding:0 8px;font-weight:700}.pxi input{width:76px;border:0;font:inherit;font-size:16px;padding:9px 2px;outline:none;background:none}
 .pxsz{flex:1;min-width:120px;font:inherit;font-size:15px;padding:9px 10px;border:1.5px dashed var(--line);border-radius:10px}
@@ -248,7 +254,7 @@ const VCPWA=(function(){
       if(d.type==='open'&&d.url){ const h=new URL(d.url).hash; if(h&&location.hash!==h) location.hash=h; } });
     // Auto-update: each time the app opens or comes back to the front, ask the site for its build number.
     // If it's newer, fetch the new version and reload into it as soon as nobody is mid-checkout.
-    const BUILD='97bb41292cc3'; let newer=false, lastCheck=0;
+    const BUILD='4709bf28f093'; let newer=false, lastCheck=0;
     const idle=()=>!document.querySelector('.pwa-sheet,#pm:not([hidden]),#modal:not([hidden])')&&!document.body.classList.contains('cartopen')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
     const swap=()=>{ if(!newer) return; if(!idle()) return setTimeout(swap,4000); try{ sessionStorage.setItem('vc-updated',BUILD); }catch(_){} location.reload(); };
     async function checkVer(){ if(BUILD.length!==12||Date.now()-lastCheck<20000) return; lastCheck=Date.now();
@@ -701,7 +707,15 @@ loadPx(); setInterval(loadPx,120000);
 function savePx(id,size,price){ const k=id+'|'+size; if(price==='') delete PXM[k]; else PXM[k]=price; put('vcb-prices',PXM); applyPxC();
   if(!VCS.url) return Promise.resolve(true);
   return fetch(VCS.url,{method:'POST',body:JSON.stringify({action:'price',store:STORE,id,size,price})}).then(r=>r.json()).then(d=>{ if(d&&d.prices){ PXM=d.prices; put('vcb-prices',PXM); applyPxC(); } return !!(d&&d.ok); }).catch(()=>false); }
-function pxList(q){ const n=q.trim().toLowerCase(), ps=(n?C.filter(p=>(p.name+' '+p.brand+' '+p.cat).toLowerCase().includes(n)):C).slice(0,30);
+// Prices by department and category, same as the shop; search works across everything
+const PXD=[['beer','🍺 Beer & Cider'],['drinks','🥤 Drinks'],['energy','⚡ Energy & Coffee'],['snacks','🍿 Snacks'],['candy','🍬 Candy & Gum'],['fresh','🥛 Fresh'],['home','🧴 Health & Home'],['tobacco','🪪 Tobacco']].filter(([d])=>C.some(p=>p.dept===d));
+let PXF={d:PXD[0][0],c:''};
+function pxNav(){ const cats=[...new Set(C.filter(p=>p.dept===PXF.d).map(p=>p.cat))];
+  return '<div class="pxtabs" role="tablist" aria-label="Departments">'+PXD.map(([d,t])=>'<button role="tab" aria-selected="'+(PXF.d===d)+'" class="'+(PXF.d===d?'on':'')+'" data-pxd="'+d+'">'+t+' <span>'+C.filter(p=>p.dept===d).length+'</span></button>').join('')+'</div>'
+    +'<div class="pxcats">'+['<button class="'+(!PXF.c?'on':'')+'" data-pxc="">All</button>'].concat(cats.map(c=>'<button class="'+(PXF.c===c?'on':'')+'" data-pxc="'+esc(c)+'">'+esc(c)+' <span>'+C.filter(p=>p.dept===PXF.d&&p.cat===c).length+'</span></button>')).join('')+'</div>'; }
+function pxList(q){ const n=q.trim().toLowerCase();
+  if($('#pxnav')){ $('#pxnav').innerHTML=n?'<p class="pxhelp" style="margin:4px 0 8px">Searching all departments. Clear the search to browse by category.</p>':pxNav(); }
+  const ps=n?C.filter(p=>(p.name+' '+p.brand+' '+p.cat).toLowerCase().includes(n)).slice(0,40):C.filter(p=>p.dept===PXF.d&&(!PXF.c||p.cat===PXF.c)).sort((a,b)=>a.cat.localeCompare(b.cat)||a.name.localeCompare(b.name));
   $('#pxl').innerHTML=ps.length?ps.map(p=>{ const o=ORIGC.find(x=>x.id===p.id);
     return '<div class="pxp"><img src="'+esc(p.img)+'" alt=""><div class="pxn"><b>'+esc(p.name)+'</b><small>'+esc(p.cat)+(p.age?' · 21+':'')+'</small>'
       +p.sizes.map(z=>{ const was=(o.sizes.find(y=>y[0]===z[0])||[])[1];
@@ -710,12 +724,13 @@ function pxList(q){ const n=q.trim().toLowerCase(), ps=(n?C.filter(p=>(p.name+' 
       +'<form class="pxr pxadd" data-px="'+esc(p.id)+'" data-add="1"><input class="pxsz" placeholder="Add a size, e.g. 12-pack" aria-label="New size for '+esc(p.name)+'"><label class="pxi">$<input inputmode="decimal" aria-label="Price for the new size"></label><button class="pxsave">Add</button></form></div></div>'; }).join('')
     :'<p style="color:#555">No products match "'+esc(q)+'".</p>'; }
 $('#pxBtn').addEventListener('click',()=>{ mctx=null; $('#mt').textContent='Online prices';
-  $('#mbody').innerHTML='<p class="pxhelp">See what customers pay online. Change a price, or add a size the store carries. The website updates within a minute and new orders use it.</p><input id="pxq" class="pxq" type="search" placeholder="Search, e.g. Marlboro, Modelo, Celsius" aria-label="Search products"><div id="pxl" class="pxl"></div>';
+  $('#mbody').innerHTML='<p class="pxhelp">See what customers pay online. Change a price, or add a size the store carries. The website updates within a minute and new orders use it.</p><input id="pxq" class="pxq" type="search" placeholder="Search, e.g. Marlboro, Modelo, Celsius" aria-label="Search products"><div id="pxnav"></div><div id="pxl" class="pxl"></div>';
   $('#mfoot').innerHTML=''; pxList(''); $('#pxq').addEventListener('input',e=>pxList(e.target.value)); $('#modal').hidden=false; loadPx().then(()=>{ if($('#pxl')) pxList($('#pxq').value); }); });
 document.addEventListener('submit',async e=>{ const f=e.target.closest('[data-px]'); if(!f) return; e.preventDefault();
   const id=f.dataset.px, sz=f.dataset.add?f.querySelector('.pxsz').value.trim():f.dataset.sz, raw=f.querySelector('.pxi input').value.trim().replace('$','');
   if(!sz){ toast('Type the size first'); return; } if(!(+raw>0)){ toast('Type a price like 12.99'); return; }
   const ok=await savePx(id,sz,+(+raw).toFixed(2)); toast(ok?'✓ Saved. Online price for '+sz+' is now '+money(+raw):'Saved on this screen. It will reach the website when online'); pxList($('#pxq').value); });
+document.addEventListener('click',e=>{ const d=e.target.closest('[data-pxd]'), c=e.target.closest('[data-pxc]'); if(!d&&!c) return; if(d){ PXF={d:d.dataset.pxd,c:''}; } else PXF.c=c.dataset.pxc; pxList($('#pxq').value); $('#pxl').scrollTop=0; });
 document.addEventListener('click',async e=>{ const d=e.target.closest('[data-pxdel]'); if(!d) return; const f=d.closest('[data-px]'); await savePx(f.dataset.px,f.dataset.sz,''); toast('✓ Back to the original price'); pxList($('#pxq').value); });
 // ===== Change an item's price or size on an order (the store has the big size, a price is different) =====
 let CHG=null;

@@ -743,6 +743,14 @@ footer.site div > a{display:inline-flex;align-items:center;min-height:28px;paddi
 
 .pxnote{background:#FFF6DF;border:1px solid #F0D58C;color:#5C4400;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14.5px;font-weight:600}
 
+/* tobacco: brand rows inside each type */
+.tgroup{margin:22px 0 8px;padding-top:6px;border-top:1px solid #ECE7DD}.tgroup:first-of-type{border-top:0}
+.tgh{font-family:var(--display);font-weight:600;font-size:26px;margin:6px 0 8px;letter-spacing:-.02em}
+.tbrand{margin-top:10px}.tbrand .rowh h3{font-family:var(--display);font-weight:600;font-size:19px;margin:0;display:flex;align-items:center;gap:8px}
+.tcount{font-family:Inter,system-ui,sans-serif;font-size:12.5px;font-weight:700;color:#6B665D;background:#F1EEE7;border-radius:999px;padding:2px 8px}
+.tchips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}.tchips a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #D9D4CA;background:#fff;color:#1F1E1B;font-weight:700;font-size:14px;text-decoration:none}
+.tchips a span{font-size:12px;color:#6B665D;font-weight:700}.tchips a:hover{border-color:#1B4332}
+
 </style>
 </head>
 <body data-page="home">
@@ -1001,7 +1009,7 @@ const VCPWA=(function(){
       if(d.type==='open'&&d.url){ const h=new URL(d.url).hash; if(h&&location.hash!==h) location.hash=h; } });
     // Auto-update: each time the app opens or comes back to the front, ask the site for its build number.
     // If it's newer, fetch the new version and reload into it as soon as nobody is mid-checkout.
-    const BUILD='97bb41292cc3'; let newer=false, lastCheck=0;
+    const BUILD='4709bf28f093'; let newer=false, lastCheck=0;
     const idle=()=>!document.querySelector('.pwa-sheet,#pm:not([hidden]),#modal:not([hidden])')&&!document.body.classList.contains('cartopen')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
     const swap=()=>{ if(!newer) return; if(!idle()) return setTimeout(swap,4000); try{ sessionStorage.setItem('vc-updated',BUILD); }catch(_){} location.reload(); };
     async function checkVer(){ if(BUILD.length!==12||Date.now()-lastCheck<20000) return; lastCheck=Date.now();
@@ -1587,11 +1595,15 @@ const VCPWA=(function(){
   // ===== Tobacco =====
   function renderTob(){
     adBanner('tobacco','#tobBanner');
-    $('#tobacco').innerHTML=brandRow(b=>b.ps.every(p=>p.dept==='tobacco'),'Shop by brand')+DATA.tobacco.map(g=>{ const items=P.filter(p=>p.dept==='tobacco'&&p.cat===g.t);
-      return '<section class="row"><div class="rowh"><h2>'+esc(g.t)+'</h2><button class="nav" data-dir="-1" aria-label="Scroll left">‹</button><button class="nav" data-dir="1" aria-label="Scroll right">›</button></div>'
-        +(g.w?'<div class="twarn">'+esc(g.w)+'</div>':'')
-        +(items.length?'<div class="track">'+items.map(card).join('')+'</div>':'')
-        +'</section>'; }).join('');
+    const bname=p=>{ const b=brands.find(x=>!x.fam&&x.ps.includes(p)); return b?b.n:p.brand; };
+    $('#tobacco').innerHTML=brandRow(b=>b.ps.every(p=>p.dept==='tobacco'),'Shop by brand')+DATA.tobacco.map(g=>{ const items=P.filter(p=>p.dept==='tobacco'&&p.cat===g.t); if(!items.length) return '';
+      const by={}; items.forEach(p=>{ const n=bname(p); (by[n]=by[n]||[]).push(p); });
+      const big=Object.entries(by).filter(([,v])=>v.length>=2).sort((a,b)=>b[1].length-a[1].length), small=Object.entries(by).filter(([,v])=>v.length<2).flatMap(([,v])=>v);
+      const sub=(t,ps,id)=>'<section class="row tbrand"><div class="rowh"><h3>'+esc(t)+' <span class="tcount">'+ps.length+'</span></h3>'+(id?'<a class="all" href="#/brand/'+id+'">See all</a>':'')+'<button class="nav" data-dir="-1" aria-label="Scroll left">‹</button><button class="nav" data-dir="1" aria-label="Scroll right">›</button></div><div class="track">'+ps.map(card).join('')+'</div></section>';
+      const idOf=n=>{ const b=brands.find(x=>x.n===n); return b?b.id:''; };
+      return '<section class="tgroup"><h2 class="tgh">'+esc(g.t)+'</h2>'+(g.w?'<div class="twarn">'+esc(g.w)+'</div>':'')
+        +(big.length>1?'<div class="chips tchips">'+big.map(([n,v])=>'<a href="#/brand/'+idOf(n)+'">'+esc(n)+' <span>'+v.length+'</span></a>').join('')+'</div>':'')
+        +(big.length?big.map(([n,v])=>sub(n,v,idOf(n))).join('')+(small.length?(()=>{ const ns=[...new Set(small.map(bname))]; return sub(ns.length===1?ns[0]:ns.length<=3?ns.join(' · '):'More brands',small,ns.length===1?idOf(ns[0]):''); })():''):sub(g.t,items,''))+'</section>'; }).join('');
     setupTracks();
   }
   if(false) $('#tobacco').innerHTML=DATA.tobacco.map(g=>'<div class="tgroup"><h3>'+esc(g.t)+'</h3>'+(g.w?'<div class="w">'+esc(g.w)+'</div>':'<div style="height:10px"></div>')
