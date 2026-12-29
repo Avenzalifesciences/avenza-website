@@ -982,13 +982,16 @@ const VCS=(function(){
   function apply(tk,o){ const all=get('vcb-demo-orders',{}), cur=all[tk];
     (o.items||[]).forEach(i=>{ if(!i.img&&i.pid) i.img=imgOf(i.pid); }); const m=merge(cur,o);
     if(cur&&same(m,cur)) return false; all[tk]=m; put('vcb-demo-orders',all); return true; }
-  async function poll(){ if(busy||document.hidden) return; busy=true;
+  // A check that never answers (phone went to the background mid-request, bad signal) must not stop all later checks:
+  // each check gives up after 12 s, and a check stuck for 25 s is treated as finished.
+  let busyAt=0;
+  async function poll(){ if(document.hidden) return; if(busy&&Date.now()-busyAt<25000) return; busy=true; busyAt=Date.now(); const ac=typeof AbortController!=='undefined'?new AbortController():null, tm=ac&&setTimeout(()=>ac.abort(),12000);
     try{ const tks=mine?mine():null; if(tks&&!tks.length){ busy=false; return; }
-      const d=await (await fetch(URL+(URL.includes('?')?'&':'?')+'since='+since+(tks?'&tks='+encodeURIComponent(tks.slice(0,20).join(',')):''))).json(); since=Math.max(since,(d.now||0)-60000);
+      const d=await (await fetch(URL+(URL.includes('?')?'&':'?')+'since='+since+(tks?'&tks='+encodeURIComponent(tks.slice(0,20).join(',')):''),ac?{signal:ac.signal,cache:'no-store'}:{cache:'no-store'})).json(); since=Math.max(since,(d.now||0)-60000);
       const ch=(d.orders||[]).filter(x=>x&&x.tk&&x.o&&apply(x.tk,x.o)).map(x=>x.tk); ch.forEach(tk=>subs.forEach(f=>f(tk))); }catch(_){}
-    busy=false; }
+    if(tm) clearTimeout(tm); busy=false; }
   // mineFn: the shop passes its own order tokens, so a shopper only ever downloads their own orders
-  function start(f,every,mineFn){ imgOf=f||imgOf; mine=mineFn||null; if(!URL) return; poll(); setInterval(poll,every||3000); document.addEventListener('visibilitychange',poll); }
+  function start(f,every,mineFn){ imgOf=f||imgOf; mine=mineFn||null; if(!URL) return; poll(); setInterval(poll,every||3000); document.addEventListener('visibilitychange',poll); window.addEventListener('pageshow',poll); window.addEventListener('focus',poll); window.addEventListener('online',poll); }
   return {push,start,on:f=>subs.push(f),live:!!URL,url:URL,now:()=>{ if(URL) poll(); }};
 })();
 
@@ -1034,7 +1037,7 @@ const VCPWA=(function(){
       if(d.type==='open'&&d.url){ const h=new URL(d.url).hash; if(h&&location.hash!==h) location.hash=h; } });
     // Auto-update: each time the app opens or comes back to the front, ask the site for its build number.
     // If it's newer, fetch the new version and reload into it as soon as nobody is mid-checkout.
-    const BUILD='60084fc4abb4'; let newer=false, lastCheck=0;
+    const BUILD='1d80c8a9a976'; let newer=false, lastCheck=0;
     const idle=()=>!document.querySelector('.pwa-sheet,#pm:not([hidden]),#modal:not([hidden])')&&!document.body.classList.contains('cartopen')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
     const swap=()=>{ if(!newer) return; if(!idle()) return setTimeout(swap,4000); try{ sessionStorage.setItem('vc-updated',BUILD); }catch(_){} location.reload(); };
     async function checkVer(){ if(BUILD.length!==12||Date.now()-lastCheck<20000) return; lastCheck=Date.now();
@@ -1180,7 +1183,7 @@ const VCPWA=(function(){
     a.addEventListener('click',()=>{ const x=document.getElementById('mclose'); if(x) x.click(); install(); });
     const draw=()=>{ a.hidden=!installable(); }; draw(); subs.push(draw); }
   // "Your orders": every order this phone placed stays one tap away (home screen and menu), finished ones included.
-  const LBL={pending_payment:['Not paid yet','w'],received:['Order received','a'],accepted:['Preparing','a'],picking:['Preparing','a'],ready:['Ready for pickup','r'],picked_up:['Picked up','d'],cancelled:['Cancelled','x']};
+  const LBL={pending_payment:['Not paid yet','os-w'],received:['Order received','os-a'],accepted:['Preparing','os-a'],picking:['Preparing','os-a'],ready:['Ready for pickup','os-r'],picked_up:['Picked up','os-d'],cancelled:['Cancelled','os-x']};
   function myOrders(){ const all=get('vcb-demo-orders',{}), cut=Date.now()-30*864e5;
     return get('vcb-orders',[]).filter(x=>x&&x.token&&(x.at||0)>cut).map(x=>{ const o=all[x.token]||{}, st=o.cancelled?'cancelled':(o.status||'received');
       return {token:x.token,no:o.order_no||x.no||'Order',st,at:o.created||x.at,total:+o.total||0,n:(o.items||[]).reduce((a,i)=>a+(+i.ordered||+i.qty||0),0)}; })
@@ -1189,7 +1192,7 @@ const VCPWA=(function(){
     if(d.toDateString()===now.toDateString()) return 'Today '+tm; const y=new Date(now-864e5); if(d.toDateString()===y.toDateString()) return 'Yesterday '+tm;
     return d.toLocaleDateString([], {month:'short',day:'numeric'})+' '+tm; }
   const live=st=>['received','accepted','picking','ready'].includes(st);
-  function orderRow(x){ const l=LBL[x.st]||[x.st,'a'];
+  function orderRow(x){ const l=LBL[x.st]||[x.st,'os-a'];
     return '<a class="pwa-ord" href="#/order/'+x.token+'"><span class="pwa-ost '+l[1]+'">'+l[0]+'</span><b>'+esc(x.no)+'</b><small>'+when(x.at)+(x.n?' · '+x.n+' item'+(x.n>1?'s':''):'')+(x.total?' · $'+x.total.toFixed(2):'')+'</small><i aria-hidden="true">›</i></a>'; }
   function ordersUi(){ if(ROLE!=='shop') return;
     const home=document.querySelector('main > [data-page="home"]'), mf=document.querySelector('#mmenu .mfoot');
@@ -1299,7 +1302,7 @@ const VCPWA=(function(){
     +'.pwa-all{margin-left:auto;background:none;border:0;color:#1B4332;font:inherit;font-weight:800;font-size:14.5px;text-decoration:underline;cursor:pointer;padding:6px 0}'
     +'.pwa-ord{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"no st i" "sm sm i";column-gap:10px;row-gap:3px;align-items:center;text-decoration:none;color:#14221B;background:#fff;border:1.5px solid #E4E0D6;border-radius:14px;padding:12px 14px;margin:0 0 8px;min-height:44px}'
     +'.pwa-ord b{grid-area:no;font-size:16.5px}.pwa-ord small{grid-area:sm;color:#56605B;font-size:13.5px}.pwa-ord i{grid-area:i;font-style:normal;font-size:26px;color:#8A938E}'
-    +'.pwa-ost{grid-area:st;justify-self:start;font-size:12.5px;font-weight:800;border-radius:999px;padding:3px 10px;background:#EEF6F1;color:#1B4332}.pwa-ost.r{background:#1E7B34;color:#fff}.pwa-ost.d{background:#EEE;color:#555}.pwa-ost.x{background:#FDECEC;color:#A50E25}.pwa-ost.w{background:#FFF4D6;color:#7A4F00}'
+    +'.pwa-ost{grid-area:st;justify-self:start;font-size:12.5px;font-weight:800;border-radius:999px;padding:3px 10px;background:#EEF6F1;color:#1B4332}.pwa-ost.os-r{background:#1E7B34;color:#fff}.pwa-ost.os-d{background:#EEE;color:#555}.pwa-ost.os-x{background:#FDECEC;color:#A50E25}.pwa-ost.os-w{background:#FFF4D6;color:#7A4F00}'
     +'.pwa-sheet .pwa-ord{margin-bottom:8px}.pwa-sheet .pwa-mh{margin-top:14px}.pwa-ord:focus-visible{outline:3px solid #F2C94C;outline-offset:2px}.pwa-morders{margin:10px 0}.pwa-mh{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#56605B;margin:6px 4px 8px}.pwa-morders .pwa-ord{margin-bottom:6px;padding:10px 12px}'
     +'.pwa-lead{font-size:16px;color:#33413A;margin:0 0 14px;line-height:1.45}.pwa-visual{display:grid;gap:12px}'
     +'.pwa-step{display:grid;grid-template-columns:30px 112px 1fr;gap:12px;align-items:center;background:#F6F4EE;border-radius:14px;padding:12px}'

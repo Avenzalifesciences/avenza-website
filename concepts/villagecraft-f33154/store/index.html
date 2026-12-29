@@ -90,6 +90,52 @@ header .logo .m{width:52px;height:52px;border-radius:13px;font-size:20px}header 
 .imini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.imini div{background:#F6F4EF;border-radius:12px;padding:10px}.imini b{display:block;font-size:20px}.imini span{font-size:12px;color:#5E5A52}
 .itags{display:flex;flex-wrap:wrap;gap:6px}.itags span{background:#EEF4F0;color:#1B4332;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700}
 @media (max-width:640px){.ikpi b{font-size:23px}.ikpis{grid-template-columns:repeat(2,1fr)}.itab th:nth-child(4),.itab td:nth-child(4){display:none}}
+/* Prices table */
+.mbox:has(#pxl) .pxl{display:block;overflow:auto;border:1px solid var(--line);border-radius:16px;background:#fff;grid-template-columns:none!important;padding-bottom:0}
+.pxsum{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 2px 8px;font-size:14px;color:#4A4740}.pxsum b{color:#1F1E1B}
+.pxtog{display:inline-flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;min-height:40px;padding:0 12px;border:1.5px solid var(--line);border-radius:999px;background:#fff}.pxtog input{width:18px;height:18px;accent-color:#1B4332}.pxtog span{background:#F1EEE7;border-radius:999px;padding:1px 8px;font-size:12px}
+.pxtable{--cols:minmax(240px,2.4fr) minmax(120px,1fr) minmax(90px,.9fr) 92px 130px 96px 150px;min-width:980px}
+.pxhead,.pxp{display:grid;grid-template-columns:var(--cols);align-items:center}
+.pxhead{position:sticky;top:0;z-index:2;background:#F6F4EF;border-bottom:1px solid var(--line)}
+.pxth{padding:10px 12px;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#5E5A52}.pxth button{all:unset;cursor:pointer;display:inline-flex;gap:2px;min-height:28px;align-items:center}.pxth button:focus-visible{outline:2px solid #1B4332;outline-offset:2px;border-radius:4px}.pxth[aria-sort=ascending],.pxth[aria-sort=descending]{color:#1B4332}
+.pxp{border:0;border-radius:0;padding:0;border-bottom:1px solid #EFEBE3;grid-template-rows:repeat(var(--n),auto);gap:0}.pxp:last-child{border-bottom:0}.pxp:hover{background:#FCFBF8}.pxp.changed{box-shadow:inset 3px 0 0 #E2A93B}
+.pxp>.c-prod{grid-row:1/span var(--n);grid-column:1;align-self:start;display:flex;gap:12px;align-items:center;padding:12px}
+.pxp>.c-prod img{width:44px;height:44px;object-fit:contain;background:#F6F4EF;border-radius:10px;flex:none}.pxp>.c-prod b{display:block;font-size:14.5px;line-height:1.25}.pxp>.c-prod small{color:#6B665D;font-size:12.5px}
+.pxp>.c-cat{grid-row:1/span var(--n);grid-column:2;align-self:start;padding:14px 12px}.pxcat{display:inline-block;background:#EEF4F0;color:#1B4332;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700}
+.pxp .pxr{display:contents}.pxp .pxr>div{padding:6px 12px;min-height:52px;display:flex;align-items:center}
+.pxr>.c-size{grid-column:3}.pxr>.c-orig{grid-column:4;color:#6B665D;font-variant-numeric:tabular-nums}.pxr>.c-price{grid-column:5}.pxr>.c-chg{grid-column:6}.pxr>.c-act{grid-column:7;gap:6px}
+.pxwas{text-decoration:line-through;color:#8A8478}
+.pxp .pxi{background:#fff}.pxp .pxi input{width:72px;font-variant-numeric:tabular-nums}.pxp .pxr.dirty .pxi{border-color:#E2A93B;background:#FFF8E6}
+.pxp .pxsave{min-height:38px;padding:0 14px;background:#F1EEE7;color:#1B4332}.pxp .pxr.dirty .pxsave{background:#1B4332;color:#fff}.pxp .pxdel{min-height:38px}
+.pxch{display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:3px 9px;font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums}.pxch.up{background:#FFF1D6;color:#7A4B00}.pxch.down{background:#E6EEF9;color:#1F4A8A}.pxch.none{color:#A39E93;padding:3px 0}
+.pxaddrow{grid-column:3/-1;padding:2px 12px 10px}.pxaddt{border:0;background:none;color:#1B4332;font:700 13px var(--sans);cursor:pointer;min-height:34px;padding:0}.pxaddt:hover{text-decoration:underline}
+.pxadd{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.pxaddrow .pxadd{display:flex!important;flex-wrap:wrap;gap:8px;align-items:center;margin:0}.pxaddrow .pxadd .pxsave{background:#1B4332;color:#fff}
+.pxchm{display:none}.pxempty{padding:30px;text-align:center;color:#6B665D}
+@media (min-width:761px) and (max-width:1100px){
+ .pxtable{--cols:minmax(180px,2fr) minmax(80px,.9fr) 84px 124px 92px 150px;min-width:0}
+ .pxhead .c-cat,.pxp>.c-cat{display:none}.pxhead .c-size{grid-column:2}.pxhead .c-orig{grid-column:3}.pxhead .c-price{grid-column:4}.pxhead .c-chg{grid-column:5}.pxhead .c-act{grid-column:6}
+ .pxp .pxr>.c-size{grid-column:2}.pxp .pxr>.c-orig{grid-column:3}.pxp .pxr>.c-price{grid-column:4}.pxp .pxr>.c-chg{grid-column:5}.pxp .pxr>.c-act{grid-column:6}.pxaddrow{grid-column:2/-1}
+ .pxp>.c-prod small::after{content:' · ' attr(data-cat)}
+}
+@media (max-width:760px){
+ .pxtable{min-width:0}.pxhead{display:none}
+ .pxp{display:block;padding:10px 12px 6px}.pxp .pxr{display:flex!important;align-items:center;gap:8px;border-top:1px dashed #EFEBE3}.pxp .pxr:first-of-type{border-top:0}
+ .pxp .pxr>.c-size{flex:1 1 auto;min-width:0}.pxp .pxr>.c-price,.pxp .pxr>.c-act{flex:none}.pxp .pxi input{width:64px}.pxp .pxs{min-width:0;overflow-wrap:anywhere}
+ .pxp>.c-prod{grid-row:auto;grid-column:1/-1;padding:0 0 6px}.pxp>.c-cat{display:none}
+ .pxp .pxr>div{min-height:46px;padding:4px 0}
+ .pxp .pxr>.c-size{grid-column:1;flex-wrap:wrap;gap:2px 8px}.pxp .pxr>.c-orig{display:none}.pxp .pxr>.c-price{grid-column:2;padding-right:8px}.pxp .pxr>.c-chg{display:none}.pxp .pxr>.c-act{grid-column:3}
+ .pxchm{display:inline-flex!important}.pxaddrow{grid-column:1/-1;padding:0 0 6px}
+ .pxsum{flex-wrap:wrap}
+ #modal .mbox:has(#pxl)>header{padding-top:max(10px,env(safe-area-inset-top));padding-bottom:10px;flex-wrap:nowrap;gap:10px}
+ #modal .mbox:has(#pxl)>header h2{font-size:21px;white-space:nowrap}
+ #modal .mbox:has(#pxl)>header .x{min-height:38px;padding:0 12px;font-size:13.5px;white-space:nowrap}
+ #modal .mbox:has(#pxl) .pxhelp:first-child{display:none}
+ #modal .mbox:has(#pxl) .mb{padding:10px 12px}
+ #modal .mbox:has(#pxl) .pxq{padding:10px 12px;margin-bottom:8px}
+ #modal .mbox:has(#pxl) .pxbulkb{min-height:42px;margin-bottom:8px}
+ #modal .pxtabs button{padding:7px 12px;min-height:38px;font-size:13.5px}
+ #modal .pxcats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:2px 0 8px;padding-bottom:2px}#modal .pxcats::-webkit-scrollbar{display:none}#modal .pxcats button{flex:none}
+}
 /* Prices: a full page, not a small window */
 .modal:has(#pxl,#ins){padding:0;place-items:stretch;background:var(--bg,#F4F1EA)}
 .mbox:has(#pxl,#ins){max-width:none!important;width:100%!important;height:100%;max-height:none!important;border-radius:0!important}
@@ -104,8 +150,8 @@ header .logo .m{width:52px;height:52px;border-radius:13px;font-size:20px}header 
 .pxtabs button{flex:none;border:0;background:#F1EEE7;border-radius:999px;padding:9px 14px;font:700 14px var(--sans);cursor:pointer;color:#2B2A27;min-height:40px}.pxtabs button span{font-size:12px;opacity:.7;margin-left:2px}
 .pxtabs button.on{background:#1B4332;color:#fff}
 .pxcats{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.pxcats button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:600 13.5px var(--sans);cursor:pointer;min-height:36px}.pxcats button span{font-size:11.5px;color:#777}
-.pxcats button.on{border-color:#1B4332;background:#E8F1EC;color:#1B4332}.pxp{display:flex;gap:12px;border:1px solid var(--line);border-radius:14px;padding:10px}.pxp>img{width:56px;height:56px;object-fit:contain;background:#F6F4EF;border-radius:10px;flex:none}
-.pxn{flex:1;min-width:0}.pxn>b{display:block}.pxn>small{color:#666}.pxr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}.pxs{min-width:96px;font-weight:600;font-size:14px}.pxs em{font-style:normal;font-size:11px;background:#E6F4EA;color:#1B4332;border-radius:6px;padding:1px 6px}
+.pxcats button.on{border-color:#1B4332;background:#E8F1EC;color:#1B4332}
+.pxs{min-width:96px;font-weight:600;font-size:14px}.pxs em{font-style:normal;font-size:11px;background:#E6F4EA;color:#1B4332;border-radius:6px;padding:1px 6px}
 .pxi{display:inline-flex;align-items:center;gap:2px;border:1.5px solid var(--line);border-radius:10px;padding:0 8px;font-weight:700}.pxi input{width:76px;border:0;font:inherit;font-size:16px;padding:9px 2px;outline:none;background:none}
 .pxsz{flex:1;min-width:120px;font:inherit;font-size:15px;padding:9px 10px;border:1.5px dashed var(--line);border-radius:10px}
 .pxsave{background:#1B4332;color:#fff;border:0;border-radius:999px;padding:9px 16px;font:800 14px var(--sans);cursor:pointer;min-height:40px}.pxdel{background:none;border:0;color:var(--red);font:700 13px var(--sans);text-decoration:underline;cursor:pointer;min-height:40px}
@@ -275,13 +321,16 @@ const VCS=(function(){
   function apply(tk,o){ const all=get('vcb-demo-orders',{}), cur=all[tk];
     (o.items||[]).forEach(i=>{ if(!i.img&&i.pid) i.img=imgOf(i.pid); }); const m=merge(cur,o);
     if(cur&&same(m,cur)) return false; all[tk]=m; put('vcb-demo-orders',all); return true; }
-  async function poll(){ if(busy||document.hidden) return; busy=true;
+  // A check that never answers (phone went to the background mid-request, bad signal) must not stop all later checks:
+  // each check gives up after 12 s, and a check stuck for 25 s is treated as finished.
+  let busyAt=0;
+  async function poll(){ if(document.hidden) return; if(busy&&Date.now()-busyAt<25000) return; busy=true; busyAt=Date.now(); const ac=typeof AbortController!=='undefined'?new AbortController():null, tm=ac&&setTimeout(()=>ac.abort(),12000);
     try{ const tks=mine?mine():null; if(tks&&!tks.length){ busy=false; return; }
-      const d=await (await fetch(URL+(URL.includes('?')?'&':'?')+'since='+since+(tks?'&tks='+encodeURIComponent(tks.slice(0,20).join(',')):''))).json(); since=Math.max(since,(d.now||0)-60000);
+      const d=await (await fetch(URL+(URL.includes('?')?'&':'?')+'since='+since+(tks?'&tks='+encodeURIComponent(tks.slice(0,20).join(',')):''),ac?{signal:ac.signal,cache:'no-store'}:{cache:'no-store'})).json(); since=Math.max(since,(d.now||0)-60000);
       const ch=(d.orders||[]).filter(x=>x&&x.tk&&x.o&&apply(x.tk,x.o)).map(x=>x.tk); ch.forEach(tk=>subs.forEach(f=>f(tk))); }catch(_){}
-    busy=false; }
+    if(tm) clearTimeout(tm); busy=false; }
   // mineFn: the shop passes its own order tokens, so a shopper only ever downloads their own orders
-  function start(f,every,mineFn){ imgOf=f||imgOf; mine=mineFn||null; if(!URL) return; poll(); setInterval(poll,every||3000); document.addEventListener('visibilitychange',poll); }
+  function start(f,every,mineFn){ imgOf=f||imgOf; mine=mineFn||null; if(!URL) return; poll(); setInterval(poll,every||3000); document.addEventListener('visibilitychange',poll); window.addEventListener('pageshow',poll); window.addEventListener('focus',poll); window.addEventListener('online',poll); }
   return {push,start,on:f=>subs.push(f),live:!!URL,url:URL,now:()=>{ if(URL) poll(); }};
 })();
 
@@ -327,7 +376,7 @@ const VCPWA=(function(){
       if(d.type==='open'&&d.url){ const h=new URL(d.url).hash; if(h&&location.hash!==h) location.hash=h; } });
     // Auto-update: each time the app opens or comes back to the front, ask the site for its build number.
     // If it's newer, fetch the new version and reload into it as soon as nobody is mid-checkout.
-    const BUILD='60084fc4abb4'; let newer=false, lastCheck=0;
+    const BUILD='1d80c8a9a976'; let newer=false, lastCheck=0;
     const idle=()=>!document.querySelector('.pwa-sheet,#pm:not([hidden]),#modal:not([hidden])')&&!document.body.classList.contains('cartopen')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
     const swap=()=>{ if(!newer) return; if(!idle()) return setTimeout(swap,4000); try{ sessionStorage.setItem('vc-updated',BUILD); }catch(_){} location.reload(); };
     async function checkVer(){ if(BUILD.length!==12||Date.now()-lastCheck<20000) return; lastCheck=Date.now();
@@ -473,7 +522,7 @@ const VCPWA=(function(){
     a.addEventListener('click',()=>{ const x=document.getElementById('mclose'); if(x) x.click(); install(); });
     const draw=()=>{ a.hidden=!installable(); }; draw(); subs.push(draw); }
   // "Your orders": every order this phone placed stays one tap away (home screen and menu), finished ones included.
-  const LBL={pending_payment:['Not paid yet','w'],received:['Order received','a'],accepted:['Preparing','a'],picking:['Preparing','a'],ready:['Ready for pickup','r'],picked_up:['Picked up','d'],cancelled:['Cancelled','x']};
+  const LBL={pending_payment:['Not paid yet','os-w'],received:['Order received','os-a'],accepted:['Preparing','os-a'],picking:['Preparing','os-a'],ready:['Ready for pickup','os-r'],picked_up:['Picked up','os-d'],cancelled:['Cancelled','os-x']};
   function myOrders(){ const all=get('vcb-demo-orders',{}), cut=Date.now()-30*864e5;
     return get('vcb-orders',[]).filter(x=>x&&x.token&&(x.at||0)>cut).map(x=>{ const o=all[x.token]||{}, st=o.cancelled?'cancelled':(o.status||'received');
       return {token:x.token,no:o.order_no||x.no||'Order',st,at:o.created||x.at,total:+o.total||0,n:(o.items||[]).reduce((a,i)=>a+(+i.ordered||+i.qty||0),0)}; })
@@ -482,7 +531,7 @@ const VCPWA=(function(){
     if(d.toDateString()===now.toDateString()) return 'Today '+tm; const y=new Date(now-864e5); if(d.toDateString()===y.toDateString()) return 'Yesterday '+tm;
     return d.toLocaleDateString([], {month:'short',day:'numeric'})+' '+tm; }
   const live=st=>['received','accepted','picking','ready'].includes(st);
-  function orderRow(x){ const l=LBL[x.st]||[x.st,'a'];
+  function orderRow(x){ const l=LBL[x.st]||[x.st,'os-a'];
     return '<a class="pwa-ord" href="#/order/'+x.token+'"><span class="pwa-ost '+l[1]+'">'+l[0]+'</span><b>'+esc(x.no)+'</b><small>'+when(x.at)+(x.n?' · '+x.n+' item'+(x.n>1?'s':''):'')+(x.total?' · $'+x.total.toFixed(2):'')+'</small><i aria-hidden="true">›</i></a>'; }
   function ordersUi(){ if(ROLE!=='shop') return;
     const home=document.querySelector('main > [data-page="home"]'), mf=document.querySelector('#mmenu .mfoot');
@@ -592,7 +641,7 @@ const VCPWA=(function(){
     +'.pwa-all{margin-left:auto;background:none;border:0;color:#1B4332;font:inherit;font-weight:800;font-size:14.5px;text-decoration:underline;cursor:pointer;padding:6px 0}'
     +'.pwa-ord{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"no st i" "sm sm i";column-gap:10px;row-gap:3px;align-items:center;text-decoration:none;color:#14221B;background:#fff;border:1.5px solid #E4E0D6;border-radius:14px;padding:12px 14px;margin:0 0 8px;min-height:44px}'
     +'.pwa-ord b{grid-area:no;font-size:16.5px}.pwa-ord small{grid-area:sm;color:#56605B;font-size:13.5px}.pwa-ord i{grid-area:i;font-style:normal;font-size:26px;color:#8A938E}'
-    +'.pwa-ost{grid-area:st;justify-self:start;font-size:12.5px;font-weight:800;border-radius:999px;padding:3px 10px;background:#EEF6F1;color:#1B4332}.pwa-ost.r{background:#1E7B34;color:#fff}.pwa-ost.d{background:#EEE;color:#555}.pwa-ost.x{background:#FDECEC;color:#A50E25}.pwa-ost.w{background:#FFF4D6;color:#7A4F00}'
+    +'.pwa-ost{grid-area:st;justify-self:start;font-size:12.5px;font-weight:800;border-radius:999px;padding:3px 10px;background:#EEF6F1;color:#1B4332}.pwa-ost.os-r{background:#1E7B34;color:#fff}.pwa-ost.os-d{background:#EEE;color:#555}.pwa-ost.os-x{background:#FDECEC;color:#A50E25}.pwa-ost.os-w{background:#FFF4D6;color:#7A4F00}'
     +'.pwa-sheet .pwa-ord{margin-bottom:8px}.pwa-sheet .pwa-mh{margin-top:14px}.pwa-ord:focus-visible{outline:3px solid #F2C94C;outline-offset:2px}.pwa-morders{margin:10px 0}.pwa-mh{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#56605B;margin:6px 4px 8px}.pwa-morders .pwa-ord{margin-bottom:6px;padding:10px 12px}'
     +'.pwa-lead{font-size:16px;color:#33413A;margin:0 0 14px;line-height:1.45}.pwa-visual{display:grid;gap:12px}'
     +'.pwa-step{display:grid;grid-template-columns:30px 112px 1fr;gap:12px;align-items:center;background:#F6F4EE;border-radius:14px;padding:12px}'
@@ -783,28 +832,48 @@ function savePx(id,size,price){ const k=id+'|'+size; { const c=C.find(p=>p.id===
   return fetch(VCS.url,{method:'POST',body:JSON.stringify({action:'price',store:STORE,id,size,price})}).then(r=>r.json()).then(d=>{ if(d&&d.prices){ PXM=d.prices; put('vcb-prices',PXM); applyPxC(); } return !!(d&&d.ok); }).catch(()=>false); }
 // Prices by department and category, same as the shop; search works across everything
 const PXD=[['beer','🍺 Beer & Cider'],['drinks','🥤 Drinks'],['energy','⚡ Energy & Coffee'],['snacks','🍿 Snacks'],['candy','🍬 Candy & Gum'],['fresh','🥛 Fresh'],['home','🧴 Health & Home'],['tobacco','🪪 Tobacco']].filter(([d])=>C.some(p=>p.dept===d));
-let PXF={d:PXD[0][0],c:''};
-function pxNav(){ const cats=[...new Set(C.filter(p=>p.dept===PXF.d).map(p=>p.cat))];
-  return '<div class="pxtabs" role="tablist" aria-label="Departments">'+PXD.map(([d,t])=>'<button role="tab" aria-selected="'+(PXF.d===d)+'" class="'+(PXF.d===d?'on':'')+'" data-pxd="'+d+'">'+t+' <span>'+C.filter(p=>p.dept===d).length+'</span></button>').join('')+'</div>'
-    +'<div class="pxcats">'+['<button class="'+(!PXF.c?'on':'')+'" data-pxc="">All</button>'].concat(cats.map(c=>'<button class="'+(PXF.c===c?'on':'')+'" data-pxc="'+esc(c)+'">'+esc(c)+' <span>'+C.filter(p=>p.dept===PXF.d&&p.cat===c).length+'</span></button>')).join('')+'</div>'; }
+let PXF={d:PXD[0][0],c:'',ch:false}, PXS={k:'cat',dir:1}, PXOPEN={};
+function pxNav(){ const inD=p=>PXF.d==='all'||p.dept===PXF.d, cats=[...new Set(C.filter(inD).map(p=>p.cat))].sort();
+  return '<div class="pxtabs" role="tablist" aria-label="Departments">'+[['all','All products']].concat(PXD).map(([d,t])=>'<button role="tab" aria-selected="'+(PXF.d===d)+'" class="'+(PXF.d===d?'on':'')+'" data-pxd="'+d+'">'+t+' <span>'+(d==='all'?C.length:C.filter(p=>p.dept===d).length)+'</span></button>').join('')+'</div>'
+    +'<div class="pxcats" role="group" aria-label="Category">'+['<button class="'+(!PXF.c?'on':'')+'" aria-pressed="'+!PXF.c+'" data-pxc="">All</button>'].concat(cats.map(c=>'<button class="'+(PXF.c===c?'on':'')+'" aria-pressed="'+(PXF.c===c)+'" data-pxc="'+esc(c)+'">'+esc(c)+' <span>'+C.filter(p=>inD(p)&&p.cat===c).length+'</span></button>')).join('')+'</div>'; }
+const pxOrig=p=>ORIGC.find(x=>x.id===p.id)||{sizes:[]};
+const pxChg=(p,z)=>{ const w=(pxOrig(p).sizes.find(y=>y[0]===z[0])||[])[1]; return w!=null&&z[1]!=null&&Math.abs(+w-+z[1])>=0.005?(+z[1]-+w)/+w:null; };
+const pxIsChg=p=>p.sizes.some(z=>z[2]||pxChg(p,z)!=null);
+const pxBadge=v=>v==null?'<span class="pxch none">–</span>':'<span class="pxch '+(v>0?'up':'down')+'"><span aria-hidden="true">'+(v>0?'▲':'▼')+'</span> '+(v>0?'+':'−')+Math.abs(v*100).toFixed(Math.abs(v)<.1?1:0)+'%</span>';
 function pxList(q){ const n=q.trim().toLowerCase();
   if($('#pxnav')){ $('#pxnav').innerHTML=n?'<p class="pxhelp" style="margin:4px 0 8px">Searching all departments. Clear the search to browse by category.</p>':pxNav(); }
-  const ps=n?C.filter(p=>(p.name+' '+p.brand+' '+p.cat).toLowerCase().includes(n)).slice(0,40):C.filter(p=>p.dept===PXF.d&&(!PXF.c||p.cat===PXF.c)).sort((a,b)=>a.cat.localeCompare(b.cat)||a.name.localeCompare(b.name));
-  $('#pxl').innerHTML=ps.length?ps.map(p=>{ const o=ORIGC.find(x=>x.id===p.id);
-    return '<div class="pxp"><img src="'+esc(p.img)+'" alt=""><div class="pxn"><b>'+esc(p.name)+'</b><small>'+esc(p.cat)+(p.age?' · 21+':'')+'</small>'
-      +p.sizes.map(z=>{ const was=(o.sizes.find(y=>y[0]===z[0])||[])[1];
-        return '<form class="pxr" data-px="'+esc(p.id)+'" data-sz="'+esc(z[0])+'"><span class="pxs">'+esc(z[0])+(z[2]?' <em>added</em>':'')+'</span><label class="pxi">$<input inputmode="decimal" value="'+(z[1]==null?'':(+z[1]).toFixed(2))+'" aria-label="Online price, '+esc(p.name+' '+z[0])+'"></label><button class="pxsave">Save</button>'
-          +(z[2]?'<button type="button" class="pxdel" data-pxdel>Remove</button>':was!=null&&+was!==+z[1]?'<button type="button" class="pxdel" data-pxdel>Undo ('+money(was)+')</button>':'')+'</form>'; }).join('')
-      +'<form class="pxr pxadd" data-px="'+esc(p.id)+'" data-add="1"><input class="pxsz" placeholder="Add a size, e.g. 12-pack" aria-label="New size for '+esc(p.name)+'"><label class="pxi">$<input inputmode="decimal" aria-label="Price for the new size"></label><button class="pxsave">Add</button></form></div></div>'; }).join('')
-    :'<p style="color:#555">No products match "'+esc(q)+'".</p>'; }
+  let ps=n?C.filter(p=>(p.name+' '+p.brand+' '+p.cat).toLowerCase().includes(n)):C.filter(p=>(PXF.d==='all'||p.dept===PXF.d)&&(!PXF.c||p.cat===PXF.c));
+  const nChg=ps.filter(pxIsChg).length; if(PXF.ch) ps=ps.filter(pxIsChg);
+  const key={name:p=>p.name.toLowerCase(),cat:p=>p.cat.toLowerCase()+' '+p.name.toLowerCase(),price:p=>+(p.sizes[0]||[])[1]||0,chg:p=>Math.max(-9,...p.sizes.map(z=>pxChg(p,z)||0))};
+  ps=ps.slice().sort((a,b)=>{ const x=key[PXS.k](a), y=key[PXS.k](b); return (x<y?-1:x>y?1:0)*PXS.dir; });
+  const th=(k,t,cls)=>'<div class="pxth '+(cls||'')+'" role="columnheader" aria-sort="'+(PXS.k===k?(PXS.dir>0?'ascending':'descending'):'none')+'">'+(k?'<button type="button" data-pxsort="'+k+'">'+t+'<span aria-hidden="true">'+(PXS.k===k?(PXS.dir>0?' ↑':' ↓'):' ↕')+'</span></button>':t)+'</div>';
+  const sizesN=ps.reduce((a,p)=>a+p.sizes.length,0);
+  $('#pxsum').innerHTML='<span><b>'+ps.length+'</b> product'+(ps.length===1?'':'s')+' · '+sizesN+' price'+(sizesN===1?'':'s')+'</span><label class="pxtog"><input type="checkbox" id="pxChOnly"'+(PXF.ch?' checked':'')+'> Changed only <span>'+nChg+'</span></label>';
+  $('#pxl').innerHTML=ps.length?'<div class="pxtable" role="table" aria-label="Online prices"><div class="pxhead" role="row">'+th('name','Product','c-prod')+th('cat','Category','c-cat')+th('','Size','c-size')+th('','Original','c-orig')+th('price','Online price','c-price')+th('chg','Change','c-chg')+th('','','c-act')+'</div>'
+    +ps.map(p=>{ const o=pxOrig(p), N=p.sizes.length+1, open=!!PXOPEN[p.id];
+      return '<div class="pxp'+(pxIsChg(p)?' changed':'')+'" role="rowgroup" style="--n:'+N+'"><div class="c-prod" role="cell"><img src="'+esc(p.img)+'" alt="" loading="lazy"><div><b>'+esc(p.name)+'</b><small data-cat="'+esc(p.cat)+'">'+esc(p.brand||'')+(p.age?' · 21+':'')+'</small></div></div><div class="c-cat" role="cell"><span class="pxcat">'+esc(p.cat)+'</span></div>'
+        +p.sizes.map(z=>{ const was=(o.sizes.find(y=>y[0]===z[0])||[])[1], ch=pxChg(p,z);
+          return '<form class="pxr" role="row" data-px="'+esc(p.id)+'" data-sz="'+esc(z[0])+'"><div class="c-size" role="cell"><span class="pxs">'+esc(z[0])+(z[2]?' <em>added</em>':'')+'</span>'+(ch!=null?'<span class="pxchm">'+pxBadge(ch)+'</span>':'')+'</div>'
+            +'<div class="c-orig" role="cell">'+(was!=null?'<span class="'+(ch!=null?'pxwas':'')+'">'+money(was)+'</span>':'<span class="pxch none">new</span>')+'</div>'
+            +'<div class="c-price" role="cell"><label class="pxi">$<input inputmode="decimal" value="'+(z[1]==null?'':(+z[1]).toFixed(2))+'" data-orig="'+(z[1]==null?'':(+z[1]).toFixed(2))+'" aria-label="Online price, '+esc(p.name+' '+z[0])+'"></label></div>'
+            +'<div class="c-chg" role="cell">'+pxBadge(ch)+'</div>'
+            +'<div class="c-act" role="cell"><button class="pxsave">Save</button>'+(z[2]?'<button type="button" class="pxdel" data-pxdel>Remove</button>':ch!=null?'<button type="button" class="pxdel" data-pxdel title="Back to '+money(was)+'">Undo</button>':'')+'</div></form>'; }).join('')
+        +'<div class="pxaddrow">'+(open?'<form class="pxr pxadd" data-px="'+esc(p.id)+'" data-add="1"><input class="pxsz" placeholder="New size, e.g. 12-pack" aria-label="New size for '+esc(p.name)+'"><label class="pxi">$<input inputmode="decimal" aria-label="Price for the new size"></label><button class="pxsave">Add</button><button type="button" class="pxdel" data-pxaddt="'+esc(p.id)+'">Cancel</button></form>':'<button type="button" class="pxaddt" data-pxaddt="'+esc(p.id)+'">+ Add a size</button>')+'</div></div>'; }).join('')+'</div>'
+    :'<p class="pxempty">'+(PXF.ch?'No changed prices here.':'No products match "'+esc(q)+'".')+'</p>'; }
+document.addEventListener('click',e=>{ const s=e.target.closest('[data-pxsort]'), a=e.target.closest('[data-pxaddt]'); if(s){ const k=s.dataset.pxsort; PXS=PXS.k===k?{k,dir:-PXS.dir}:{k,dir:k==='chg'||k==='price'?-1:1}; pxList($('#pxq').value); }
+  if(a){ const id=a.dataset.pxaddt; PXOPEN[id]=!PXOPEN[id]; pxList($('#pxq').value); if(PXOPEN[id]){ const f=document.querySelector('form.pxadd[data-px="'+id+'"] .pxsz'); if(f) f.focus(); } } });
+document.addEventListener('change',e=>{ if(e.target.id==='pxChOnly'){ PXF.ch=e.target.checked; pxList($('#pxq').value); } });
+document.addEventListener('input',e=>{ const inp=e.target.closest('.pxr:not(.pxadd) .pxi input'); if(!inp) return; const f=inp.closest('.pxr'); f.classList.toggle('dirty',inp.value.trim()!==inp.dataset.orig);
+  const p=C.find(x=>x.id===f.dataset.px), w=(pxOrig(p).sizes.find(y=>y[0]===f.dataset.sz)||[])[1], v=parseFloat(inp.value); if(w!=null&&v>0){ const c=f.querySelector('.c-chg'); c.innerHTML=pxBadge(Math.abs(v-w)>=0.005?(v-w)/w:null); } });
+document.addEventListener('keydown',e=>{ const inp=e.target.closest&&e.target.closest('.pxr:not(.pxadd) .pxi input'); if(inp&&e.key==='Escape'){ e.stopPropagation(); inp.value=inp.dataset.orig; inp.dispatchEvent(new Event('input',{bubbles:true})); } },true);
 $('#pxBtn').addEventListener('click',()=>{ mctx=null; $('#mt').textContent='Online prices'; const xb=document.querySelector('#modal [data-mx]'); xb.dataset.lbl=xb.textContent; xb.textContent='← Back to orders'; xb.setAttribute('aria-label','Back to orders');
-  $('#mbody').innerHTML='<p class="pxhelp">See what customers pay online. Change a price, or add a size the store carries. The website updates within a minute and new orders use it.</p><div class="pxtop"><input id="pxq" class="pxq" type="search" placeholder="Search, e.g. Marlboro, Modelo, Celsius" aria-label="Search products"><button class="pxbulkb" data-bulk aria-expanded="false">📈 Change all prices</button></div><div id="pxbulk" class="pxbulk" hidden></div><div id="pxnav"></div><div id="pxl" class="pxl"></div>';
+  $('#mbody').innerHTML='<p class="pxhelp">See what customers pay online. Change a price, or add a size the store carries. The website updates within a minute and new orders use it.</p><div class="pxtop"><input id="pxq" class="pxq" type="search" placeholder="Search, e.g. Marlboro, Modelo, Celsius" aria-label="Search products"><button class="pxbulkb" data-bulk aria-expanded="false">📈 Change all prices</button></div><div id="pxbulk" class="pxbulk" hidden></div><div id="pxnav"></div><div id="pxsum" class="pxsum" aria-live="polite"></div><div id="pxl" class="pxl"></div>';
   $('#mfoot').innerHTML=''; pxList(''); $('#pxq').addEventListener('input',e=>pxList(e.target.value)); $('#modal').hidden=false; loadPx().then(()=>{ if($('#pxl')) pxList($('#pxq').value); }); });
 document.addEventListener('submit',async e=>{ const f=e.target.closest('[data-px]'); if(!f) return; e.preventDefault();
   const id=f.dataset.px, sz=f.dataset.add?f.querySelector('.pxsz').value.trim():f.dataset.sz, raw=f.querySelector('.pxi input').value.trim().replace('$','');
   if(!sz){ toast('Type the size first'); return; } if(!(+raw>0)){ toast('Type a price like 12.99'); return; }
   const ok=await savePx(id,sz,+(+raw).toFixed(2)); toast(ok?'✓ Saved. Online price for '+sz+' is now '+money(+raw):'Saved on this screen. It will reach the website when online'); pxList($('#pxq').value); });
-document.addEventListener('click',e=>{ const d=e.target.closest('[data-pxd]'), c=e.target.closest('[data-pxc]'); if(!d&&!c) return; if(d){ PXF={d:d.dataset.pxd,c:''}; if(BULK.scope==='cat') BULK.scope='dept'; } else PXF.c=c.dataset.pxc; pxList($('#pxq').value); $('#pxl').scrollTop=0; bulkDraw(); });
+document.addEventListener('click',e=>{ const d=e.target.closest('[data-pxd]'), c=e.target.closest('[data-pxc]'); if(!d&&!c) return; if(d){ PXF={d:d.dataset.pxd,c:'',ch:PXF.ch}; if(BULK.scope==='cat'||(PXF.d==='all'&&BULK.scope==='dept')) BULK.scope=PXF.d==='all'?'all':'dept'; } else PXF.c=c.dataset.pxc; pxList($('#pxq').value); $('#pxl').scrollTop=0; bulkDraw(); });
 document.addEventListener('click',async e=>{ const d=e.target.closest('[data-pxdel]'); if(!d) return; const f=d.closest('[data-px]'); await savePx(f.dataset.px,f.dataset.sz,''); toast('✓ Back to the original price'); pxList($('#pxq').value); });
 // ===== Insights: what sells, what goes together, when the store is busy, how pickups go =====
 let INS={days:30,sample:false,by:'qty',all:null};
@@ -943,11 +1012,11 @@ document.addEventListener('change',e=>{ if(e.target.id==='insSample'){ INS.sampl
 // ===== Change many prices at once: whole store, a department or a category, by a percentage =====
 let BULK={pct:10,scope:'all',round:true};
 const r9=(v,up)=>+Math.max(0.09,(up?Math.ceil((v+0.01)*10-1e-9):Math.floor((v+0.01)*10+1e-9))/10-0.01).toFixed(2);   // shelf-style: ends in 9 ($2.79, $26.39); up when raising, down when lowering
-function bulkTargets(){ const ps=C.filter(p=>BULK.scope==='all'||(BULK.scope==='dept'?p.dept===PXF.d:(p.dept===PXF.d&&(!PXF.c||p.cat===PXF.c))));
+function bulkTargets(){ const inD=p=>PXF.d==='all'||p.dept===PXF.d, ps=C.filter(p=>BULK.scope==='all'||(BULK.scope==='dept'?inD(p):(inD(p)&&(!PXF.c||p.cat===PXF.c))));
   const out=[]; ps.forEach(p=>(p.sizes||[]).forEach(z=>{ if(z[1]==null||!(+z[1]>0)) return; let v=+z[1]*(1+BULK.pct/100); v=BULK.round?r9(v,BULK.pct>=0):+v.toFixed(2); if(Math.abs(v-z[1])<0.005) return; out.push({k:p.id+'|'+z[0],name:p.name+(p.sizes.length>1?' · '+z[0]:''),was:+z[1],now:v}); })); return out; }
 function bulkDraw(){ const el=$('#pxbulk'); if(!el||el.hidden) return; const dn=(PXD.find(d=>d[0]===PXF.d)||[])[1]||'', t=bulkTargets();
   el.innerHTML='<div class="bk1"><b>Change prices by</b><div class="bkp">'+[-10,-5,5,10,15].map(v=>'<button data-bp="'+v+'" class="'+(BULK.pct===v?'on':'')+'">'+(v>0?'+':'')+v+'%</button>').join('')+'<label class="bkc">Other <input id="bkPct" inputmode="decimal" value="'+BULK.pct+'" aria-label="Percent change, use minus to lower">%</label></div></div>'
-    +'<div class="bk1"><b>Apply to</b><div class="bkp"><button data-bs="all" class="'+(BULK.scope==='all'?'on':'')+'">Whole store</button><button data-bs="dept" class="'+(BULK.scope==='dept'?'on':'')+'">'+esc(dn.replace(/^\S+\s/,''))+'</button>'+(PXF.c?'<button data-bs="cat" class="'+(BULK.scope==='cat'?'on':'')+'">'+esc(PXF.c)+' only</button>':'')+'</div></div>'
+    +'<div class="bk1"><b>Apply to</b><div class="bkp"><button data-bs="all" class="'+(BULK.scope==='all'?'on':'')+'">Whole store</button>'+(PXF.d==='all'?'':'<button data-bs="dept" class="'+(BULK.scope==='dept'?'on':'')+'">'+esc(dn.replace(/^\S+\s/,''))+'</button>')+(PXF.c?'<button data-bs="cat" class="'+(BULK.scope==='cat'?'on':'')+'">'+esc(PXF.c)+' only</button>':'')+'</div></div>'
     +'<label class="chk2"><input type="checkbox" id="bkRound"'+(BULK.round?' checked':'')+'> Round to prices ending in 9 (e.g. $26.39)</label>'
     +'<div class="bkprev">'+(t.length?'<b>'+t.length+' price'+(t.length>1?'s':'')+' will change.</b> For example: '+t.slice(0,4).map(x=>esc(x.name)+' '+money(x.was)+' → <b>'+money(x.now)+'</b>').join(' · ')+(t.length>4?' …':''):'Nothing to change.')+'</div>'
     +'<div class="bkact"><button class="pxsave" data-bgo'+(t.length?'':' disabled')+'>Apply '+(BULK.pct>0?'+':'')+BULK.pct+'% to '+t.length+' prices</button><button class="pxdel" data-bulk>Cancel</button></div>'; }
