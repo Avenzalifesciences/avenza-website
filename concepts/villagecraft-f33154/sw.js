@@ -1,7 +1,7 @@
 // Village Craft app worker (built by build_shop.py): instant repeat loads, works on a weak signal, and shows order notifications.
 // Pages: served from the cache straight away and refreshed in the background; every new deploy changes VERSION, so phones
 // fetch the new pages once and use them from the next open. Product photos: cached on first view. Orders always go to the network.
-const VERSION='6c41c825fd9d', SHELL='vc-shell-'+VERSION, IMG='vc-img-1', FONTS='vc-fonts-1', MAX_IMG=600;
+const VERSION='a106b65e93c0', SHELL='vc-shell-'+VERSION, IMG='vc-img-1', FONTS='vc-fonts-1', MAX_IMG=600;
 const PRE=['./','./manifest.webmanifest','./icon-192.png','./badge-96.png','./img/s/hero.webp','./img/s/hero-m.webp'];
 const SCOPE=new URL(self.registration.scope);
 
@@ -29,11 +29,12 @@ self.addEventListener('fetch',e=>{
   }
   if(u.hostname==='fonts.googleapis.com'||u.hostname==='fonts.gstatic.com') return e.respondWith(fresh(e,r,FONTS));
 });
-// A page: the cached copy at once (same page whatever ?query or #hash), refreshed in the background.
+// A page: the newest copy from the network when it answers within 2.5 s (so an update shows straight away),
+// otherwise the saved copy (weak signal or offline). The saved copy is refreshed every time.
 async function page(e,u){
   const key=u.origin+u.pathname, c=await caches.open(SHELL), hit=await c.match(key);
-  const net=(async()=>{ const res=(await e.preloadResponse)||await fetch(e.request); if(res.ok&&res.type==='basic') await c.put(key,res.clone()); return res; })();
-  if(hit){ e.waitUntil(net.catch(()=>{})); return hit; }
+  const net=(async()=>{ const res=(await e.preloadResponse)||await fetch(e.request,{cache:'no-store'}); if(res.ok&&res.type==='basic') await c.put(key,res.clone()); return res; })();
+  if(hit){ e.waitUntil(net.catch(()=>{})); const quick=await Promise.race([net.then(r=>r.ok?r:null).catch(()=>null),new Promise(r=>setTimeout(()=>r(null),2500))]); return quick||hit; }
   try{ return await net; }catch(_){
     return new Response('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline</title><body style="font:17px system-ui;padding:40px 24px;color:#14221B"><h1 style="font-size:24px">You\'re offline</h1><p>Connect to the internet and try again.</p><button onclick="location.reload()" style="font:inherit;font-weight:700;padding:12px 20px;border-radius:999px;border:0;background:#1B4332;color:#fff">Try again</button>',{headers:{'Content-Type':'text/html; charset=utf-8'}});
   }
