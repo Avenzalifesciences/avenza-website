@@ -21,10 +21,12 @@
   async function login(err) {
     const pub = await B.cfg();
     app.innerHTML = `<div class="pin card"><div style="width:56px;margin:0 auto 10px">${B.logo}</div><h2>Brilla HQ</h2><p class="mut">Enter the dashboard PIN.</p>
-      <input id="pinIn" type="password" inputmode="numeric" maxlength="12" autocomplete="current-password" aria-label="PIN"><button class="btn pri full" id="pinGo" style="margin-top:12px">Open dashboard</button>
+      <div style="position:relative"><input id="pinIn" type="password" inputmode="numeric" maxlength="12" autocomplete="off" aria-label="PIN" style="padding:0 78px"><button type="button" id="pinEye" class="btn sm ghost" style="position:absolute;right:6px;top:50%;transform:translateY(-50%)" aria-label="Show PIN">👁 Show</button></div>
+      <button class="btn pri full" id="pinGo" style="margin-top:12px">Open dashboard</button>
       ${err ? `<p class="err">${esc(err)}</p>` : ''}${pub.pin_demo !== false ? '<p class="mut" style="font-size:13px;margin-top:14px">Preview PIN: <b>2468</b>. Set your own as ADMIN_PIN in the relay\'s Script properties.</p>' : ''}</div>`;
-    const go = async () => { PIN = $('#pinIn').value.trim(); const r = await api({a: 'adm', pin: PIN}); if (!r.ok) return login(r.error === 'pin' ? 'Wrong PIN (too many tries locks it for 15 minutes).' : 'Can\'t reach the relay.'); B.put('bra-pin', PIN); start(); };
-    $('#pinGo').onclick = go; $('#pinIn').onkeydown = e => e.key === 'Enter' && go(); $('#pinIn').focus();
+    $('#pinEye').onclick = () => { const i = $('#pinIn'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; $('#pinEye').textContent = show ? '🙈 Hide' : '👁 Show'; i.focus(); };
+    const go = async () => { PIN = $('#pinIn').value.replace(/\s/g, ''); if (!PIN) return $('#pinIn').focus(); const g = $('#pinGo'); g.disabled = true; g.innerHTML = '<span class="spin"></span> Opening… (a few seconds)'; const r = await api({a: 'adm', pin: PIN}); if (!r.ok) return login(r.error === 'pin' ? 'Wrong PIN. After 12 wrong tries it locks for 15 minutes, even with the right PIN.' : 'Can\'t reach the relay.'); B.put('bra-pin', PIN); start(); };
+    $('#pinGo').onclick = go; $('#pinIn').onkeydown = e => { if (e.key === 'Enter') go(); }; $('#pinIn').focus();
   }
   function start() { if (poller) poller.stop(); poller = B.poll(load, 5000); }
   async function load() {
