@@ -58,19 +58,39 @@
   B.dateKey = ms => new Date(ms).toLocaleDateString('en-CA', {timeZone: TZ});
   B.mi = km => km == null ? '' : (Math.round(km / 1.609 * 10) / 10) + ' mi';
 
-  // what each piece of a price is called (the relay sends keys + amounts)
-  B.lineName = function (l) {
-    const X = {oven: ['Inside the oven', 'Dentro del horno'], fridge: ['Inside the fridge', 'Dentro del refrigerador'], cabinets: ['Inside cabinets', 'Dentro de gabinetes'],
-      baseboards: ['Baseboards', 'Zócalos'], laundry: ['Laundry', 'Lavandería'], windows: ['Inside windows', 'Ventanas por dentro'], pets: ['Pet hair', 'Pelo de mascotas']};
-    const k = l.k, n = l.n;
-    if (k === 'bath') return B.t(n + ' bathroom' + (n > 1 ? 's' : ''), n + ' baño' + (n > 1 ? 's' : ''));
-    if (k === 'bed') return B.t(n + ' bedroom' + (n > 1 ? 's' : ''), n + ' recámara' + (n > 1 ? 's' : ''));
-    if (k === 'house') return B.t('Complete home · ' + l.beds + ' bed / ' + l.baths + ' bath', 'Casa completa · ' + l.beds + ' rec. / ' + l.baths + ' baños');
-    if (k === 'clean_deep') return B.t('Deep clean', 'Limpieza profunda'); if (k === 'clean_move') return B.t('Move-in / move-out', 'Mudanza (entrada/salida)');
-    if (k.startsWith('x_')) { const x = X[k.slice(2)] || [k, k]; return B.t(x[0], x[1]) + (n > 1 ? ' ×' + n : ''); }
-    if (k.startsWith('freq_')) return B.t({weekly: 'Weekly plan −15%', biweekly: 'Every 2 weeks −10%', monthly: 'Monthly plan −5%'}[k.slice(5)], {weekly: 'Plan semanal −15%', biweekly: 'Cada 2 semanas −10%', monthly: 'Plan mensual −5%'}[k.slice(5)]);
-    if (k === 'min_job') return B.t('Minimum visit', 'Visita mínima');
+  // hours: 4.5 -> "4.5 h"; minutes worked -> "4 h 10 m"
+  B.hh = h => (Math.round(h * 100) / 100) + ' h';
+  B.hm = m => { m = Math.round(m || 0); const h = Math.floor(m / 60), r = m % 60; return (h ? h + ' h' : '') + (h && r ? ' ' : '') + (r || !h ? r + ' m' : ''); };
+  const X = {oven: ['Inside the oven', 'Dentro del horno'], fridge: ['Inside the fridge', 'Dentro del refrigerador'], cabinets: ['Inside cabinets', 'Dentro de gabinetes'],
+    baseboards: ['Baseboards', 'Zócalos'], laundry: ['Laundry (wash & fold)', 'Lavar y doblar ropa'], windows: ['Inside windows', 'Ventanas por dentro'],
+    organize: ['Tidy & organize', 'Ordenar y organizar'], blinds: ['Dust blinds', 'Limpiar persianas']};
+  B.X = X; B.xName = k => { const x = X[k] || [k, k]; return B.t(x[0], x[1]); };
+  // why the suggested hours are what they are
+  B.partName = function (p) {
+    const k = p.k;
+    if (k === 'house') return B.t('Your home', 'Tu casa'); if (k === 'bath') return B.t('Bathrooms', 'Baños'); if (k === 'bathbed') return B.t('Bathrooms + bedrooms', 'Baños + recámaras');
+    if (k === 'clean_deep') return B.t('Deep clean', 'Limpieza profunda'); if (k === 'clean_move') return B.t('Move-in / move-out', 'Mudanza');
+    if (k === 'cond') return B.t('Needs extra work', 'Necesita trabajo extra'); if (k === 'pets') return B.t('Pets', 'Mascotas'); if (k === 'first') return B.t('First visit (always slower)', 'Primera visita (siempre más lenta)');
+    if (k.startsWith('x_')) return B.xName(k.slice(2)) + (p.n > 1 ? ' ×' + p.n : '');
     return k;
+  };
+  B.lineName = function (l) {
+    const k = l.k;
+    if (k === 'hours') return B.t(l.n + ' cleaner-hours × ' + B.money(l.rate), l.n + ' horas × ' + B.money(l.rate));
+    if (k.startsWith('freq_')) return B.t({weekly: 'Weekly plan −15%', biweekly: 'Every 2 weeks −10%', monthly: 'Monthly plan −5%'}[k.slice(5)], {weekly: 'Plan semanal −15%', biweekly: 'Cada 2 semanas −10%', monthly: 'Plan mensual −5%'}[k.slice(5)]);
+    return k;
+  };
+  // one line of the cleaning list: bath1, bed2, kitchen, x_oven, w_fridge, t1 (customer's own task), wt1 (own wish)
+  B.item = function (k, tasks, viewerLang) {
+    let m;
+    if ((m = /^bath(\d+)$/.exec(k))) return [B.t('Bathroom ' + m[1], 'Baño ' + m[1]), B.t('Toilet, shower/tub, sink & mirror, floor', 'Inodoro, ducha/tina, lavabo y espejo, piso')];
+    if ((m = /^bed(\d+)$/.exec(k))) return [B.t('Bedroom ' + m[1], 'Recámara ' + m[1]), B.t('Dust, make the bed, floor', 'Polvo, tender la cama, piso')];
+    if (k === 'kitchen') return [B.t('Kitchen', 'Cocina'), B.t('Counters, stove top, sink, outside of appliances, floor', 'Encimeras, estufa, fregadero, exterior de aparatos, piso')];
+    if (k === 'living') return [B.t('Living & dining', 'Sala y comedor'), B.t('Dust, surfaces, cushions', 'Polvo, superficies, cojines')];
+    if (k === 'floors') return [B.t('Floors', 'Pisos'), B.t('Vacuum and mop throughout', 'Aspirar y trapear todo')];
+    if (k.startsWith('x_') || k.startsWith('w_')) return [B.xName(k.slice(2)), k[0] === 'w' ? B.t('If time allows', 'Si sobra tiempo') : B.t('Add-on', 'Extra')];
+    const t = (tasks || {})[k]; if (t) { const mine = !viewerLang || viewerLang === B.lang; return [mine || !t.tr ? t.text : t.tr, k[0] === 'w' ? B.t('If time allows · their words', 'Si sobra tiempo · sus palabras') : B.t('Their own request', 'Pedido del cliente')]; }
+    return [k, ''];
   };
   B.typeName = (r) => r.type === 'bath' ? B.t('Bathrooms only', 'Solo baños') : r.type === 'bathbed' ? B.t('Bathrooms + bedrooms', 'Baños + recámaras') : B.t('Complete home', 'Casa completa');
   B.size = r => r.type === 'bath' ? B.t(r.baths + ' bath', r.baths + ' baño' + (r.baths > 1 ? 's' : '')) : B.t(r.beds + ' bed · ' + r.baths + ' bath', r.beds + ' rec. · ' + r.baths + ' baño' + (r.baths > 1 ? 's' : ''));

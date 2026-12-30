@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="../icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Brilla Pro">
-<link rel="stylesheet" href="../style.css?v=c5d8b1f99367">
+<link rel="stylesheet" href="../style.css?v=d1c7ef672396">
 <style>
 body{background:#EEF1F2}.top{background:rgba(16,40,58,.97);border:0}.top .logo,.top .logo small{color:#fff}.top .logo small{opacity:.7}
 .cw{max-width:620px;margin:0 auto;padding:16px 16px 110px}
@@ -29,6 +29,13 @@ body{background:#EEF1F2}.top{background:rgba(16,40,58,.97);border:0}.top .logo,.
 .bigstep{background:var(--ink);color:#fff;border-radius:20px;padding:18px;margin-bottom:14px}.bigstep .mut{color:rgba(255,255,255,.75)}.bigstep h2{color:#fff;margin:4px 0 6px}
 .pitch li{margin:0 0 10px}.radios{display:flex;gap:8px;flex-wrap:wrap}.radios .opt{width:auto;padding:10px 16px;text-align:center}.radios .opt::after{display:none}.radios .opt[aria-pressed=true]{background:var(--pri);color:#fff}
 .wk{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.sched{display:grid;gap:0}.sched .d{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.sched .d b{width:46px}.sched select{min-height:42px;border:1.5px solid var(--line);border-radius:10px;padding:0 6px;font-size:15px;background:#fff}
+.sched .d.off select{opacity:.35}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.cal button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:6px 2px;min-height:62px;cursor:pointer;font-size:12px;line-height:1.25}
+.cal button b{display:block;font-size:16px}.cal button.off{background:#F1EFEA;color:var(--mut)}.cal button.own{border-color:var(--gold)}.cal button.job::after{content:"•";color:var(--pri);font-size:20px;display:block;line-height:.6}
+.item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.item .n{width:28px;height:28px;border-radius:50%;background:var(--pri);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;flex:none}
+.item.done .n{background:var(--ok)}.item.skip .n{background:#B9B3A6}.item.skip b{text-decoration:line-through;color:var(--mut)}.item small{display:block;color:var(--mut);font-size:13px}.item .btn{min-height:42px;padding:0 12px}
+.meter{height:12px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:10px}.meter i{display:block;height:100%;background:var(--gold)}
+.pay{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 0;border-top:1px dashed var(--line)}.pay small{display:block;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -38,9 +45,9 @@ body{background:#EEF1F2}.top{background:rgba(16,40,58,.97);border:0}.top .logo,.
 </div></header>
 <main id="app" class="cw"></main>
 <nav class="tabs hide" id="tabs" aria-label="Menú"></nav>
-<script src="../pricing.js?v=c5d8b1f99367"></script>
+<script src="../pricing.js?v=d1c7ef672396"></script>
 <script>window.B_SW = '../sw.js';</script>
-<script src="../common.js?v=c5d8b1f99367"></script>
-<script src="cleaner.js?v=c5d8b1f99367"></script>
+<script src="../common.js?v=d1c7ef672396"></script>
+<script src="cleaner.js?v=d1c7ef672396"></script>
 </body>
 </html>

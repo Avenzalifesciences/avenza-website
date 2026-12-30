@@ -70,3 +70,13 @@ textarea{min-height:96px;resize:vertical}
 .prog{height:8px;border-radius:8px;background:#EAE6DC;overflow:hidden}.prog i{display:block;height:100%;background:var(--pri);width:0;transition:width .3s}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* hourly booking: suggested hours, the cleaning list in the customer's order, live progress */
+.est{display:flex;align-items:baseline;gap:10px}.est b{font-family:var(--serif);font-size:44px;line-height:1}
+.why{list-style:none;margin:10px 0 0;padding:0}.why li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14.5px}.why li:last-child{border:0}
+.prio{list-style:none;margin:0;padding:0;counter-reset:p}.prio li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.prio li:last-child{border:0}
+.prio li::before{counter-increment:p;content:counter(p);width:26px;height:26px;border-radius:50%;background:var(--pri);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;flex:none}
+.prio .grow small{display:block;color:var(--mut);font-size:13px}.mv{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:16px;cursor:pointer}.mv:disabled{opacity:.3}
+.prio li.done::before{content:'✓';background:var(--ok)}.prio li.skip::before{content:'–';background:#B9B3A6}.prio li.skip b{text-decoration:line-through;color:var(--mut)}
+.wish{display:flex;flex-wrap:wrap;gap:8px}.wish button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer;min-height:40px}.wish button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+.meter{height:10px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:10px}.meter i{display:block;height:100%;background:var(--gold);border-radius:99px}
+.card .meter{background:#ECE7DC}.crew2{display:flex;gap:10px;flex-wrap:wrap}
