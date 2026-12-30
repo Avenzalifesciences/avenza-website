@@ -762,6 +762,12 @@ footer.site div > a{display:inline-flex;align-items:center;min-height:28px;paddi
 .dirsheet .dopt .di{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none}.dirsheet .dopt[data-map=apple] .di{background:#1F1E1B;color:#fff}.dirsheet .dopt[data-map=google] .di{background:#E8F0FE;color:#1A73E8}
 .dirsheet .dcancel{border:0;background:#F1F0EC;border-radius:14px;min-height:48px;font:800 15px var(--sans,inherit);cursor:pointer;color:#1F1E1B}
 @keyframes dirIn{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion:reduce){.dirsheet{animation:none}}
+/* cancel window: live countdown on the button, a short note under it */
+#oCancel .cdl{font-variant-numeric:tabular-nums;font-weight:600;opacity:.75}
+.cnote{margin:10px 2px 0;color:#6B665D;font-size:13.5px;line-height:1.45}
+/* an item the store added after the customer called */
+.oit.added{background:#F3FAF5;border-radius:10px;padding-left:8px;padding-right:8px}
+.oit .addtag{display:block;margin:0 0 2px;color:#1B5E3A;font-size:12px;font-weight:700;letter-spacing:.01em}
 
 </style>
 </head>
@@ -1038,7 +1044,7 @@ const VCPWA=(function(){
       if(d.type==='open'&&d.url){ const h=new URL(d.url).hash; if(h&&location.hash!==h) location.hash=h; } });
     // Auto-update: each time the app opens or comes back to the front, ask the site for its build number.
     // If it's newer, fetch the new version and reload into it as soon as nobody is mid-checkout.
-    const BUILD='dc5a312099a5'; let newer=false, lastCheck=0;
+    const BUILD='75a415e8e1cf'; let newer=false, lastCheck=0;
     const idle=()=>!document.querySelector('.pwa-sheet,#pm:not([hidden]),#modal:not([hidden])')&&!document.body.classList.contains('cartopen')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
     const swap=()=>{ if(!newer) return; if(!idle()) return setTimeout(swap,4000); try{ sessionStorage.setItem('vc-updated',BUILD); }catch(_){} location.reload(); };
     async function checkVer(){ if(BUILD.length!==12||Date.now()-lastCheck<20000) return; lastCheck=Date.now();
@@ -1207,6 +1213,7 @@ const VCPWA=(function(){
       +'<p class="pl-k">Order '+esc(o.order_no||'')+(o.payment==='pay_in_store'?' · pay at the counter':' · paid')+'</p>'
       +'<div class="pl-eta" aria-live="polite"><span>Ready in about</span><b><i data-min>'+mins()+'</i> min</b><small>Pick up around '+clock+' · 552 LaGuardia Pl</small></div></div>'
       +'<p class="pl-next">We\'ll show every step on your home screen'+(notif?' and notify this phone':'')+'.</p>'
+      +(o.can_cancel?'<p class="pl-cx">Changed your mind? You can cancel for 2 minutes, until the store starts: tap <b>View order</b>.</p>':'')
       +'<div class="pl-rate" role="group" aria-labelledby="plQ"><p id="plQ">How was ordering?</p><div class="pl-stars">'+[1,2,3,4,5].map(n=>'<button type="button" data-ps="'+n+'" aria-label="'+n+' star'+(n>1?'s':'')+'" aria-pressed="false"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="currentColor"/></svg></button>').join('')+'</div><p class="pl-thx" aria-live="polite"></p></div>';
     const el=sheet('Thank you for ordering'+(name?', '+name:''),'<p class="pl-sub">We\'ve got it. The store is on it.</p>'+body,
       '<div class="pwa-acts"><button class="pwa-btn" data-home>Back to home</button><button class="pwa-btn ghost" data-view>View order</button></div><p class="pwa-auto" aria-live="off">Back to home in <b>12</b> s</p>');
@@ -1303,6 +1310,7 @@ const VCPWA=(function(){
   function thankNext(){ if(ROLE!=='shop'||document.querySelector('.pwa-sheet,#pm:not([hidden]),#gate:not([hidden])')||document.body.classList.contains('cartopen')) return;
     const seen=get('vc-thanks',{}), all=get('vcb-demo-orders',{}), watch=get('vc-watch',{}), list=myOrders();
     list.forEach(x=>{ if(!(x.st==='picked_up'||x.st==='cancelled')&&!watch[x.token]) watch[x.token]=Date.now(); }); put('vc-watch',watch);
+    list.forEach(x=>{ const o=all[x.token]; if(x.st==='cancelled'&&o&&o.cancel_via==='button'&&!seen[x.token]) seen[x.token]=Date.now(); }); put('vc-thanks',seen);   // the shopper cancelled it themselves: no pop-up
     if(list.some(x=>x.st==='pending_payment'&&Date.now()-x.at<36e5)) return;   // an order waiting for payment comes first
     const here=(location.hash.match(/^#\/order\/(.+)$/)||[])[1];
     const x=list.find(x=>(x.st==='picked_up'||x.st==='cancelled')&&!seen[x.token]&&watch[x.token]&&Date.now()-((all[x.token]||{}).done_at||(all[x.token]||{}).updated||x.at)<3*36e5&&(!here||here===x.token)); if(!x) return;
@@ -1387,6 +1395,7 @@ const VCPWA=(function(){
     +'.pl-rate{margin:10px 0 6px;text-align:center;border-top:1px solid #ECE6DA;padding-top:12px}.pl-rate p{margin:0 0 6px;font-weight:700;font-size:15px}.pl-thx{min-height:18px;color:#7A6A3E;font-size:13.5px;font-weight:600!important}'
     +'.pl-stars{display:flex;justify-content:center;gap:6px}.pl-stars button{border:0;background:none;padding:4px;min-width:44px;min-height:44px;color:#DCD4C3;cursor:pointer;transition:transform .15s,color .15s}.pl-stars button.on{color:#C9A24E;filter:drop-shadow(0 2px 4px rgba(169,130,50,.35))}.pl-stars button:active{transform:scale(.9)}'
     +'@media (max-height:720px){.pwa-placed .pwa-card{padding-top:18px}.pwa-placed #pwaT{font-size:22px}.pl-sub{margin:2px 0 10px;font-size:14.5px}.pl-hero{padding:14px 14px 12px}.pl-tick{width:44px;height:44px;margin-bottom:6px}.pl-tick svg{width:24px;height:24px}.pl-eta b{font-size:36px}.pl-next{display:none}.pl-rate{margin:8px 0 2px;padding-top:8px}.pl-rate p{margin-bottom:2px}.pl-stars button{min-height:40px}}'
+    +'.pl-cx{text-align:center;color:#8A857C;font-size:12.5px;margin:2px 0 0}'
     +'.pwa-placed .pwa-acts .pwa-btn{white-space:nowrap;padding-left:14px;padding-right:14px}'
     +'.pwa-placed .pwa-acts{justify-content:center}.pwa-auto{text-align:center;color:#9A948A;font-size:12.5px;margin:8px 0 0}'
     +'@keyframes pwaPop{from{transform:scale(.4);opacity:0}}@media (prefers-reduced-motion:reduce){.pwa-tick{animation:none}}.pwa-dsub{color:#56605B;font-size:15px;margin:0}'
@@ -1959,12 +1968,13 @@ const VCPWA=(function(){
     const status=o.cancelled?'cancelled':!o.paid_at?'pending_payment':(o.status==='pending_payment'?'received':o.status);
     const t=demoTotals(o), counter=o.pay_at==='counter', paid=o.paid_at?+((counter?0:o.total)+(o.extra_paid||0)+(o.extra_collected||0)).toFixed(2):0, refund=paid?Math.max(0,+(paid-(status==='cancelled'?0:t.total)).toFixed(2)):0,
       due=paid&&!counter&&!['cancelled','picked_up'].includes(status)?Math.max(0,+(t.total-paid).toFixed(2)):0;
-    return {order_no:o.order_no,status,ready_by:o.ready_by,pay_by:o.pay_by,items:o.items.map((i,k)=>({k,name:i.name,size:i.size,was_price:i.was_price,unit_price:i.unit_price,price_at:i.price_at,qty:i.qty,ordered:i.ordered||i.qty,line_total:i.line_total,sub:i.sub||null,missing:!!i.missing})),
+    return {order_no:o.order_no,status,ready_by:o.ready_by,pay_by:o.pay_by,items:o.items.map((i,k)=>({k,name:i.name,size:i.size,was_price:i.was_price,unit_price:i.unit_price,price_at:i.price_at,qty:i.qty,ordered:i.ordered||i.qty,line_total:i.line_total,sub:i.sub||null,missing:!!i.missing,added:!!i.added})),
       subtotal:t.subtotal,discount:0,tax:t.tax,total:t.total,payment:counter?'pay_in_store':paid?'paid':'unpaid',amount_paid:paid,refund_due:refund,balance_due:due,extra_paid:o.extra_paid||0,refund_at:o.refund_at||null,subs:o.subs,
-      texts:o.texts||[],id_required:o.id_required,can_cancel:['pending_payment','received'].includes(status),cancel_reason:o.cancelled?(o.cancel_reason||'Cancelled by customer'):null,
+      texts:o.texts||[],id_required:o.id_required,can_cancel:status==='pending_payment'||(status==='received'&&Date.now()<cancelBy(o)),cancel_by:status==='received'?cancelBy(o):0,cancel_reason:o.cancelled?(o.cancel_reason||'Cancelled by customer'):null,
       store:{name:'Village Craft Beer & Smoke',address:'552 LaGuardia Pl, New York, NY 10012'},demo:true};
   }
   function bizDays(from,n){ const d=new Date(from); while(n>0){ d.setDate(d.getDate()+1); if(d.getDay()%6) n--; } return d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}); }
+  const CANCEL_MS=2*60000, cancelBy=o=>(+o.paid_at||+o.created||0)+CANCEL_MS;   // customers can cancel for 2 minutes, until the store accepts
   function demoSet(token,f){ const all=demoOrders(); if(all[token]){ f(all[token]); all[token].updated=Date.now(); ls.set('vcb-demo-orders',all); if(all[token].paid_at) VCS.push(token,all[token]); } }
 
   const api={
@@ -1972,7 +1982,7 @@ const VCPWA=(function(){
     quote:items=>live?rpc('quote_order',{p:{store_id:LIVE.storeId,fulfillment:'pickup',items:items.map(({product_id,qty})=>({product_id,qty}))}}):Promise.resolve(demoQuote(items)),
     place:(body,q)=>live?rpc('place_order',{p:body}):Promise.resolve(demoPlace(body,q)),
     track:t=>live?rpc('track_order',{p_token:t}):Promise.resolve().then(()=>demoTrack(t)),
-    cancel:t=>live?rpc('cancel_my_order',{p_token:t}):Promise.resolve(demoSet(t,o=>{ o.cancelled=true; o.status='cancelled'; if(o.paid_at) o.refund_at=Date.now(); })),
+    cancel:t=>live?rpc('cancel_my_order',{p_token:t}):Promise.resolve(demoSet(t,o=>{ const s0=o.cancelled?'cancelled':o.status; if(o.paid_at&&!(s0==='received'||s0==='pending_payment')) throw new Error('The store has already started on your order, so it can\'t be cancelled now. Need a change? Ask at the counter.'); if(o.paid_at&&Date.now()>cancelBy(o)) throw new Error('The 2 minutes to cancel have passed, and the store may already be getting your order. Need a change? Ask at the counter.'); o.cancelled_by='customer'; o.cancel_via='button'; o.cancelled_at=Date.now(); o.cancelled=true; o.status='cancelled'; if(o.paid_at) o.refund_at=Date.now(); })),
     answer:(t,k,ok)=>Promise.resolve(demoSet(t,o=>{ const i=o.items[k]; if(!i||!i.sub) return; i.sub.status=ok?'accepted':'declined'; if(!ok){ i.qty=0; o.refund_at=Date.now(); } if(!o.items.some(x=>+x.qty>0||(x.sub&&(x.sub.status==='offered'||x.sub.status==='accepted')))){ o.cancelled=true; o.cancelled_by='customer'; o.status='cancelled'; o.cancel_reason='You declined the substitute and nothing else was left, so the order was cancelled.'+(o.payment==='pay_in_store'?' Nothing was charged.':' Your payment is refunded.'); } o.updated=Date.now(); })),
   };
   async function cartItems(){ return Promise.all(Object.entries(cart).map(async([k,q])=>{ const [id,s]=k.split('|'); return {k,product_id:await pid(id,byId[id].sizes[+s].size),qty:q}; })); }
@@ -2088,7 +2098,7 @@ const VCPWA=(function(){
     h+='<div style="margin-top:14px">'+(o.items||[]).map(i=>{ const short=i.ordered!=null&&i.qty<i.ordered, sb=i.sub;
         if(sb&&sb.status==='offered') return '<div class="oit subq"><span><s>'+esc(i.name)+'</s><small>'+(sb.kind==='size'?'The store has a different size:':'Out of stock. The store suggests:')+'</small><b class="sname">'+esc(sb.name)+' × '+sb.qty+' · '+money(sb.unit_price*sb.qty)+'</b>'+(sb.orig&&sb.unit_price>sb.orig?'<small class="subnote more">Costs '+money((sb.unit_price-sb.orig)*sb.qty)+' more (plus tax). '+(o.payment==='pay_in_store'?'You pay the new total at the counter.':'If you accept, you pay the difference here or at pickup.')+'</small>':sb.orig&&sb.unit_price<sb.orig?'<small class="subnote">Costs less'+(o.payment==='pay_in_store'?', so your total goes down.':': the difference goes back to your card.')+'</small>':'<small class="subnote">Same price, no extra charge.</small>')+'<span class="sbtns"><button class="btn primary" data-sub="'+i.k+'" data-ok="1">'+(sb.orig&&sb.unit_price>sb.orig?'Accept, pay '+money((sb.unit_price-sb.orig)*sb.qty)+' more':'Accept substitute')+'</button><button class="btn line" data-sub="'+i.k+'" data-ok="0">'+(o.payment==='pay_in_store'?'No thanks, remove it':'No thanks, refund it')+'</button></span></span><span></span></div>';
         if(sb&&sb.status==='accepted') return '<div class="oit"><span>'+esc(sb.name)+' × '+sb.qty+'<small>Substitute for '+esc(i.name)+'</small></span><span>'+money(+i.line_total)+'</span></div>';
-        return '<div class="oit"><span>'+(i.qty===0?'<s>'+esc(i.name)+'</s>':esc(i.name)+' × '+i.qty)+(i.price_at&&i.qty>0?'<small class="pchg">Store updated: '+esc(i.size||'')+(i.size?' · ':'')+money(+i.unit_price)+' each'+(i.was_price!=null&&+i.was_price!==+i.unit_price?' (was '+money(+i.was_price)+')':'')+'</small>':'')+(short?'<small>'+(i.qty===0?(sb&&sb.status==='declined'?'Substitute declined, refunded':'Out of stock, refunded'):'Only '+i.qty+' of '+i.ordered+' available')+'</small>':'')+'</span><span>'+money(+i.line_total)+'</span></div>'; }).join('')
+        return '<div class="oit'+(i.added?' added':'')+'"><span>'+(i.added?'<small class="addtag">Added by the store, as you asked</small>':'')+(i.qty===0?'<s>'+esc(i.name)+'</s>':esc(i.name)+' × '+i.qty)+(i.price_at&&i.qty>0?'<small class="pchg">Store updated: '+esc(i.size||'')+(i.size?' · ':'')+money(+i.unit_price)+' each'+(i.was_price!=null&&+i.was_price!==+i.unit_price?' (was '+money(+i.was_price)+')':'')+'</small>':'')+(short?'<small>'+(i.qty===0?(sb&&sb.status==='declined'?'Substitute declined, refunded':'Out of stock, refunded'):'Only '+i.qty+' of '+i.ordered+' available')+'</small>':'')+'</span><span>'+money(+i.line_total)+'</span></div>'; }).join('')
       +'<div class="ck"><div class="tl" style="margin-top:8px"><span>Subtotal</span><span>'+money(+o.subtotal)+'</span></div>'
       +(+o.discount>0?'<div class="tl save"><span>Hot Sale savings</span><span>−'+money(+o.discount)+'</span></div>':'')
       +'<div class="tl"><span>Tax</span><span>'+money(+o.tax)+'</span></div><div class="tl big"><span>Total</span><span>'+money(+o.total)+'</span></div></div></div>';
@@ -2097,18 +2107,22 @@ const VCPWA=(function(){
     else if(+o.amount_refunded>0) h+='<div class="refund">↩ '+money(+o.amount_refunded)+' refunded to your card. It can take 5–10 business days to show.</div>';
     else if(o.payment==='refund_due') h+='<div class="refund">↩ A refund is on its way to your card.</div>';
     else if(!FINAL.includes(st)&&+o.amount_paid-(+o.amount_refunded)>+o.total+0.004) h+='<div class="refund">↩ '+money(+o.amount_paid-(+o.amount_refunded)-(+o.total))+' for the missing items goes back to your card when you collect your order.</div>';
+    if(st==='received'&&!o.can_cancel&&o.cancel_by) h+='<p class="cnote">The 2 minutes to cancel have passed. Need a change? Ask at the counter when you pick up.</p>';
+    else if(o.can_cancel&&o.cancel_by) h+='<p class="cnote">You can cancel for 2 minutes after ordering, until the store starts on it.</p>';
     if((o.texts||[]).length) h+='<div class="texts"><b>Texts from the store</b>'+o.texts.slice().reverse().map(x=>'<p><small>'+esc(fmtTime(new Date(x.at).toISOString()))+'</small>'+esc(x.msg)+'</p>').join('')+'</div>';
     if(o.payment==='pay_in_store'&&!FINAL.includes(st)&&+o.total>0) h+='<div class="paycounter">💵 <b>Pay '+money(+o.total)+' at the counter</b> in cash or by card when you pick up.</div>';
-    if(+o.balance_due>0&&!FINAL.includes(st)) h+='<div class="paybox due"><h3>💳 '+money(+o.balance_due)+' left to pay</h3><p class="duenote">For the substitute you accepted: it costs more than the item that was out of stock. Pay now, or pay at the counter when you pick up.</p><div id="sqCard" class="sqcard"></div><button class="addbig" id="payBtn">Pay '+money(+o.balance_due)+(o.demo?' (demo)':'')+'</button>'
+    if(+o.balance_due>0&&!FINAL.includes(st)) h+='<div class="paybox due"><h3>💳 '+money(+o.balance_due)+' left to pay</h3><p class="duenote">'+((o.items||[]).some(i=>i.added)?'For the item the store added to your order, as you asked. Pay now, or pay at the counter when you pick up.':'For the substitute you accepted: it costs more than the item that was out of stock. Pay now, or pay at the counter when you pick up.')+'</p><div id="sqCard" class="sqcard"></div><button class="addbig" id="payBtn">Pay '+money(+o.balance_due)+(o.demo?' (demo)':'')+'</button>'
       +'<p class="ferr" id="payErr" hidden></p><p class="secure">🔒 Card details go straight to Square, the store\'s payment provider. We never see or store your card number.</p></div>';
     else if(+o.extra_paid>0) h+='<div class="refund">✓ Substitute difference paid: '+money(+o.extra_paid)+'</div>';
     if(st==='pending_payment') h+='<div class="paybox"><h3>Pay by card</h3><div id="sqCard" class="sqcard"></div><button class="addbig" id="payBtn">Pay '+money(+o.total)+(o.demo?' (demo)':'')+'</button>'
       +'<p class="ferr" id="payErr" hidden></p><p class="secure">🔒 Card details go straight to Square, the store\'s payment provider. We never see or store your card number.</p></div>';
-    h+='<div class="oact">'+(['picked_up','cancelled'].includes(st)?'<button class="btn primary" data-reorder="'+esc(token)+'">Order again</button>':'')+(o.can_cancel?'<button class="btn line" id="oCancel">Cancel order</button>':'')+'<a class="btn line" href="#/visit">Store &amp; directions</a></div></div>';
+    h+='<div class="oact">'+(['picked_up','cancelled'].includes(st)?'<button class="btn primary" data-reorder="'+esc(token)+'">Order again</button>':'')+(o.can_cancel?'<button class="btn line" id="oCancel">Cancel order'+(o.cancel_by?' <span class="cdl" data-cdl="'+o.cancel_by+'"></span>':'')+'</button>':'')+'<a class="btn line" href="#/visit">Store &amp; directions</a></div></div>';
     $('#orderBox').innerHTML=h; if(typeof VCPWA!=='undefined') VCPWA.orderBox(token,o);
     if(st==='pending_payment') mountPay(token,o); else if(+o.balance_due>0&&!FINAL.includes(st)) mountPay(token,o,true);
     $$('[data-sub]').forEach(b=>b.addEventListener('click',async()=>{ b.disabled=true; await api.answer(token,+b.dataset.sub,b.dataset.ok==='1'); renderOrder(token,true); }));
-    const c=$('#oCancel'); if(c) c.addEventListener('click',async()=>{ if(!confirm('Cancel order '+o.order_no+'?'+(+o.amount_paid>0?' Your payment will be refunded.':''))) return;
+    const cdl=$('[data-cdl]'); if(cdl){ const tick=()=>{ if(!document.body.contains(cdl)) return clearInterval(cdT); const left=+cdl.dataset.cdl-Date.now(); if(left<=0){ clearInterval(cdT); return renderOrder(token,true); } cdl.textContent='· '+Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0'); }; clearInterval(window.__cdT); const cdT=window.__cdT=setInterval(tick,1000); tick(); }
+    const c=$('#oCancel'); if(c) c.addEventListener('click',async()=>{ if(typeof VCS!=='undefined'&&VCS.now){ VCS.now(); await new Promise(r=>setTimeout(r,900)); }   // get the store's latest step first
+      if(!confirm('Cancel order '+o.order_no+'?'+(+o.amount_paid>0?' Your payment will be refunded.':''))) return;
       c.disabled=true; try{ await api.cancel(token); }catch(e){ alert(e.message); } renderOrder(token,true); });
   }
   function loadScript(src){ return new Promise((ok,no)=>{ if(document.querySelector('script[src="'+src+'"]')) return ok(); const t=document.createElement('script'); t.src=src; t.onload=ok; t.onerror=()=>no(new Error('Could not load the card form. Check your connection and reload.')); document.head.appendChild(t); }); }

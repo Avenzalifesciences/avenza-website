@@ -280,6 +280,12 @@ main{padding:16px 20px 60px;display:grid;grid-template-columns:repeat(auto-fill,
  #modal .pxsum{margin:2px 2px 4px;font-size:13px}#modal .pxtog{min-height:36px;padding:0 10px}
 }
 .pxbulkb .bkshort{display:none}
+.cwin{margin:0 0 10px;padding:9px 12px;border-radius:10px;background:#FFF7E3;color:#6B4A00;font-size:14px;border:1px solid #F1DCA6}.cwin b{font-variant-numeric:tabular-nums}
+.additem{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;width:100%;margin:8px 0 4px;padding:11px 14px;border:1.5px dashed #B9B2A3;border-radius:12px;background:#FBFAF6;color:#1B4332;font:700 15px var(--sans,system-ui);cursor:pointer;text-align:left}.additem small{font-weight:500;color:#6B665D;font-size:13px}.additem:hover{border-color:#1B4332;background:#F3F7F4}
+.it.added{background:#F6FBF7}.addtag{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:99px;background:#DFF1E5;color:#1B5E3A;font-size:11.5px;font-weight:700;vertical-align:1px}
+.cand.sel{outline:2.5px solid #1B4332;outline-offset:-2px;background:#F3F7F4}
+.aibox{width:100%}.aisel{display:flex;align-items:center;gap:8px;font-size:16px;margin-bottom:8px}.aisz{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.aisz button{border:1.5px solid #D9D4CA;background:#fff;border-radius:99px;padding:7px 12px;font:600 13.5px var(--sans,system-ui);cursor:pointer;min-height:38px}.aisz button.on{border-color:#1B4332;background:#1B4332;color:#fff}.aisz1{color:#555;margin-bottom:10px}
+.airow{display:flex;gap:10px;align-items:stretch}.airow .big{flex:1;margin:0}.aiq{display:flex;align-items:center;border:1.5px solid #D9D4CA;border-radius:12px;overflow:hidden}.aiq button{border:0;background:#fff;width:44px;min-height:48px;font-size:22px;cursor:pointer}.aiq b{min-width:30px;text-align:center;font-size:17px}.aipay{margin:8px 0 0;color:#6B665D;font-size:13px}
 </style>
 </head>
 <body>
@@ -404,7 +410,7 @@ const VCPWA=(function(){
       if(d.type==='open'&&d.url){ const h=new URL(d.url).hash; if(h&&location.hash!==h) location.hash=h; } });
     // Auto-update: each time the app opens or comes back to the front, ask the site for its build number.
     // If it's newer, fetch the new version and reload into it as soon as nobody is mid-checkout.
-    const BUILD='dc5a312099a5'; let newer=false, lastCheck=0;
+    const BUILD='75a415e8e1cf'; let newer=false, lastCheck=0;
     const idle=()=>!document.querySelector('.pwa-sheet,#pm:not([hidden]),#modal:not([hidden])')&&!document.body.classList.contains('cartopen')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
     const swap=()=>{ if(!newer) return; if(!idle()) return setTimeout(swap,4000); try{ sessionStorage.setItem('vc-updated',BUILD); }catch(_){} location.reload(); };
     async function checkVer(){ if(BUILD.length!==12||Date.now()-lastCheck<20000) return; lastCheck=Date.now();
@@ -573,6 +579,7 @@ const VCPWA=(function(){
       +'<p class="pl-k">Order '+esc(o.order_no||'')+(o.payment==='pay_in_store'?' · pay at the counter':' · paid')+'</p>'
       +'<div class="pl-eta" aria-live="polite"><span>Ready in about</span><b><i data-min>'+mins()+'</i> min</b><small>Pick up around '+clock+' · 552 LaGuardia Pl</small></div></div>'
       +'<p class="pl-next">We\'ll show every step on your home screen'+(notif?' and notify this phone':'')+'.</p>'
+      +(o.can_cancel?'<p class="pl-cx">Changed your mind? You can cancel for 2 minutes, until the store starts: tap <b>View order</b>.</p>':'')
       +'<div class="pl-rate" role="group" aria-labelledby="plQ"><p id="plQ">How was ordering?</p><div class="pl-stars">'+[1,2,3,4,5].map(n=>'<button type="button" data-ps="'+n+'" aria-label="'+n+' star'+(n>1?'s':'')+'" aria-pressed="false"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="currentColor"/></svg></button>').join('')+'</div><p class="pl-thx" aria-live="polite"></p></div>';
     const el=sheet('Thank you for ordering'+(name?', '+name:''),'<p class="pl-sub">We\'ve got it. The store is on it.</p>'+body,
       '<div class="pwa-acts"><button class="pwa-btn" data-home>Back to home</button><button class="pwa-btn ghost" data-view>View order</button></div><p class="pwa-auto" aria-live="off">Back to home in <b>12</b> s</p>');
@@ -669,6 +676,7 @@ const VCPWA=(function(){
   function thankNext(){ if(ROLE!=='shop'||document.querySelector('.pwa-sheet,#pm:not([hidden]),#gate:not([hidden])')||document.body.classList.contains('cartopen')) return;
     const seen=get('vc-thanks',{}), all=get('vcb-demo-orders',{}), watch=get('vc-watch',{}), list=myOrders();
     list.forEach(x=>{ if(!(x.st==='picked_up'||x.st==='cancelled')&&!watch[x.token]) watch[x.token]=Date.now(); }); put('vc-watch',watch);
+    list.forEach(x=>{ const o=all[x.token]; if(x.st==='cancelled'&&o&&o.cancel_via==='button'&&!seen[x.token]) seen[x.token]=Date.now(); }); put('vc-thanks',seen);   // the shopper cancelled it themselves: no pop-up
     if(list.some(x=>x.st==='pending_payment'&&Date.now()-x.at<36e5)) return;   // an order waiting for payment comes first
     const here=(location.hash.match(/^#\/order\/(.+)$/)||[])[1];
     const x=list.find(x=>(x.st==='picked_up'||x.st==='cancelled')&&!seen[x.token]&&watch[x.token]&&Date.now()-((all[x.token]||{}).done_at||(all[x.token]||{}).updated||x.at)<3*36e5&&(!here||here===x.token)); if(!x) return;
@@ -753,6 +761,7 @@ const VCPWA=(function(){
     +'.pl-rate{margin:10px 0 6px;text-align:center;border-top:1px solid #ECE6DA;padding-top:12px}.pl-rate p{margin:0 0 6px;font-weight:700;font-size:15px}.pl-thx{min-height:18px;color:#7A6A3E;font-size:13.5px;font-weight:600!important}'
     +'.pl-stars{display:flex;justify-content:center;gap:6px}.pl-stars button{border:0;background:none;padding:4px;min-width:44px;min-height:44px;color:#DCD4C3;cursor:pointer;transition:transform .15s,color .15s}.pl-stars button.on{color:#C9A24E;filter:drop-shadow(0 2px 4px rgba(169,130,50,.35))}.pl-stars button:active{transform:scale(.9)}'
     +'@media (max-height:720px){.pwa-placed .pwa-card{padding-top:18px}.pwa-placed #pwaT{font-size:22px}.pl-sub{margin:2px 0 10px;font-size:14.5px}.pl-hero{padding:14px 14px 12px}.pl-tick{width:44px;height:44px;margin-bottom:6px}.pl-tick svg{width:24px;height:24px}.pl-eta b{font-size:36px}.pl-next{display:none}.pl-rate{margin:8px 0 2px;padding-top:8px}.pl-rate p{margin-bottom:2px}.pl-stars button{min-height:40px}}'
+    +'.pl-cx{text-align:center;color:#8A857C;font-size:12.5px;margin:2px 0 0}'
     +'.pwa-placed .pwa-acts .pwa-btn{white-space:nowrap;padding-left:14px;padding-right:14px}'
     +'.pwa-placed .pwa-acts{justify-content:center}.pwa-auto{text-align:center;color:#9A948A;font-size:12.5px;margin:8px 0 0}'
     +'@keyframes pwaPop{from{transform:scale(.4);opacity:0}}@media (prefers-reduced-motion:reduce){.pwa-tick{animation:none}}.pwa-dsub{color:#56605B;font-size:15px;margin:0}'
@@ -829,7 +838,7 @@ function drawAll(list){
     if(openTk===t) h+='<div class="odet">'+card(t,o,s)+'</div>'; });
   $('#list').innerHTML=h;
 }
-function totals(o){ let sub=0,tax=0; o.items.forEach(i=>{ const s=i.sub&&i.sub.status==='accepted'?i.sub:null, q=s?s.qty:i.qty, lt=(s?s.unit_price:i.unit_price)*q; sub+=lt; tax+=lt*(TAXFREE.includes(i.dept)?0:TAX); }); return {total:+(sub+tax).toFixed(2)}; }
+function totals(o){ let sub=0,tax=0; o.items.forEach(i=>{ const s=i.sub&&i.sub.status==='accepted'?i.sub:null, q=s?s.qty:i.qty, lt=Math.round((s?s.unit_price:i.unit_price)*q*100)/100; sub+=lt; tax+=Math.round(lt*(TAXFREE.includes(i.dept)?0:TAX)*100)/100; }); return {total:+(sub+tax).toFixed(2)}; }   // rounded per line, the same way the customer's phone does
 const atCounter=o=>o.pay_at==='counter';   // customer chose "pay at the counter": nothing paid online
 const paidOf=o=>+((atCounter(o)?0:o.total)+(o.extra_paid||0)+(o.extra_collected||0)).toFixed(2);   // card at checkout + anything paid since (online or counter)
 const dueOf=(o,s)=>['cancelled','picked_up'].includes(s)?0:Math.max(0,+(totals(o).total-paidOf(o)).toFixed(2));
@@ -855,7 +864,8 @@ function itemRow(t,o,i,k,s){
   let cls='it'+(i.picked?' done':'')+(i.qty===0?' gone':''), acts='';
   if(s==='picking'&&i.qty>0&&!(sb&&sb.status==='offered'))
     acts='<span class="acts">'+(i.picked?'':'<button class="oos" data-oos="'+t+'|'+k+'">'+(o.subs==='refund'?'Out of stock':'Suggest substitute')+'</button>')+'<button class="pk'+(i.picked?' on':'')+'" data-pick="'+t+'|'+k+'" aria-label="Picked">✓</button></span>';
-  let h='<div class="'+cls+'">'+img+'<div class="n"><span class="q">'+(i.ordered||i.qty)+'×</span>'+esc(i.name)+'<small>'+money(i.unit_price)+' each'+(i.size?' · '+esc(i.size):'')+(i.was_price!=null&&i.was_price!==i.unit_price?' <s>'+money(i.was_price)+'</s>':'')+(i.age_restricted?' · 21+':'')+(()=>{ if(i.price_at||!(s==='received'||s==='picking')) return ''; const p=C.find(x=>x.id===i.pid); if(!p) return ''; const z=(p.sizes||[]).find(z=>z[0]===i.size)||(p.sizes||[])[0]; return z&&z[1]!=null&&Math.abs(z[1]-i.unit_price)>0.004?'<span class="pxflag">Online price is now '+money(z[1])+'. Ordered at '+money(i.unit_price)+'</span>':''; })()+'</small>'+((s==='received'||s==='picking')&&i.qty>0&&!sb&&!i.picked?'<button class="chg" data-chg="'+t+'|'+k+'">Change price / size</button>':'')+'</div>'+acts;
+  if(i.added) cls+=' added';
+  let h='<div class="'+cls+'">'+img+'<div class="n">'+(i.added?'<span class="addtag">Added by phone</span>':'')+'<span class="q">'+(i.ordered||i.qty)+'×</span>'+esc(i.name)+'<small>'+money(i.unit_price)+' each'+(i.size?' · '+esc(i.size):'')+(i.was_price!=null&&i.was_price!==i.unit_price?' <s>'+money(i.was_price)+'</s>':'')+(i.age_restricted?' · 21+':'')+(()=>{ if(i.price_at||!(s==='received'||s==='picking')) return ''; const p=C.find(x=>x.id===i.pid); if(!p) return ''; const z=(p.sizes||[]).find(z=>z[0]===i.size)||(p.sizes||[])[0]; return z&&z[1]!=null&&Math.abs(z[1]-i.unit_price)>0.004?'<span class="pxflag">Online price is now '+money(z[1])+'. Ordered at '+money(i.unit_price)+'</span>':''; })()+'</small>'+((s==='received'||s==='picking')&&i.qty>0&&!sb&&!i.picked?'<button class="chg" data-chg="'+t+'|'+k+'">Change price / size</button>':'')+'</div>'+acts;
   if(sb) h+='<div class="sb '+(sb.status==='offered'?'wait':sb.status==='declined'?'no':'')+'">'+(sb.status==='offered'?'⏳ Substitute offered, waiting for the customer: ':sb.status==='accepted'?'✓ Customer accepted substitute: ':'✗ Customer declined, item refunded: ')+'<b>'+esc(sb.name)+' × '+sb.qty+'</b>'+(sb.status!=='declined'?' · '+money(sb.unit_price)+' each'+(sb.orig&&sb.unit_price>sb.orig?' (+'+money((sb.unit_price-sb.orig)*sb.qty)+' more, customer pays the difference)':sb.orig&&sb.unit_price<sb.orig?' ('+money((sb.orig-sb.unit_price)*sb.qty)+' back to their card)':''):'')+(sb.status==='accepted'&&s==='picking'?' · pick this instead':'')+'</div>';
   else if(i.missing) h+='<div class="sb no">Out of stock · removed and refunded</div>';
   return h+'</div>';
@@ -864,16 +874,18 @@ function card(t,o,s){
   const age=o.items.some(i=>i.age_restricted&&(i.qty>0||(i.sub&&i.sub.status==='accepted'))), cu=o.customer||{}, tt=totals(o), refund=+(paidOf(o)-(s==='cancelled'?0:tt.total)).toFixed(2), due=dueOf(o,s);
   let h='<article class="o'+(s==='received'?' new':'')+'"><div class="oh"><div><div class="no">'+esc(o.order_no)+'</div><div class="cu">'+esc(cu.name||'')+(cu.phone?' · <a href="tel:'+esc(cu.phone)+'">'+esc(cu.phone)+'</a>':'')+'</div></div><div class="tm"><b>'+(s==='received'||s==='picking'?'Ready by '+tm(o.ready_by):s==='ready'?'Ready since '+tm(o.ready_at||o.updated):s==='picked_up'?'Picked up '+tm(o.done_at||o.updated):'Cancelled')+'</b>Placed '+tm(o.created)+'</div></div>';
   h+='<div class="flags">'+(atCounter(o)?(due>0?'<span class="fl due cnt">💵 Pay at counter · collect '+money(due)+'</span>':'<span class="fl paid">Paid at counter '+money(o.extra_collected||0)+(o.extra_method?' ('+esc(o.extra_method)+')':'')+'</span>')
-    :'<span class="fl paid">Paid online '+money(o.total+(o.extra_paid||0))+'</span>'+(due>0?'<span class="fl due">🔴 Substitute not paid · collect '+money(due)+'</span>':'')+(o.extra_collected?'<span class="fl paid">Difference collected '+money(o.extra_collected)+'</span>':''))+(age?'<span class="fl id">🪪 21+ · check ID</span>':'')+(o.subs==='refund'?'<span class="fl ns">No substitutes</span>':'<span class="fl sub">Substitutes OK</span>')+'</div>';
+    :'<span class="fl paid">Paid online '+money(o.total+(o.extra_paid||0))+'</span>'+(due>0?'<span class="fl due">🔴 '+(o.items.some(i=>i.added)?'Extra':'Substitute')+' not paid · collect '+money(due)+'</span>':'')+(o.extra_collected?'<span class="fl paid">Difference collected '+money(o.extra_collected)+'</span>':''))+(age?'<span class="fl id">🪪 21+ · check ID</span>':'')+(o.subs==='refund'?'<span class="fl ns">No substitutes</span>':'<span class="fl sub">Substitutes OK</span>')+'</div>';
   if(o.note) h+='<div class="note">📝 '+esc(o.note)+'</div>';
   h+='<div class="items">'+o.items.map((i,k)=>itemRow(t,o,i,k,s)).join('')+'</div>';
+  if(['received','picking','ready'].includes(s)) h+='<button class="additem" data-additem="'+t+'">＋ Add an item <small>customer called about something they missed</small></button>';
   h+='<div class="tot"><span>Order total <small>(incl. tax)</small></span><span>'+money(tt.total)+'</span></div>';
-  if(due>0) h+='<div class="duebox'+(atCounter(o)?' cnt':'')+'">'+(atCounter(o)?'<b>💵 Not paid yet: customer pays '+money(due)+' at the counter.</b> Take cash or card before handing over the order.':'<b>🔴 Customer still owes '+money(due)+' for the substitute.</b> They can pay it on their order page, or take it at the counter before handing over the order.')
+  if(due>0) h+='<div class="duebox'+(atCounter(o)?' cnt':'')+'">'+(atCounter(o)?'<b>💵 Not paid yet: customer pays '+money(due)+' at the counter.</b> Take cash or card before handing over the order.':'<b>🔴 Customer still owes '+money(due)+' for '+(o.items.some(i=>i.added)?'the added item'+(o.items.filter(i=>i.added).length>1?'s':''):'the substitute')+'.</b> They can pay it on their order page, or take it at the counter before handing over the order.')
     +'<span class="dueacts"><button data-act="collect" data-m="cash" data-t="'+t+'">Collected '+money(due)+' in cash</button><button data-act="collect" data-m="card" data-t="'+t+'">Collected by card</button></span></div>';
   if(refund>0) h+='<div class="ref">↩ Refund '+money(refund)+' to the customer\'s card'+(s==='picked_up'||s==='cancelled'?' · sent':' · sent automatically')+'. They see it within 7 business days.</div>';
   if(o.rating&&o.rating.stars) h+='<div class="rated" aria-label="Customer rating '+o.rating.stars+' of 5"><span>'+'★'.repeat(o.rating.stars)+'<i>'+'★'.repeat(5-o.rating.stars)+'</i></span>'+(o.rating.tags&&o.rating.tags.length?' · '+esc(o.rating.tags.join(' · ')):'')+'</div>';
   const last=(o.texts||[]).slice(-1)[0]; if(last) h+='<div class="txt"><b>Text sent to customer · '+tm(last.at)+'</b>'+esc(last.msg)+'</div>';
   h+='<div class="fa">';
+  if(s==='received'&&o.paid_at&&Date.now()<+o.paid_at+120000) h+='<p class="cwin" data-cw="'+(+o.paid_at+120000)+'">⏱ The customer can still cancel for <b></b>. Accepting locks the order in.</p>';
   if(s==='received') h+='<button class="big gold" data-act="accept" data-t="'+t+'">Accept and start picking</button><button class="lnk" data-act="cancel" data-t="'+t+'">Can\'t fill this order? Cancel and refund</button>';
   if(s==='picking'){ const left=o.items.filter(i=>i.qty>0&&!i.picked&&!(i.sub&&i.sub.status==='declined')).length, wait=o.items.some(i=>i.sub&&i.sub.status==='offered');
     h+='<button class="big" data-act="ready" data-t="'+t+'"'+(left||wait?' disabled':'')+'>'+(wait?'Waiting for the customer to answer':left?'Pick '+left+' more item'+(left>1?'s':''):'Mark ready and text the customer')+'</button><button class="lnk" data-act="cancel" data-t="'+t+'">Cancel and refund the whole order</button>'; }
@@ -888,6 +900,7 @@ document.addEventListener('click',e=>{
   const tb=e.target.closest('[data-tab]'); if(tb){ tab=tb.dataset.tab; draw(); return; }
   const ro=e.target.closest('[data-open]'); if(ro){ openTk=openTk===ro.dataset.open?null:ro.dataset.open; draw(); return; }
   const pk=e.target.closest('[data-pick]'); if(pk){ const [t,k]=pk.dataset.pick.split('|'); edit(t,o=>{ o.items[k].picked=!o.items[k].picked; }); return; }
+  const ai=e.target.closest('[data-additem]'); if(ai){ addItem(ai.dataset.additem); return; }
   const oos=e.target.closest('[data-oos]'); if(oos){ const [t,k]=oos.dataset.oos.split('|'); outOfStock(t,+k); return; }
   const a=e.target.closest('[data-act]'); if(!a) return; const t=a.dataset.t, o=orders()[t];
   if(a.dataset.act==='accept'){ edit(t,o=>{ o.status='picking'; o.accepted_at=Date.now(); }); if(tab!=='all') tab='prep'; draw(); toast('Order '+o.order_no+' accepted'); }
@@ -909,6 +922,23 @@ document.addEventListener('change',e=>{ const c=e.target.closest('[data-id]'); i
 
 // ---- out of stock: offer a substitute, or remove and refund ----
 let mctx=null;
+// Add an item the customer asked for by phone: search, pick size and quantity, add. The customer gets a text and the
+// order page shows it; anything extra is paid on their order page or at the counter (same as a dearer substitute).
+let AI=null;
+function addItem(t){
+  const o=orders()[t]; if(!o) return; AI={t,p:null,sz:0,q:1}; mctx=null;
+  $('#mt').textContent='Add to order '+o.order_no;
+  $('#mbody').innerHTML='<p style="margin:0 0 10px;color:#555">The customer called about something they missed? Find it, choose the size and how many, and add it. They get a text, and the order total updates.</p><input type="search" id="aiq" placeholder="Search, e.g. Doritos, Modelo, Celsius" autocomplete="off" aria-label="Search products"><div id="aicands" class="cands"></div>';
+  $('#mfoot').innerHTML='';
+  const list=q=>{ const n=q.trim().toLowerCase(), ps=n?C.filter(p=>(p.name+' '+p.brand+' '+p.cat).toLowerCase().includes(n)):C.slice().sort((a,b)=>(a.dept+a.name).localeCompare(b.dept+b.name));
+    $('#aicands').innerHTML=ps.length?ps.slice(0,40).map(p=>'<button class="cand'+(AI.p&&AI.p.id===p.id?' sel':'')+'" data-aic="'+p.id+'"><img src="'+esc(p.img)+'" alt=""><span><b>'+esc(p.name)+'</b><small>'+esc(p.cat)+(p.age?' · 21+':'')+'</small><small>'+(p.sizes.length>1?p.sizes.length+' sizes · from ':'')+money(Math.min(...p.sizes.map(z=>+z[1])))+'</small></span></button>').join(''):'<p style="color:#777">Nothing found for "'+esc(q)+'".</p>'; };
+  list(''); $('#aiq').addEventListener('input',e=>list(e.target.value)); $('#modal').hidden=false; setTimeout(()=>$('#aiq').focus(),50);
+}
+function aiFoot(){ const o=orders()[AI.t], p=AI.p; if(!p||!o) return; const z=p.sizes[AI.sz], lt=+(z[1]*AI.q).toFixed(2), tx=+(lt*(TAXFREE.includes(p.dept)?0:TAX)).toFixed(2);
+  $('#mfoot').innerHTML='<div class="aibox"><div class="aisel"><b>'+esc(p.name)+'</b>'+(p.age?'<span class="fl id">🪪 21+</span>':'')+'</div>'
+    +(p.sizes.length>1?'<div class="aisz" role="radiogroup" aria-label="Size">'+p.sizes.map((y,i)=>'<button type="button" role="radio" aria-checked="'+(i===AI.sz)+'" class="'+(i===AI.sz?'on':'')+'" data-aisz="'+i+'">'+esc(y[0])+' · '+money(+y[1])+'</button>').join('')+'</div>':'<div class="aisz1">'+esc(z[0])+' · '+money(+z[1])+'</div>')
+    +'<div class="airow"><div class="aiq" aria-label="Quantity"><button type="button" data-aiq="-1" aria-label="One less">−</button><b>'+AI.q+'</b><button type="button" data-aiq="1" aria-label="One more">+</button></div>'
+    +'<button class="big" data-aiadd>Add '+AI.q+' to order · '+money(lt+tx)+'</button></div><p class="aipay">'+(atCounter(o)?'💵 They pay it at the counter with the rest of the order.':'💳 They paid online already, so this '+money(lt+tx)+' (incl. tax) shows as due: they can pay on their order page, or you take it at the counter.')+'</p></div>'; }
 function outOfStock(t,k){
   const o=orders()[t], i=o.items[k]; mctx={t,k};
   $('#mt').textContent=o.subs==='refund'?i.name+' is out of stock':'Suggest a substitute for '+i.name;
@@ -926,6 +956,17 @@ function outOfStock(t,k){
   $('#modal').hidden=false;
 }
 $('#modal').addEventListener('click',e=>{
+  if(AI&&!$('#modal').hidden&&$('#aicands')){ const c=e.target.closest('[data-aic]'), sz=e.target.closest('[data-aisz]'), q=e.target.closest('[data-aiq]');
+    if(c){ AI.p=C.find(x=>x.id===c.dataset.aic); AI.sz=0; AI.q=1; document.querySelectorAll('[data-aic]').forEach(b=>b.classList.toggle('sel',b===c)); aiFoot(); return; }
+    if(sz){ AI.sz=+sz.dataset.aisz; aiFoot(); return; }
+    if(q){ AI.q=Math.min(24,Math.max(1,AI.q+ +q.dataset.aiq)); aiFoot(); return; }
+    if(e.target.closest('[data-aiadd]')){ const p=AI.p, z=p.sizes[AI.sz], qn=AI.q, t=AI.t;
+      edit(t,o=>{ const nm=p.name+(p.sizes.length>1?' · '+z[0]:''), lt=+(z[1]*qn).toFixed(2);
+        o.items.push({pid:p.id,img:p.img,dept:p.dept,cat:p.cat,name:nm,qty:qn,ordered:qn,unit_price:+z[1],size:z[0],line_total:lt,age_restricted:!!p.age,added:'phone',added_at:Date.now()});
+        if(p.age) o.id_required=true;
+        text(o,'Village Craft here: we added '+qn+'× '+nm+' ('+money(lt)+' plus tax) to order '+o.order_no+' as you asked.'+(atCounter(o)?' You pay for it at the counter with the rest.':' You can pay the difference on your order page, or at the counter when you pick up.')); });
+      $('#modal').hidden=true; AI=null; toast(qn+'× '+p.name+' added. The customer got a text'); return; }
+  }
   if(e.target.id==='modal'||e.target.closest('[data-mx]')){ $('#modal').hidden=true; const xb=document.querySelector('#modal [data-mx]'); if(xb.dataset.lbl){ xb.textContent=xb.dataset.lbl; xb.setAttribute('aria-label','Close'); delete xb.dataset.lbl; } return; }
   const {t,k}=mctx||{};
   if(e.target.closest('[data-refund]')){ edit(t,o=>{ const i=o.items[k]; i.qty=0; i.missing=true; o.refund_at=Date.now();
@@ -1236,6 +1277,8 @@ setInterval(()=>{ if(soundOn&&!document.hidden&&Object.values(orders()).some(o=>
   document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&unlocked) wake(); });
   document.getElementById('sndOn').addEventListener('click',()=>{ unlock(); window.__vcSound&&__vcSound.test(); });
 })();
+// cancel window countdown on new orders (customers can cancel for 2 minutes, until the store accepts)
+setInterval(()=>document.querySelectorAll('[data-cw]').forEach(e=>{ const l=+e.dataset.cw-Date.now(); if(l<=0){ e.remove(); return; } e.querySelector('b').textContent=Math.floor(l/60000)+':'+String(Math.floor(l/1000)%60).padStart(2,'0'); }),1000);
 </script>
 </body>
 </html>
