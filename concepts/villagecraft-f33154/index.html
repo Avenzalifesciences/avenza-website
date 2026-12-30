@@ -768,6 +768,7 @@ footer.site div > a{display:inline-flex;align-items:center;min-height:28px;paddi
 /* an item the store added after the customer called */
 .oit.added{background:#F3FAF5;border-radius:10px;padding-left:8px;padding-right:8px}
 .oit .addtag{display:block;margin:0 0 2px;color:#1B5E3A;font-size:12px;font-weight:700;letter-spacing:.01em}
+.oit .addtag.rm{color:#8A2A1E}
 
 </style>
 </head>
@@ -976,8 +977,11 @@ const VCS=(function(){
     ['paid_at','accepted_at','ready_at','done_at','id_checked','refund_at','extra_paid_at','extra_collected_at','extra_method','cancel_reason'].forEach(k=>{ if(m[k]==null&&cur[k]!=null) m[k]=cur[k]; });
     ['extra_paid','extra_collected'].forEach(k=>{ m[k]=Math.max(+cur[k]||0,+o[k]||0)||undefined; });
     if((cur.texts||[]).length>(o.texts||[]).length) m.texts=cur.texts;
-    if((cur.items||[]).length===(o.items||[]).length) m.items=o.items.map((oi,k)=>{ const ci=cur.items[k], mi=Object.assign({},ci,oi);
-      mi.picked=!!(ci.picked||oi.picked); mi.missing=!!(ci.missing||oi.missing)||undefined; mi.qty=Math.min(+ci.qty,+oi.qty);
+    const CI=cur.items||[], OI=o.items||[];   // lines only one copy has (the store added an item) are kept
+    m.items=(OI.length>=CI.length?OI:CI).map((y,k)=>{ const ci=CI[k], oi=OI[k]; if(!oi) return ci; if(!ci) return oi; const mi=Object.assign({},ci,oi);
+      mi.picked=!!(ci.picked||oi.picked); mi.missing=!!(ci.missing||oi.missing)||undefined;
+      const ce=+ci.edited_at||0, oe=+oi.edited_at||0;   // the store changed the quantity after a call: the newer change wins
+      if(ce!==oe){ const w=ce>oe?ci:oi; ['qty','ordered','edited','edited_at','removed','picked'].forEach(f=>{ if(w[f]==null) delete mi[f]; else mi[f]=w[f]; }); } else mi.qty=Math.min(+ci.qty,+oi.qty);
       if((+ci.price_at||0)>(+oi.price_at||0)) Object.assign(mi,{unit_price:ci.unit_price,size:ci.size,price_at:ci.price_at,was_price:ci.was_price});
       if(ci.sub&&oi.sub) mi.sub=oi.sub.status!=='offered'?oi.sub:ci.sub.status!=='offered'?ci.sub:oi.sub; else mi.sub=oi.sub||ci.sub;
       return mi; });
@@ -1044,7 +1048,7 @@ const VCPWA=(function(){
       if(d.type==='open'&&d.url){ const h=new URL(d.url).hash; if(h&&location.hash!==h) location.hash=h; } });
     // Auto-update: each time the app opens or comes back to the front, ask the site for its build number.
     // If it's newer, fetch the new version and reload into it as soon as nobody is mid-checkout.
-    const BUILD='75a415e8e1cf'; let newer=false, lastCheck=0;
+    const BUILD='a407203cfef1'; let newer=false, lastCheck=0;
     const idle=()=>!document.querySelector('.pwa-sheet,#pm:not([hidden]),#modal:not([hidden])')&&!document.body.classList.contains('cartopen')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
     const swap=()=>{ if(!newer) return; if(!idle()) return setTimeout(swap,4000); try{ sessionStorage.setItem('vc-updated',BUILD); }catch(_){} location.reload(); };
     async function checkVer(){ if(BUILD.length!==12||Date.now()-lastCheck<20000) return; lastCheck=Date.now();
@@ -1968,7 +1972,7 @@ const VCPWA=(function(){
     const status=o.cancelled?'cancelled':!o.paid_at?'pending_payment':(o.status==='pending_payment'?'received':o.status);
     const t=demoTotals(o), counter=o.pay_at==='counter', paid=o.paid_at?+((counter?0:o.total)+(o.extra_paid||0)+(o.extra_collected||0)).toFixed(2):0, refund=paid?Math.max(0,+(paid-(status==='cancelled'?0:t.total)).toFixed(2)):0,
       due=paid&&!counter&&!['cancelled','picked_up'].includes(status)?Math.max(0,+(t.total-paid).toFixed(2)):0;
-    return {order_no:o.order_no,status,ready_by:o.ready_by,pay_by:o.pay_by,items:o.items.map((i,k)=>({k,name:i.name,size:i.size,was_price:i.was_price,unit_price:i.unit_price,price_at:i.price_at,qty:i.qty,ordered:i.ordered||i.qty,line_total:i.line_total,sub:i.sub||null,missing:!!i.missing,added:!!i.added})),
+    return {order_no:o.order_no,status,ready_by:o.ready_by,pay_by:o.pay_by,items:o.items.map((i,k)=>({k,name:i.name,size:i.size,was_price:i.was_price,unit_price:i.unit_price,price_at:i.price_at,qty:i.qty,ordered:i.ordered||i.qty,line_total:i.line_total,sub:i.sub||null,missing:!!i.missing,added:!!i.added,removed:!!i.removed,edited:i.edited||null})),
       subtotal:t.subtotal,discount:0,tax:t.tax,total:t.total,payment:counter?'pay_in_store':paid?'paid':'unpaid',amount_paid:paid,refund_due:refund,balance_due:due,extra_paid:o.extra_paid||0,refund_at:o.refund_at||null,subs:o.subs,
       texts:o.texts||[],id_required:o.id_required,can_cancel:status==='pending_payment'||(status==='received'&&Date.now()<cancelBy(o)),cancel_by:status==='received'?cancelBy(o):0,cancel_reason:o.cancelled?(o.cancel_reason||'Cancelled by customer'):null,
       store:{name:'Village Craft Beer & Smoke',address:'552 LaGuardia Pl, New York, NY 10012'},demo:true};
@@ -2098,7 +2102,7 @@ const VCPWA=(function(){
     h+='<div style="margin-top:14px">'+(o.items||[]).map(i=>{ const short=i.ordered!=null&&i.qty<i.ordered, sb=i.sub;
         if(sb&&sb.status==='offered') return '<div class="oit subq"><span><s>'+esc(i.name)+'</s><small>'+(sb.kind==='size'?'The store has a different size:':'Out of stock. The store suggests:')+'</small><b class="sname">'+esc(sb.name)+' × '+sb.qty+' · '+money(sb.unit_price*sb.qty)+'</b>'+(sb.orig&&sb.unit_price>sb.orig?'<small class="subnote more">Costs '+money((sb.unit_price-sb.orig)*sb.qty)+' more (plus tax). '+(o.payment==='pay_in_store'?'You pay the new total at the counter.':'If you accept, you pay the difference here or at pickup.')+'</small>':sb.orig&&sb.unit_price<sb.orig?'<small class="subnote">Costs less'+(o.payment==='pay_in_store'?', so your total goes down.':': the difference goes back to your card.')+'</small>':'<small class="subnote">Same price, no extra charge.</small>')+'<span class="sbtns"><button class="btn primary" data-sub="'+i.k+'" data-ok="1">'+(sb.orig&&sb.unit_price>sb.orig?'Accept, pay '+money((sb.unit_price-sb.orig)*sb.qty)+' more':'Accept substitute')+'</button><button class="btn line" data-sub="'+i.k+'" data-ok="0">'+(o.payment==='pay_in_store'?'No thanks, remove it':'No thanks, refund it')+'</button></span></span><span></span></div>';
         if(sb&&sb.status==='accepted') return '<div class="oit"><span>'+esc(sb.name)+' × '+sb.qty+'<small>Substitute for '+esc(i.name)+'</small></span><span>'+money(+i.line_total)+'</span></div>';
-        return '<div class="oit'+(i.added?' added':'')+'"><span>'+(i.added?'<small class="addtag">Added by the store, as you asked</small>':'')+(i.qty===0?'<s>'+esc(i.name)+'</s>':esc(i.name)+' × '+i.qty)+(i.price_at&&i.qty>0?'<small class="pchg">Store updated: '+esc(i.size||'')+(i.size?' · ':'')+money(+i.unit_price)+' each'+(i.was_price!=null&&+i.was_price!==+i.unit_price?' (was '+money(+i.was_price)+')':'')+'</small>':'')+(short?'<small>'+(i.qty===0?(sb&&sb.status==='declined'?'Substitute declined, refunded':'Out of stock, refunded'):'Only '+i.qty+' of '+i.ordered+' available')+'</small>':'')+'</span><span>'+money(+i.line_total)+'</span></div>'; }).join('')
+        return '<div class="oit'+(i.added?' added':'')+'"><span>'+(i.added?'<small class="addtag">Added by the store, as you asked</small>':'')+(i.removed?'<small class="addtag rm">Removed, as you asked</small>':i.edited&&!i.added?'<small class="addtag">Changed from '+i.edited.from+' to '+i.qty+', as you asked</small>':'')+(i.qty===0?'<s>'+esc(i.name)+'</s>':esc(i.name)+' × '+i.qty)+(i.price_at&&i.qty>0?'<small class="pchg">Store updated: '+esc(i.size||'')+(i.size?' · ':'')+money(+i.unit_price)+' each'+(i.was_price!=null&&+i.was_price!==+i.unit_price?' (was '+money(+i.was_price)+')':'')+'</small>':'')+(short&&!i.removed?'<small>'+(i.qty===0?(sb&&sb.status==='declined'?'Substitute declined, refunded':'Out of stock, refunded'):'Only '+i.qty+' of '+i.ordered+' available')+'</small>':'')+'</span><span>'+money(+i.line_total)+'</span></div>'; }).join('')
       +'<div class="ck"><div class="tl" style="margin-top:8px"><span>Subtotal</span><span>'+money(+o.subtotal)+'</span></div>'
       +(+o.discount>0?'<div class="tl save"><span>Hot Sale savings</span><span>−'+money(+o.discount)+'</span></div>':'')
       +'<div class="tl"><span>Tax</span><span>'+money(+o.tax)+'</span></div><div class="tl big"><span>Total</span><span>'+money(+o.total)+'</span></div></div></div>';
