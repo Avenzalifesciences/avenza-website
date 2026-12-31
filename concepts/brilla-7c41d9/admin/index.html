@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../icon-192.png">
 <link rel="apple-touch-icon" href="../icon-180.png">
-<link rel="stylesheet" href="../style.css?v=02bdc099b83e">
+<link rel="stylesheet" href="../style.css?v=fe2e0e05e04d">
 <style>
 body{background:#EDEFF0;font-size:15px}.top{background:var(--ink);border:0}.top .logo,.top .logo small{color:#fff}.top .logo small{opacity:.7}
 .top .wrap{max-width:1500px}.hq{max-width:1500px;margin:0 auto;padding:16px 20px 60px}
@@ -33,11 +33,11 @@ table.t td{padding:10px;border-bottom:1px solid #EEEAE2;vertical-align:top}.dot{
 .msg.flag{box-shadow:0 0 0 2px var(--red)}.msg .raw{display:block;font-size:12px;color:var(--red);margin-top:4px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.grid2{grid-template-columns:1fr}}
 .pin{max-width:380px;margin:12vh auto;text-align:center}.pin input{font-size:28px;text-align:center;letter-spacing:.4em}
-.px input{width:90px;padding:8px 10px}.px td{padding:6px 8px}
+.px{overflow-x:auto;min-width:0}.px input{width:76px;padding:8px 8px}.grid2>*,.cov>*{min-width:0}.cov .card{overflow-x:auto}@media(max-width:480px){.px input{width:62px}.px td{padding:5px 4px}}.px td{padding:6px 8px}
 @media(max-width:560px){.top .logo small{display:none}#pushBtn{padding:6px 10px;font-size:13px}.hq{padding:12px 12px 60px}}
-.board{grid-template-columns:repeat(4,minmax(240px,1fr))}
+@media(min-width:901px){.board{grid-template-columns:repeat(4,minmax(240px,1fr))}}
 .cov{display:grid;grid-template-columns:minmax(320px,1.1fr) 1fr;gap:12px}@media(max-width:1000px){.cov{grid-template-columns:1fr}}
-.map svg{width:100%;height:auto;display:block}.map text{font:600 11px var(--sans);fill:#10283A}.map .lab{font-weight:500;fill:#5d6b70;font-size:10px}
+.map svg{width:100%;height:auto;display:block}.map text{font:600 11px var(--sans);fill:#10283A}.map .lab{font-weight:500;fill:#4a5a66;font-size:10px}
 .heat td,.heat th{text-align:center;padding:6px 4px;font-size:13px;border-bottom:1px solid #EEEAE2}.heat th:first-child,.heat td:first-child{text-align:left}
 .heat td.c{border-radius:8px;border:2px solid #fff;font-variant-numeric:tabular-nums}.heat td.c b{display:block;font-size:14px}.heat td.c small{font-size:11px;color:inherit;opacity:.9}
 .st{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px}.st i{width:10px;height:10px;border-radius:50%}
@@ -46,13 +46,13 @@ table.t td{padding:10px;border-bottom:1px solid #EEEAE2;vertical-align:top}.dot{
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap">
+<header class="top"><div class="wrap"><h1 class="sr" id="pageH1">Brilla HQ dashboard</h1>
   <a class="logo" href="#"><span id="lg"></span><span><b>Brilla HQ</b><small>Avenza Technologies</small></span></a>
   <div class="row" style="gap:12px"><span class="live off" id="live"><i></i><span>Connecting…</span></span><button class="btn sm" id="pushBtn" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.35)">🔔 Alerts</button></div>
 </div></header>
 <main id="app" class="hq"></main>
-<script src="../pricing.js?v=02bdc099b83e"></script>
-<script src="../common.js?v=02bdc099b83e"></script>
-<script src="admin.js?v=02bdc099b83e"></script>
+<script src="../pricing.js?v=fe2e0e05e04d"></script>
+<script src="../common.js?v=fe2e0e05e04d"></script>
+<script src="admin.js?v=fe2e0e05e04d"></script>
 </body>
 </html>

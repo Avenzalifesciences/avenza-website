@@ -17,7 +17,7 @@
     const g = (lab, r) => { const q = brQuote(r, c); return `<tr><td>${lab}</td><td><b>${B.hh(q.hours)}</b></td><td>${money(q.total)}</td></tr>`; };
     app.innerHTML = `
     <div class="wrap hero">
-      <span class="chip gold">✦ ${t('Columbia, Lexington, Irmo, Cayce & Blythewood', 'Columbia, Lexington, Irmo, Cayce y Blythewood')}</span>
+      <span class="chip gold" style="white-space:normal">✦ ${t('Columbia, Lexington, Irmo, Cayce & Blythewood', 'Columbia, Lexington, Irmo, Cayce y Blythewood')}</span>
       <h1 style="margin-top:14px">${t('Your hours, <em>your priorities.</em>', 'Tus horas, <em>tus prioridades.</em>')}</h1>
       <p class="lead">${t('Book a trusted local cleaner by the hour, in 2 minutes. You choose what matters most, watch the list get done live, and pay only for the time worked.', 'Reserva por hora a una limpiadora local de confianza, en 2 minutos. Tú eliges lo más importante, ves la lista en vivo y pagas solo el tiempo trabajado.')}</p>
       <div class="from">
@@ -29,7 +29,7 @@
         ${PUB.rating ? `<span class="mut"><span class="st">★</span> <b>${PUB.rating}</b> · ${PUB.count} ${t('reviews from real cleans', 'reseñas de limpiezas reales')}</span>` : ''}</div>
     </div>
     <section><div class="wrap"><h2>${t('How many hours do I need?', '¿Cuántas horas necesito?')}</h2>
-      <div class="card"><table class="lines"><tr><th style="text-align:left">${t('Home (kept up, standard clean)', 'Casa (al día, limpieza estándar)')}</th><th style="text-align:left">${t('Hours', 'Horas')}</th><th></th></tr>
+      <div class="card"><table class="lines"><tr><th style="text-align:left">${t('Home (kept up, standard clean)', 'Casa (al día, limpieza estándar)')}</th><th style="text-align:left">${t('Hours', 'Horas')}</th><th><span class="sr">Price</span></th></tr>
         ${g(t('Studio or 1 bed / 1 bath', 'Estudio o 1 rec. / 1 baño'), {type: 'house', beds: 1, baths: 1})}${g(t('2 bed / 2 bath', '2 rec. / 2 baños'), {type: 'house', beds: 2, baths: 2})}
         ${g(t('3 bed / 2 bath', '3 rec. / 2 baños'), {type: 'house', beds: 3, baths: 2})}${g(t('4 bed / 3 bath', '4 rec. / 3 baños'), {type: 'house', beds: 4, baths: 3})}</table>
       <p class="mut" style="font-size:14px;margin:12px 0 0">${t('We work out your own number: deep cleans ×1.5, +1 h if it needs extra work, +½ h for pets or a first visit. Big homes can book 2 cleaners to finish in half the time. After your first clean we know how long your home really takes.', 'Calculamos tu número: limpieza profunda ×1.5, +1 h si necesita trabajo extra, +½ h por mascotas o primera visita. Casas grandes pueden reservar 2 limpiadoras para terminar en la mitad del tiempo. Después de la primera limpieza sabemos cuánto tarda tu casa.')}</p></div>

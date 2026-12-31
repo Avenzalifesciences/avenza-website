@@ -15,6 +15,7 @@
   const hm = ms => { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
   const toM = s => s.split(':').reduce((p, n, k) => p + n * (k ? 1 : 60), 0);
   const weekH = c => [1, 2, 3, 4, 5, 6, 7].reduce((a, i) => a + ((c.week || {})[i] || []).reduce((x, b) => x + (toM(b[1]) - toM(b[0])) / 60, 0), 0);
+  const HOW = (m, c) => m === 'cash' ? '💵 Cash' : m === 'bank' ? '🏦 Bank deposit' + (c.bank ? ' · ' + esc(c.bank.bank || '') + ' ····' + esc(c.bank.acct.slice(-4)) : ' (no account saved!)') : 'Zelle' + (c.zelle ? ' · ' + esc(c.zelle) : '');
   const PS = p => p ? p.state : 'due', paidSt = p => ['sent', 'confirmed'].includes(PS(p));
 
   // ---------- sign in ----------
@@ -28,13 +29,16 @@
     const go = async () => { PIN = $('#pinIn').value.replace(/\s/g, ''); if (!PIN) return $('#pinIn').focus(); const g = $('#pinGo'); g.disabled = true; g.innerHTML = '<span class="spin"></span> Opening… (a few seconds)'; const r = await api({a: 'adm', pin: PIN}); if (!r.ok) return login(r.error === 'pin' ? 'Wrong PIN. After 12 wrong tries it locks for 15 minutes, even with the right PIN.' : 'Can\'t reach the relay.'); B.put('bra-pin', PIN); start(); };
     $('#pinGo').onclick = go; $('#pinIn').onkeydown = e => { if (e.key === 'Enter') go(); }; $('#pinIn').focus();
   }
-  function start() { if (poller) poller.stop(); poller = B.poll(load, 5000); }
+  function start() { if (poller) poller.stop();
+    const c = B.get('bra-last', null); if (!D && c && c.jobs) { D = c; draw(); }   // open instantly from the last copy; fresh data follows
+    poller = B.poll(load, 5000); }
   async function load() {
     const r = await api({a: 'adm', pin: PIN, v});
     const live = $('#live'); if (r.ok || r.same) { live.className = 'live'; live.lastChild.textContent = 'Live'; } else { live.className = 'live off'; live.lastChild.textContent = r.error === 'pin' ? 'Signed out' : 'Offline'; }
-    if (!r.ok) { if (r.error === 'pin') { B.put('bra-pin', ''); return login(); } return; }
+    if (!r.ok) { if (r.error === 'pin') { B.put('bra-pin', ''); B.put('bra-last', null); D = null; return login(); } return; }
     if (r.same) { paintTimes(); return; }
     const before = D; v = r.v; D = r;
+    try { const keep = JSON.parse(JSON.stringify(r)); keep.cleaners.forEach(c => { if (c.bank) c.bank = {bank: c.bank.bank, holder: c.bank.holder, type: c.bank.type, acct: '····' + c.bank.acct.slice(-4), routing: '(loading)', at: c.bank.at}; }); B.put('bra-last', keep); } catch (e) {}
     if (before) { const n0 = new Set(before.jobs.map(j => j.id)); const fresh = D.jobs.filter(j => !n0.has(j.id)); if (fresh.length) { ding(); B.toast('🧽 New booking ' + fresh[0].id + ' · ' + crewN(fresh[0])); } }
     draw();
   }
@@ -58,7 +62,7 @@
     });
     D.cleaners.filter(c => c.status === 'pending').forEach(c => out.push({c, lvl: 'amb', ic: '👋', text: 'New cleaner to approve: ' + c.name + ' · ' + c.area}));
     D.cleaners.forEach(c => (c.earn || []).forEach(e => {
-      (e.inst || []).filter(i => PS(i.payout) === 'due').forEach(i => out.push({c, pay: 1, lvl: 'amb', ic: '⚡', text: `Instant pay: ${c.name} ${money(i.amt)} by ${i.method === 'cash' ? 'cash' : 'Zelle' + (c.zelle ? ' (' + c.zelle + ')' : '')} · ${i.id}`}));
+      (e.inst || []).filter(i => PS(i.payout) === 'due').forEach(i => out.push({c, pay: 1, lvl: 'amb', ic: '⚡', text: `Instant pay: ${c.name} ${money(i.amt)} by ${i.method === 'cash' ? 'cash' : i.method === 'bank' ? 'bank deposit' : 'Zelle' + (c.zelle ? ' (' + c.zelle + ')' : '')} · ${i.id}`}));
       [e.payout].concat((e.inst || []).map(i => i.payout)).filter(p => p && p.state === 'disputed').forEach(p => out.push({c, pay: 1, lvl: 'red', ic: '💵', text: `${c.name} says ${money(p.amt)} didn't arrive`}));
     }));
     const un = D.cover.unconfirmed.length, dw = (new Date().getDay() + 6) % 7;
@@ -79,7 +83,7 @@
     const k = (b, s) => `<div class="kpi"><b>${b}</b><small>${s}</small></div>`;
     const html = `<div class="kpis">${k(today.length, 'cleans today')}${k(N.length, 'need you now')}${k((cnt('working') + cnt('on_way')) + ' / ' + cnt('free'), 'active now / free now')}
       ${k(appr, 'cleaners on the schedule')}${k(B.hh(bookedH), 'booked still to do this week')}${k(money(rev) + ' · ' + money(rev - pay), 'billed this week · Avenza keeps')}</div>
-      <div class="nav" role="tablist">${[['board', 'Live board', N.filter(n => !n.pay).length], ['cover', 'Coverage', 0], ['cleaners', 'Cleaners', D.cleaners.filter(c => c.status === 'pending').length], ['pay', 'Payouts', N.filter(n => n.pay).length], ['reviews', 'Reviews', 0], ['prices', 'Prices', 0]]
+      <div class="nav">${[['board', 'Live board', N.filter(n => !n.pay).length], ['cover', 'Coverage', 0], ['cleaners', 'Cleaners', D.cleaners.filter(c => c.status === 'pending').length], ['pay', 'Payouts', N.filter(n => n.pay).length], ['reviews', 'Reviews', 0], ['prices', 'Prices', 0]]
         .map(x => `<button data-tab="${x[0]}" ${tab === x[0] ? 'aria-current="page"' : ''}>${x[1]}${x[2] ? `<span class="n">${x[2]}</span>` : ''}</button>`).join('')}
         <input id="q" placeholder="Search job, name, area…" value="${esc(q)}" style="max-width:260px;margin-left:auto;padding:8px 14px;border-radius:999px"></div><div id="body"></div>`;
     const keepQ = document.activeElement && document.activeElement.id === 'q';
@@ -105,7 +109,7 @@
   function board() {
     const N = needs().filter(n => !n.pay), J = D.jobs.filter(match).sort((a, b) => a.start - b.start);
     const cols = [['Booked', ['booked']], ['Today · live', ['on_way', 'working']], ['Done · 24 h', ['done', 'issue']], ['Final', ['complete', 'cancelled']]];
-    $('#body').innerHTML = (N.length ? `<div class="needs"><h3>⚡ Needs you now (${N.length})</h3>${N.map(n => `<div class="need ${n.lvl}" ${n.j ? `data-job="${n.j.id}"` : n.cov ? 'data-tab="cover"' : 'data-tab="cleaners"'} role="button" tabindex="0"><span class="ic">${n.ic}</span><div class="grow"><b>${n.j ? n.j.id + ' · ' : ''}</b>${esc(n.text)}</div>${n.j ? `<small class="mut">${esc(n.j.area)}</small>` : ''}${n.k ? `<button class="btn sm" data-ack="${n.j.id}|${n.k}">Checked</button>` : ''}</div>`).join('')}</div>`
+    $('#body').innerHTML = (N.length ? `<div class="needs"><h3>⚡ Needs you now (${N.length})</h3>${N.map(n => `<div class="need ${n.lvl}" ${n.j ? `data-job="${n.j.id}"` : n.cov ? 'data-tab="cover"' : 'data-tab="cleaners"'}${n.k ? '' : ' role="button" tabindex="0"'}><span class="ic">${n.ic}</span><div class="grow"><b>${n.j ? n.j.id + ' · ' : ''}</b>${esc(n.text)}</div>${n.j ? `<small class="mut">${esc(n.j.area)}</small>` : ''}${n.k ? `<button class="btn sm" data-ack="${n.j.id}|${n.k}">Checked</button>` : ''}</div>`).join('')}</div>`
       : `<div class="needs"><h3>✓ Nothing needs you right now. Bookings, crews and reminders are running on their own.</h3></div>`)
       + `<div class="board">${cols.map(c => { const L = J.filter(j => c[1].includes(j.status)); const L2 = c[0] === 'Final' ? L.slice(-12).reverse() : L; return `<div class="col"><h4>${c[0]}<span>${L.length}</span></h4>${L2.map(card).join('') || '<p class="mut" style="font-size:13px;margin:4px">—</p>'}</div>`; }).join('')}</div>`;
   }
@@ -140,14 +144,14 @@
 
   function cleaners() {
     const C = D.cleaners.filter(c => !q || (c.name + c.area + c.id).toLowerCase().includes(q.toLowerCase())).sort((a, b) => (a.status === 'pending' ? -1 : 0) - (b.status === 'pending' ? -1 : 0)), S = D.cover.state;
-    $('#body').innerHTML = `<div class="card" style="overflow-x:auto"><table class="t"><thead><tr><th>Cleaner</th><th>Status</th><th>Area</th><th>Schedule</th><th>Rating</th><th>Jobs</th><th>Reliability</th><th>Pay</th><th>Papers</th><th></th></tr></thead><tbody>
+    $('#body').innerHTML = `<div class="card" style="overflow-x:auto"><table class="t"><thead><tr><th>Cleaner</th><th>Status</th><th>Area</th><th>Schedule</th><th>Rating</th><th>Jobs</th><th>Reliability</th><th>Pay</th><th>Papers</th><th><span class="sr">Actions</span></th></tr></thead><tbody>
       ${C.map(c => { const st = c.stats || {}, s = S[c.id];
         return `<tr><td><b>${esc(c.name)}</b><div class="mut" style="font-size:12.5px">${c.id} · ${esc(c.phone)} · ${c.lang === 'es' ? 'Español' : 'English'}</div></td>
         <td>${c.status === 'approved' ? `<span class="st ${s ? s.s : 'off'}"><i></i>${NOW[s ? s.s : 'off']}</span>` : `<span class="chip ${c.status === 'pending' ? 'amb' : 'gray'}">${c.status}</span>`}</td>
         <td>${esc(c.area)} · ${c.radius} mi<div class="mut" style="font-size:12.5px">${['standard'].concat(c.services || []).join(', ')}${c.supplies ? ' · own supplies' : ''}${c.car ? ' · car' : ''}</div></td>
         <td>${B.hh(weekH(c))} / week${c.status !== 'approved' ? '' : D.cover.unconfirmed.includes(c.id) ? '<div><span class="chip amb">next week?</span></div>' : '<div><span class="chip ok">next week ✓</span></div>'}</td>
         <td>${st.rn ? (st.rs / st.rn).toFixed(1) + '★ (' + st.rn + ')' : '—'}</td><td>${st.done || 0}</td><td>${[st.late ? st.late + ' late' : '', st.hb ? st.hb + ' handed back' : '', st.sick ? st.sick + ' sick days' : ''].filter(Boolean).join(' · ') || '—'}</td>
-        <td>${c.pay_method === 'cash' ? '💵 Cash' : 'Zelle' + (c.zelle ? '<div class="mut" style="font-size:12.5px">' + esc(c.zelle) + '</div>' : '')}<div class="mut" style="font-size:12.5px">${c.pay_when === 'instant' ? '⚡ after each job' : 'weekly'}</div></td>
+        <td>${HOW(c.pay_method, c)}<div class="mut" style="font-size:12.5px">${c.pay_when === 'instant' ? '⚡ after each job' : 'weekly'}</div></td>
         <td>${c.agreed_at ? '✓ agreement' : ''}<br>${c.w9 === 'received' ? '✓ W-9' : `<button class="btn sm ghost" data-w9="${c.id}">W-9 received?</button>`}${c.id_photo ? `<br><button class="btn sm ghost" data-idv="${c.id_photo}">View ID</button>` : ''}</td>
         <td style="white-space:nowrap">${c.status !== 'approved' ? `<button class="btn sm pri" data-cst="${c.id}|approved">Approve</button>` : `<button class="btn sm" data-cst="${c.id}|paused">Pause</button>`} <button class="btn sm ghost" data-relink="${c.id}">Sign-in link</button></td></tr>`; }).join('') || '<tr><td colspan="10" class="mut">No cleaners yet. Share the sign-up page: ' + esc(location.href.replace(/admin\/.*$/, 'cleaner/')) + '</td></tr>'}</tbody></table></div>
       <p class="mut" style="font-size:13px">Cleaners are independent contractors: they set their own weekly hours and customers book inside them. Pausing a cleaner moves their booked jobs to someone else automatically.</p>`;
@@ -163,12 +167,12 @@
     const rank = r => ({disputed: 0, due: 1, ready: 2, sent: 3, confirmed: 4})[PS(r.p)];
     rows.sort((a, b) => rank(a) - rank(b) || b.wk.localeCompare(a.wk));
     const open2 = rows.filter(r => !paidSt(r.p) && r.amt), due = open2.reduce((a, r) => a + r.amt, 0);
-    const stc = r => { const p = r.p, on = p && p.at ? B.dshort(p.at) : ''; return ({due: '<span class="chip amb">due</span>', ready: '<span class="chip gold">cash ready</span>' + (p && p.note ? '<div class="mut" style="font-size:12.5px">' + esc(p.note) + '</div>' : ''), sent: `<span class="chip">${r.m === 'cash' ? 'Paid in cash' : 'Zelled'} ${on}</span><div class="mut" style="font-size:12.5px">waiting for them to confirm</div>`, confirmed: `<span class="chip ok">✓ received · ${on}</span>`, disputed: '<span class="chip red">says it didn\'t arrive</span>'})[PS(p)]; };
-    $('#body').innerHTML = `<div class="needs"><h3>💵 Still to pay: ${money(due)} · ${open2.length} payout${open2.length === 1 ? '' : 's'}</h3></div><div class="card" style="overflow-x:auto"><table class="t"><thead><tr><th>Cleaner</th><th>For</th><th>Hours</th><th>Amount</th><th>How</th><th>Status</th><th></th></tr></thead><tbody>
+    const stc = r => { const p = r.p, on = p && p.at ? B.dshort(p.at) : ''; return ({due: '<span class="chip amb">due</span>', ready: '<span class="chip gold">cash ready</span>' + (p && p.note ? '<div class="mut" style="font-size:12.5px">' + esc(p.note) + '</div>' : ''), sent: `<span class="chip">${r.m === 'cash' ? 'Paid in cash' : r.m === 'bank' ? 'Deposited' : 'Zelled'} ${on}</span><div class="mut" style="font-size:12.5px">waiting for them to confirm</div>`, confirmed: `<span class="chip ok">✓ received · ${on}</span>`, disputed: '<span class="chip red">says it didn\'t arrive</span>'})[PS(p)]; };
+    $('#body').innerHTML = `<div class="needs"><h3>💵 Still to pay: ${money(due)} · ${open2.length} payout${open2.length === 1 ? '' : 's'}</h3></div><div class="card" style="overflow-x:auto"><table class="t"><thead><tr><th>Cleaner</th><th>For</th><th>Hours</th><th>Amount</th><th>How</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead><tbody>
       ${rows.map(r => `<tr ${r.week ? '' : 'class="inst"'}><td><b>${esc(r.c.name)}</b> <span class="mut">${r.c.id}</span>${r.c.w9 !== 'received' ? ' <span class="chip amb">W-9 missing</span>' : ''}</td><td>${esc(r.what)}${r.pending ? `<div class="mut" style="font-size:12.5px">+ ${money(r.pending)} still in the 24 h window</div>` : ''}</td><td>${B.hh(r.h)}</td><td><b>${money(r.amt)}</b></td>
-        <td>${r.m === 'cash' ? '💵 Cash' : 'Zelle' + (r.c.zelle ? ' · ' + esc(r.c.zelle) : '')}</td><td>${r.amt ? stc(r) : '<span class="chip gray">not final yet</span>'}</td>
-        <td style="white-space:nowrap">${!paidSt(r.p) && r.amt ? `${r.m === 'cash' && PS(r.p) === 'due' ? `<button class="btn sm" data-pready="${r.c.id}|${r.key}">Cash ready…</button> ` : ''}<button class="btn sm pri" data-psent="${r.c.id}|${r.key}|${r.m}">${r.m === 'cash' ? 'Handed over' : 'Mark Zelled'}</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="mut">Payouts show up here once cleans are final.</td></tr>'}</tbody></table></div>
-      <p class="mut" style="font-size:13px">Pay by hand (cash or your Zelle) and mark it here: the cleaner sees the date and confirms they got it. Cleaners on "after each job" (⚡) show up as soon as each clean is final; the rest are paid by week. Cleaners paid over the IRS limit in a year get a 1099-NEC.</p>`;
+        <td>${HOW(r.m, r.c)}${r.m === 'bank' && r.c.bank && !paidSt(r.p) ? ` <button class="btn sm ghost" data-bankv="${r.c.id}">Show details</button>` : ''}</td><td>${r.amt ? stc(r) : '<span class="chip gray">not final yet</span>'}</td>
+        <td style="white-space:nowrap">${!paidSt(r.p) && r.amt ? `${r.m === 'cash' && PS(r.p) === 'due' ? `<button class="btn sm" data-pready="${r.c.id}|${r.key}">Cash ready…</button> ` : ''}<button class="btn sm pri" data-psent="${r.c.id}|${r.key}|${r.m}">${r.m === 'cash' ? 'Handed over' : r.m === 'bank' ? 'Mark deposited' : 'Mark Zelled'}</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="mut">Payouts show up here once cleans are final.</td></tr>'}</tbody></table></div>
+      <p class="mut" style="font-size:13px">Pay by hand (cash, your Zelle, or a deposit from your bank) and mark it here: the cleaner sees the date and confirms they got it. Cleaners on "after each job" (⚡) show up as soon as each clean is final; the rest are paid by week. Cleaners paid over the IRS limit in a year get a 1099-NEC.</p>`;
   }
   function reviews() {
     const R = D.jobs.filter(j => j.review).sort((a, b) => b.review.at - a.review.at);
@@ -177,7 +181,7 @@
       : '<div class="card mut">Reviews show up here after customers rate their clean.</div>';
   }
   function prices() {
-    const c = D.cfg, n = (k, val, step) => `<input type="number" min="0" step="${step || 0.5}" data-cfg="${k}" value="${val}">`;
+    const c = D.cfg, n = (k, val, step) => `<input type="number" inputmode="decimal" min="0" step="${step || 0.5}" data-cfg="${k}" value="${val}" aria-label="${k.replace(/[._]/g, ' ')}">`;
     $('#body').innerHTML = `<div class="grid2"><div class="card px"><h3>Rates</h3><table class="t">
       <tr><td>Customer pays per cleaner-hour</td><td>$${n('rate', c.rate, 1)}</td></tr><tr><td>Cleaner earns per hour</td><td>$${n('cleaner_rate', c.cleaner_rate, 1)}</td></tr>
       <tr><td>Minimum hours</td><td>${n('min_hours', c.min_hours)}</td></tr><tr><td>Most hours in one booking</td><td>${n('max_hours', c.max_hours)}</td></tr><tr><td>Offer 2 cleaners from (hours of work)</td><td>${n('two_from', c.two_from)}</td></tr></table>
@@ -226,7 +230,7 @@
       ${j.ext ? `<div class="alert">⏱️ +${j.ext.mins} min asked by ${esc(CL(j.ext.by).name)}${j.ext.why ? ': “' + esc(j.ext.why) + '”' : ''} · <b>${String(j.ext.state).replace('_', ' ')}</b></div>` : ''}
       <div class="card"><h3>Crew & timesheet</h3>
         ${['booked', 'on_way', 'working'].includes(j.status) ? `<div class="row wrapx" style="gap:8px;margin-bottom:10px">${[0, 1].slice(0, q.crew).map(i => `<select data-asel="${i}" aria-label="Cleaner ${i + 1}" style="max-width:300px"><option value="">${i ? 'Second cleaner…' : 'Cleaner…'}</option>${elig.map(e => `<option value="${e.x.id}" ${j.crew[i] === e.x.id ? 'selected' : ''}>${esc(e.x.name)} · ${B.mi(e.km)} · ${NOW[e.s ? e.s.s : 'off']}</option>`).join('')}</select>`).join('')}<button class="btn sm pri" data-assign>Set crew</button></div>` : ''}
-        <table class="t"><thead><tr><th>Cleaner</th><th>On the way</th><th>In</th><th>Out</th><th>Paid time</th><th></th></tr></thead><tbody>${ts || '<tr><td colspan="6" class="mut">No cleaner yet.</td></tr>'}</tbody></table>
+        <table class="t"><thead><tr><th>Cleaner</th><th>On the way</th><th>In</th><th>Out</th><th>Paid time</th><th><span class="sr">Actions</span></th></tr></thead><tbody>${ts || '<tr><td colspan="6" class="mut">No cleaner yet.</td></tr>'}</tbody></table>
         ${after ? '<p class="mut" style="font-size:13px;margin:8px 0 0">Fix a forgotten clock-out with the 24-hour clock (e.g. 15:40). Bill and pay are worked out again; locked once that pay is sent.</p>' : ''}</div>
       <div class="grid2"><div class="card"><h3>Customer</h3><b>${esc(j.customer.name)}</b><div><a href="tel:${esc(j.customer.phone)}">${esc(j.customer.phone)}</a>${j.customer.email ? ` · <a href="mailto:${esc(j.customer.email)}">${esc(j.customer.email)}</a>` : ''}</div>
         <div style="margin-top:6px">${esc(j.address)}${j.unit ? ', ' + esc(j.unit) : ''}, ${j.zip}<div class="mut" style="font-size:13px">${esc(j.area)}${j.exact ? '' : ' · placed by ZIP only'} · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(j.address + ' ' + j.zip)}" target="_blank" rel="noopener">map</a></div></div>
@@ -291,7 +295,8 @@
     const rl = e.target.closest('[data-relink]'); if (rl) { if (!await B.confirm('New sign-in link for ' + CL(rl.dataset.relink).name + '?', 'Their old phone gets signed out. Send them the link by text.', 'Make link', 'Cancel')) return;
       const r = await A({a: 'a_cleaner', cid: rl.dataset.relink, relink: true}); if (r.link) { const s = B.sheet(`<h3>Sign-in link</h3><p class="mut">Send this to ${esc(CL(rl.dataset.relink).name)}. It works once per phone.</p><input readonly value="${esc(r.link)}" id="lnk"><button class="btn pri full" style="margin-top:10px" data-copy>Copy</button>`); s.querySelector('[data-copy]').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(r.link); B.toast('Copied'); }; } return; }
     const pr = e.target.closest('[data-pready]'); if (pr) { const [cid, key] = pr.dataset.pready.split('|'); return readySheet(cid, key); }
-    const ps = e.target.closest('[data-psent]'); if (ps) { const [cid, key, m] = ps.dataset.psent.split('|'); if (await B.confirm(m === 'cash' ? 'Cash handed over?' : 'Zelle sent?', CL(cid).name + ' sees today\'s date and confirms they got it.', m === 'cash' ? 'Yes, handed over' : 'Yes, Zelle sent', 'Cancel')) A({a: 'a_payout', cid, week: key, state: 'sent', method: m}, 'Marked · ' + CL(cid).name + ' is notified'); return; }
+    const bv = e.target.closest('[data-bankv]'); if (bv) { const c = CL(bv.dataset.bankv), k = c.bank; B.sheet(`<h3>🏦 ${esc(c.name)}'s bank account</h3><table class="t"><tr><td>Name on account</td><td><b>${esc(k.holder)}</b></td></tr><tr><td>Bank</td><td>${esc(k.bank || '—')}</td></tr><tr><td>Routing</td><td><b style="font-family:monospace;font-size:16px">${esc(k.routing)}</b></td></tr><tr><td>Account</td><td><b style="font-family:monospace;font-size:16px">${esc(k.acct)}</b></td></tr><tr><td>Type</td><td>${k.type}</td></tr></table><p class="mut" style="font-size:13px">Send the deposit from your bank (ACH / bill pay), then tap "Mark deposited". Saved ${B.dshort(k.at)}.</p>`); return; }
+    const ps = e.target.closest('[data-psent]'); if (ps) { const [cid, key, m] = ps.dataset.psent.split('|'); if (await B.confirm(m === 'cash' ? 'Cash handed over?' : m === 'bank' ? 'Deposit sent?' : 'Zelle sent?', CL(cid).name + ' sees today\'s date and confirms they got it.', m === 'cash' ? 'Yes, handed over' : m === 'bank' ? 'Yes, deposit sent' : 'Yes, Zelle sent', 'Cancel')) A({a: 'a_payout', cid, week: key, state: 'sent', method: m}, 'Marked · ' + CL(cid).name + ' is notified'); return; }
     const hd = e.target.closest('[data-hide]'); if (hd) { const [id, h] = hd.dataset.hide.split('|'); return A({a: 'a_hide_review', id, hide: h === '1'}); }
     if (e.target.closest('[data-savecfg]')) return A({a: 'a_cfg', cfg: collect()}, 'Prices saved · the site uses them within minutes');
   });

@@ -10,7 +10,21 @@
   B.sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // ---- relay ----
+  // Instant feedback: the button you tapped shows a spinner (and ignores more taps) while the relay answers.
+  let tap = null, inflight = 0;
+  document.addEventListener('click', e => { const b = e.target.closest('button,.btn,[role=button]'); if (b) tap = {el: b, at: Date.now()}; }, true);
+  function busy(on, el) {
+    let bar = document.getElementById('busybar');
+    if (!bar) { bar = document.createElement('div'); bar.id = 'busybar'; bar.setAttribute('aria-hidden', 'true'); document.body.appendChild(bar); }
+    inflight += on ? 1 : -1; bar.classList.toggle('on', inflight > 0);
+    if (el) { el.classList.toggle('busy', on); el.toggleAttribute('aria-busy', on); if (on) el.dataset.wasDis = el.disabled ? 1 : ''; el.disabled = on || el.dataset.wasDis === '1'; }
+  }
   B.api = async function (d, opt = {}) {
+    const el = tap && Date.now() - tap.at < 700 && tap.el.isConnected ? tap.el : null, user = !!el || opt.busy; tap = null;
+    if (user) busy(true, el);
+    try { return await api0(d, opt); } finally { if (user) busy(false, el); }
+  };
+  async function api0(d, opt) {
     let last;
     for (let i = 0; i < (opt.tries || 2); i++) {
       const ac = new AbortController(), t = setTimeout(() => ac.abort(), opt.timeout || 30000);
@@ -20,7 +34,7 @@
       } catch (e) { clearTimeout(t); last = e; await B.sleep(800 * (i + 1)); }
     }
     B.online(false); return {ok: false, error: 'offline', offline: true};
-  };
+  }
   B.relayURL = RELAY;
   let wasOn = true;
   B.online = function (on) { if (on === wasOn) return; wasOn = on; let el = B.$('#offline');

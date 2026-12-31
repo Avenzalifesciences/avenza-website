@@ -5,7 +5,7 @@
   const {$, $$, esc, t, money, api} = B, app = $('#app'), tabs = $('#tabs');
   B.swPath = '../sw.js';
   $('#lg').innerHTML = B.logo;
-  let A = B.get('brk-auth', null), S = null, v = '', tab = 'jobs', openJob = null, chatN = {}, poller = null, wkEdit = null, jobN = null;
+  let A = B.get('brk-auth', null), S = null, v = '', tab = 'jobs', openJob = null, chatN = {}, poller = null, wkEdit = null, wkOpen = false, jobN = null;
   const auth = () => ({cid: A.cid, ck: A.ck});
   // a sign-in link from Brilla (#login=CL-01.key) moves the account to this phone
   const lm = location.hash.match(/login=(CL-\d+)\.(\w+)/);
@@ -99,15 +99,17 @@
   }
 
   // ============ signed in ============
-  function start() { if (poller) poller.stop(); poller = B.poll(load, 8000); }
+  function start() { if (poller) poller.stop();
+    const c = B.get('brk-last', null); if (!S && c && c.cid === A.cid && c.r) { S = c.r; jobN = S.jobs.filter(j => j.status === 'booked').length; wkEdit = JSON.parse(JSON.stringify(S.me.week || {})); draw(); }   // open instantly
+    poller = B.poll(load, 8000); }
   async function load() {
     const r = await api(Object.assign({a: 'cl', v}, auth()));
-    if (!r.ok) { if (r.error === 'login') { B.put('brk-auth', null); A = null; welcome(); } return; }
+    if (!r.ok) { if (r.error === 'login') { B.put('brk-auth', null); B.put('brk-last', null); S = null; A = null; welcome(); } return; }
     if (r.same) return paintClock(); v = r.v;
     const n = r.jobs.filter(j => j.status === 'booked').length;
     if (S && jobN != null && n > jobN) { beep(); B.toast(t('New job booked!', '¡Nuevo trabajo reservado!')); } jobN = n;
     Object.keys(r.chat).forEach(id => { const k = r.chat[id].length, last = r.chat[id][k - 1]; if (S && chatN[id] != null && k > chatN[id] && last.from !== 'cleaner') { beep(); B.toast(t('New message', 'Mensaje nuevo')); } chatN[id] = k; });
-    S = r; if (!wkEdit || tab !== 'sched') wkEdit = JSON.parse(JSON.stringify(r.me.week || {})); draw();
+    S = r; try { B.put('brk-last', {cid: A.cid, r}); } catch (e) {} if (!wkEdit || tab !== 'sched' || !wkOpen) wkEdit = JSON.parse(JSON.stringify(r.me.week || {})); draw();
   }
   function beep() { try { navigator.vibrate && navigator.vibrate([120, 60, 120]); const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880; g.gain.value = .08; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + .25); } catch (e) {} }
   const firstName = () => (S.me.name || '').split(' ')[0];
@@ -237,11 +239,14 @@
   function schedView() {
     const W = wkEdit, D = DAYS(), jobsOn = d => S.jobs.filter(j => j.date === d && ['booked', 'on_way', 'working'].includes(j.status));
     const tot = [1, 2, 3, 4, 5, 6, 7].reduce((a, i) => a + (W[i] || []).reduce((x, b) => x + (toM(b[1]) - toM(b[0])) / 60, 0), 0);
+    const saved = [1, 2, 3, 4, 5, 6, 7].some(i => ((S.me.week || {})[i] || []).length), editing = wkOpen || !saved;
     const first = S.cal[0] ? new Date(dms(S.cal[0].date)).getDay() : 1, pad = (first + 6) % 7;
     app.innerHTML = confirmCard() + `<div class="card"><div class="row sp"><h3 style="margin:0">${t('My usual week', 'Mi semana normal')}</h3><small class="mut">${B.hh(tot)} ${t('a week', 'a la semana')}</small></div>
       <p class="mut" style="font-size:14px;margin:6px 0 4px">${t('Customers book you only inside these hours, with 30 minutes between jobs.', 'Los clientes solo te reservan en este horario, con 30 minutos entre trabajos.')}</p>
+      ${!editing ? `<div class="sched ro">${[1, 2, 3, 4, 5, 6, 7].map(i => { const b = (W[i] || [])[0]; return `<div class="d ${b ? '' : 'off'}"><b>${D[i - 1]}</b><span class="${b ? '' : 'mut'}">${b ? B.slot(b[0]) + ' – ' + B.slot(b[1]) : t('Off', 'Libre')}</span></div>`; }).join('')}</div>
+      <button class="btn full" data-editwk style="margin-top:12px">✏️ ${t('Edit my week', 'Editar mi semana')}</button>` : `
       <div class="sched">${[1, 2, 3, 4, 5, 6, 7].map(i => { const b = (W[i] || [])[0]; return `<div class="d ${b ? '' : 'off'}"><b>${D[i - 1]}</b><button class="sw" role="switch" aria-checked="${!!b}" aria-label="${D[i - 1]}" data-wd="${i}"></button>${b ? sel('data-wf="' + i + '"', b[0], D[i - 1]) + '<span>–</span>' + sel('data-wt="' + i + '"', b[1], D[i - 1]) : `<span class="mut">${t('Off', 'Libre')}</span>`}</div>`; }).join('')}</div>
-      <button class="btn pri full" data-savewk style="margin-top:12px">${t('Save my week', 'Guardar mi semana')}</button></div>
+      <button class="btn pri full" data-savewk style="margin-top:12px">${t('Save my week', 'Guardar mi semana')}</button>${saved ? `<button class="btn ghost full" data-cancelwk style="margin-top:6px">${t('Cancel', 'Cancelar')}</button>` : ''}`}</div>
       <div class="card" style="margin-top:14px"><h3 style="margin-top:0">${t('Next 3 weeks', 'Próximas 3 semanas')}</h3><p class="mut" style="font-size:14px;margin:-4px 0 10px">${t('Tap a day to change just that day, or take it off.', 'Toca un día para cambiar solo ese día o tomarlo libre.')}</p>
         <div class="cal">${D.map(x => `<small class="mut center">${x}</small>`).join('')}${'<span></span>'.repeat(pad)}${S.cal.map(c => `<button data-cday="${c.date}" class="${c.blocks.length ? '' : 'off'} ${c.own ? 'own' : ''} ${jobsOn(c.date).length ? 'job' : ''}" aria-label="${B.day(dms(c.date))}: ${blk(c.blocks)}"><b>${Number(c.date.slice(8))}</b>${c.blocks.length ? short(c.blocks[0][0]) + '–' + short(c.blocks[c.blocks.length - 1][1]) : t('off', 'libre')}</button>`).join('')}</div>
         <small class="mut" style="display:block;margin-top:8px">${t('Gold border = changed day · dot = job booked', 'Borde dorado = día cambiado · punto = trabajo reservado')}</small></div>`;
@@ -265,14 +270,28 @@
 
   // ============ pay ============
   const PS = p => p ? p.state : 'due', isPaid = p => ['sent', 'confirmed'].includes(PS(p));
-  const mName = m => m === 'cash' ? t('cash', 'efectivo') : 'Zelle';
+  const mName = m => m === 'cash' ? t('cash', 'efectivo') : m === 'bank' ? t('bank deposit', 'depósito bancario') : 'Zelle';
+  let bankOpen = false, BK = {holder: '', bank: '', routing: '', acct: '', acct2: '', type: 'checking'};
   function payRow(o, key, what) {   // o: {amt, h, payout, method}
     const p = o.payout, st = PS(p), m = (p && p.method) || o.method, on = p && p.at ? B.dshort(p.at) : '';
     const status = {due: `<span class="chip amb">${t('Due', 'Por pagar')} · ${mName(m)}</span>`, ready: `<span class="chip gold">💵 ${t('Cash ready', 'Efectivo listo')}</span>`,
-      sent: `<span class="chip">${m === 'cash' ? t('Paid in cash ', 'Pagado en efectivo ') : t('Zelled ', 'Zelle enviado ')}${on}</span>`, confirmed: `<span class="chip ok">✓ ${t('Received', 'Recibido')} · ${mName(m)} ${on}</span>`, disputed: `<span class="chip red">${t('Not received: Brilla is checking', 'No recibido: Brilla lo revisa')}</span>`}[st];
+      sent: `<span class="chip">${m === 'cash' ? t('Paid in cash ', 'Pagado en efectivo ') : m === 'bank' ? t('Deposited ', 'Depositado ') : t('Zelled ', 'Zelle enviado ')}${on}</span>`, confirmed: `<span class="chip ok">✓ ${t('Received', 'Recibido')} · ${mName(m)} ${on}</span>`, disputed: `<span class="chip red">${t('Not received: Brilla is checking', 'No recibido: Brilla lo revisa')}</span>`}[st];
     return `<div class="pay"><div><b>${what}</b><small>${B.hh(o.h)} · ${money(o.amt)}${p && p.note ? ' · ' + esc(p.note) : ''}</small></div><div style="text-align:right">${status}
-      ${st === 'due' ? `<div style="margin-top:6px"><button class="btn sm ghost" data-pm="${key}|${m === 'cash' ? 'zelle' : 'cash'}">${t('Switch to ', 'Cambiar a ') + mName(m === 'cash' ? 'zelle' : 'cash')}</button></div>` : ''}
+      ${st === 'due' ? `<div style="margin-top:6px">${['cash', 'zelle'].concat(S.me.bank ? ['bank'] : []).filter(x => x !== m).map(x => `<button class="btn sm ghost" data-pm="${key}|${x}">${t('Switch to ', 'Cambiar a ') + mName(x)}</button>`).join('')}</div>` : ''}
       ${st === 'sent' ? `<div class="row" style="margin-top:6px;gap:6px;justify-content:flex-end"><button class="btn sm ghost" data-pc="${key}|0">${t('Didn\'t arrive', 'No llegó')}</button><button class="btn sm pri" data-pc="${key}|1">${t('I got it', 'Lo recibí')}</button></div>` : ''}</div></div>`;
+  }
+  function bankCard(me) {
+    const f = (k, lab, x = '') => `<label class="field"><span>${lab}</span><input data-bk="${k}" value="${esc(BK[k])}" ${x}></label>`;
+    if (bankOpen) return `<div class="bankf" style="margin-top:12px;padding:14px;border:1.5px solid var(--line);border-radius:14px"><b>🏦 ${me.bank ? t('Change bank account', 'Cambiar cuenta bancaria') : t('Add your bank account', 'Agrega tu cuenta bancaria')}</b>
+      <p class="mut" style="font-size:13.5px;margin:4px 0 10px">${t('Brilla deposits your pay here. You\'ll see the date of each deposit and confirm it arrived.', 'Brilla deposita tu pago aquí. Verás la fecha de cada depósito y confirmas que llegó.')}</p>
+      ${f('holder', t('Name on the account', 'Nombre del titular'), 'autocomplete="name"')}${f('bank', t('Bank name', 'Nombre del banco'), 'placeholder="Chase, Wells Fargo…"')}
+      ${f('routing', t('Routing number (9 digits)', 'Número de ruta (9 dígitos)'), 'inputmode="numeric" maxlength="9"')}${f('acct', t('Account number', 'Número de cuenta'), 'inputmode="numeric" maxlength="17" autocomplete="off"')}${f('acct2', t('Account number again', 'Número de cuenta otra vez'), 'inputmode="numeric" maxlength="17" autocomplete="off"')}
+      <div class="radios" style="margin-bottom:10px"><button class="opt" data-bktype="checking" aria-pressed="${BK.type === 'checking'}">${t('Checking', 'Cheques')}</button><button class="opt" data-bktype="savings" aria-pressed="${BK.type === 'savings'}">${t('Savings', 'Ahorros')}</button></div>
+      <p class="mut" style="font-size:12.5px;margin:0 0 10px">${t('Both numbers are at the bottom of a check, or in your bank app. Only Brilla sees them; this app shows just the last 4 digits.', 'Los dos números están abajo de un cheque o en la app de tu banco. Solo Brilla los ve; esta app muestra solo los últimos 4.')}</p>
+      <div class="row"><button class="btn sm pri" data-banksave>${t('Save bank account', 'Guardar cuenta')}</button><button class="btn sm ghost" data-bankcancel>${t('Cancel', 'Cancelar')}</button></div></div>`;
+    if (!me.bank) return '';
+    return `<div class="row sp" style="margin-top:12px;padding:12px 14px;background:var(--pril);border-radius:12px"><div><b>🏦 ${esc(me.bank.bank || t('Bank', 'Banco'))} ····${esc(me.bank.last4)}</b><small class="mut" style="display:block">${esc(me.bank.holder)} · ${me.bank.type === 'savings' ? t('savings', 'ahorros') : t('checking', 'cheques')}</small></div>
+      <div><button class="btn sm ghost" data-bankedit>${t('Change', 'Cambiar')}</button><button class="btn sm ghost" data-bankdel>${t('Remove', 'Quitar')}</button></div></div>`;
   }
   function earnView() {
     const E = S.earn, me = S.me, st = me.stats || {}, when = me.pay_when || 'weekly';
@@ -281,9 +300,10 @@
     const r = (k, v, cur, lab) => `<button class="opt" data-pp="${k}|${v}" aria-pressed="${cur === v}">${lab}</button>`;
     app.innerHTML = `<div class="bigstep"><small class="mut">${t('To be paid', 'Por pagar')}</small><div class="price">${money(due)}</div><p class="mut" style="margin:0">${pend ? money(pend) + t(' more waiting on the customer\'s 24 hours · ', ' más esperando las 24 horas del cliente · ') : ''}${t('Paid so far ', 'Pagado ') + money(paid) + ' · ' + B.hh(hrs) + t(' worked', ' trabajadas')}</p></div>
       <div class="card"><h3 style="margin-top:0">${t('How I get paid', 'Cómo recibo mi pago')}</h3>
-        <div class="radios">${r('pay_method', 'cash', me.pay_method, '💵 ' + t('Cash', 'Efectivo'))}${r('pay_method', 'zelle', me.pay_method, 'Zelle')}</div>
+        <div class="radios">${r('pay_method', 'cash', bankOpen ? 'bank' : me.pay_method, '💵 ' + t('Cash', 'Efectivo'))}${r('pay_method', 'zelle', bankOpen ? 'bank' : me.pay_method, 'Zelle')}<button class="opt" data-bankpick aria-pressed="${me.pay_method === 'bank' || bankOpen}">🏦 ${t('Bank deposit', 'Depósito bancario')}</button></div>
         <div class="radios" style="margin-top:8px">${r('pay_when', 'weekly', when, t('Every week', 'Cada semana'))}${r('pay_when', 'instant', when, '⚡ ' + t('After each job', 'Después de cada trabajo'))}</div>
-        ${me.pay_method === 'zelle' ? `<div class="row" style="margin-top:10px"><input id="zel" value="${esc(me.zelle || '')}" placeholder="${t('Zelle phone or email', 'Teléfono o correo de Zelle')}" aria-label="Zelle"><button class="btn sm" data-zel>${t('Save', 'Guardar')}</button></div>` : ''}
+        ${bankCard(me)}
+        ${me.pay_method === 'zelle' && !bankOpen ? `<div class="row" style="margin-top:10px"><input id="zel" value="${esc(me.zelle || '')}" placeholder="${t('Zelle phone or email', 'Teléfono o correo de Zelle')}" aria-label="Zelle"><button class="btn sm" data-zel>${t('Save', 'Guardar')}</button></div>` : ''}
         <p class="mut" style="font-size:14px;margin:10px 0 0">${when === 'instant' ? t('Each job is paid on its own as soon as it\'s final (24 hours after you finish, if the customer reports nothing).', 'Cada trabajo se paga aparte en cuanto queda final (24 horas después de terminar, si el cliente no reporta nada).') : t('Your final jobs are paid together once a week.', 'Tus trabajos finales se pagan juntos una vez por semana.')}</p></div>
       <div class="card" style="margin-top:14px"><div class="row sp" style="text-align:center"><div><div class="big">${st.done || 0}</div><small class="mut">${t('jobs', 'trabajos')}</small></div><div><div class="big">${st.rn ? (st.rs / st.rn).toFixed(1) + '★' : '–'}</div><small class="mut">${st.rn || 0} ${t('reviews', 'reseñas')}</small></div><div><div class="big">${money(S.rate)}</div><small class="mut">${t('per hour', 'por hora')}</small></div></div></div>
       ${E.length ? E.map(e => `<div class="card wkc" style="margin-top:14px"><div class="row sp"><h3 style="margin:0">${t('Week of ', 'Semana del ')}${B.dshort(dms(e.week))}</h3><b>${B.hh(e.h)} · ${money(e.amt)}</b></div>
@@ -335,14 +355,26 @@
     if (!S) return;
     if (e.target.closest('[data-setpw]')) { const np = $('#npw').value; if (np.length < 8) return B.toast(t('The password needs at least 8 characters.', 'La contraseña necesita al menos 8 caracteres.')); return act({a: 'k_setpw', password: np, old: $('#opw') ? $('#opw').value : ''}, t('Password saved ✓', 'Contraseña guardada ✓')); }
     if (e.target.closest('[data-setemail]')) return act({a: 'k_email', email: $('#pem').value.trim()}, t('Email saved ✓', 'Correo guardado ✓'));
-    const tb = e.target.closest('[data-tab]'); if (tb) { tab = tb.dataset.tab; openJob = null; if (tab === 'sched') wkEdit = JSON.parse(JSON.stringify(S.me.week || {})); draw(); scrollTo(0, 0); return; }
+    const tb = e.target.closest('[data-tab]'); if (tb) { tab = tb.dataset.tab; openJob = null; if (tab === 'sched') { wkEdit = JSON.parse(JSON.stringify(S.me.week || {})); wkOpen = false; } draw(); scrollTo(0, 0); return; }
     const cf = e.target.closest('[data-confirm]'); if (cf) return act({a: 'k_confirm', week: cf.dataset.confirm}, t('Next week confirmed ✓', 'Próxima semana confirmada ✓'));
     if (e.target.closest('[data-push]')) { const r = await B.push('cleaner', auth()); if (r.ok) { B.toast(t('Notifications on 🔔', 'Avisos activados 🔔')); draw(); } else B.sheet(r.error === 'ios' ? `<h3>${t('On iPhone', 'En iPhone')}</h3><p>${t('Tap Share, then "Add to Home Screen". Open Brilla Pro from the Home Screen and turn on notifications there.', 'Toca Compartir y luego "Agregar a inicio". Abre Brilla Pro desde la pantalla de inicio y activa los avisos ahí.')}</p>` : `<h3>${t('Notifications are blocked', 'Avisos bloqueados')}</h3><p>${t('Allow notifications for this site in your phone settings.', 'Permite las notificaciones para este sitio en la configuración.')}</p>`); return; }
     // schedule
     const wd = e.target.closest('[data-wd]'); if (wd) { const i = wd.dataset.wd; wkEdit[i] = (wkEdit[i] || []).length ? [] : [['09:00', '17:00']]; schedView(); return; }
-    if (e.target.closest('[data-savewk]')) { const r = await act({a: 'k_week', week: wkEdit}, t('Week saved ✓', 'Semana guardada ✓')); if (r.ok) wkEdit = JSON.parse(JSON.stringify(S.me.week)); return; }
+    if (e.target.closest('[data-savewk]')) { const r = await act({a: 'k_week', week: wkEdit}, t('Week saved ✓', 'Semana guardada ✓')); if (r.ok) { wkOpen = false; wkEdit = JSON.parse(JSON.stringify(S.me.week)); schedView(); } return; }
+    if (e.target.closest('[data-editwk]')) { wkOpen = true; wkEdit = JSON.parse(JSON.stringify(S.me.week || {})); schedView(); return; }
+    if (e.target.closest('[data-cancelwk]')) { wkOpen = false; wkEdit = JSON.parse(JSON.stringify(S.me.week || {})); schedView(); return; }
     const cd = e.target.closest('[data-cday]'); if (cd) return daySheet(cd.dataset.cday);
     // pay
+    if (e.target.closest('[data-bankpick]')) { if (S.me.bank) return act({a: 'k_prefs', pay_method: 'bank'}, t('Saved', 'Guardado')); bankOpen = true; BK.holder = BK.holder || S.me.name; earnView(); return; }
+    if (e.target.closest('[data-bankedit]')) { bankOpen = true; BK = {holder: S.me.bank.holder, bank: S.me.bank.bank, routing: '', acct: '', acct2: '', type: S.me.bank.type}; earnView(); return; }
+    if (e.target.closest('[data-bankcancel]')) { bankOpen = false; earnView(); return; }
+    const bt = e.target.closest('[data-bktype]'); if (bt) { BK.type = bt.dataset.bktype; earnView(); return; }
+    if (e.target.closest('[data-bankdel]')) { if (await B.confirm(t('Remove bank account?', '¿Quitar la cuenta bancaria?'), t('Your pay goes back to Zelle until you add one again.', 'Tu pago vuelve a Zelle hasta que agregues otra.'), t('Remove', 'Quitar'), t('Keep', 'Dejar'), true)) act({a: 'k_bankdel'}, t('Removed', 'Quitada')); return; }
+    if (e.target.closest('[data-banksave]')) { const rt = BK.routing.replace(/\D/g, ''), ac = BK.acct.replace(/\D/g, '');
+      if (ac !== BK.acct2.replace(/\D/g, '')) return B.toast(t('The account numbers don\'t match.', 'Los números de cuenta no coinciden.'));
+      const r = await api(Object.assign({a: 'k_bank', holder: BK.holder, bank: BK.bank, routing: rt, acct: ac, type: BK.type}, auth()));
+      if (!r.ok) return B.toast('⚠️ ' + ({holder: t('Write the name on the account.', 'Escribe el nombre del titular.'), routing: t('That routing number isn\'t valid. Check the 9 digits.', 'Ese número de ruta no es válido. Revisa los 9 dígitos.'), acct: t('Check the account number.', 'Revisa el número de cuenta.')})[r.error] || r.error);
+      bankOpen = false; BK = {holder: '', bank: '', routing: '', acct: '', acct2: '', type: 'checking'}; B.toast(t('Bank account saved ✓ Your pay will be deposited there.', 'Cuenta guardada ✓ Tu pago se depositará ahí.')); v = ''; await load(); return; }
     const pp = e.target.closest('[data-pp]'); if (pp) { const [k, val] = pp.dataset.pp.split('|'); return act({a: 'k_prefs', [k]: val}, t('Saved', 'Guardado')); }
     if (e.target.closest('[data-zel]')) return act({a: 'k_prefs', zelle: $('#zel').value}, t('Saved', 'Guardado'));
     const pm = e.target.closest('[data-pm]'); if (pm) { const [week, method] = pm.dataset.pm.split('|'); return act({a: 'k_paymethod', week, method}, t('Saved', 'Guardado')); }
@@ -373,7 +405,7 @@
     const rd = e.target.closest('[data-rad]'); if (rd) return act({a: 'k_prefs', radius: +rd.dataset.rad}, t('Saved', 'Guardado'));
     const ps = e.target.closest('[data-psvc]'); if (ps) { const k = ps.dataset.psvc, s = S.me.services.includes(k) ? S.me.services.filter(x => x !== k) : S.me.services.concat(k); return act({a: 'k_prefs', services: s}, t('Saved', 'Guardado')); }
     if (e.target.closest('[data-ploc]')) { const ll = await B.loc(); if (!ll) return B.toast(t('Location is off.', 'La ubicación está apagada.')); return act({a: 'k_prefs', ll}, t('Saved', 'Guardado')); }
-    if (e.target.closest('[data-out]')) { if (await B.confirm(t('Sign out?', '¿Cerrar sesión?'), t('Sign in again any time with your email and password.', 'Vuelve a entrar cuando quieras con tu correo y contraseña.'), t('Sign out', 'Cerrar sesión'), t('Cancel', 'Cancelar'), true)) { B.put('brk-auth', null); A = null; S = null; if (poller) poller.stop(); welcome(); } }
+    if (e.target.closest('[data-out]')) { if (await B.confirm(t('Sign out?', '¿Cerrar sesión?'), t('Sign in again any time with your email and password.', 'Vuelve a entrar cuando quieras con tu correo y contraseña.'), t('Sign out', 'Cerrar sesión'), t('Cancel', 'Cancelar'), true)) { B.put('brk-auth', null); B.put('brk-last', null); S = null; A = null; S = null; if (poller) poller.stop(); welcome(); } }
   });
   document.addEventListener('change', async e => {
     const f = e.target.dataset.wf || e.target.dataset.wt; if (f && wkEdit) { const b = ((wkEdit[f] || [])[0] || ['09:00', '17:00']).slice(); if (e.target.dataset.wf) b[0] = e.target.value; else b[1] = e.target.value; wkEdit[f] = [b]; return; }
@@ -381,7 +413,7 @@
     if (e.target.matches('[data-photo]') && e.target.files[0]) { const j = S.jobs.find(x => x.id === openJob), w = e.target.dataset.photo;
       B.toast(t('Uploading…', 'Subiendo…'), 1500); try { const id = await B.uploadPhoto(e.target.files[0]); await act({a: 'k_photo', id: j.id, which: w, mid: id}); } catch (er) { B.toast(t('The photo didn\'t upload. Try again.', 'La foto no se subió. Intenta de nuevo.')); } }
   });
-  document.addEventListener('input', e => { if (!S && e.target.dataset.l) L[e.target.dataset.l] = e.target.value; if (!S && e.target.dataset.f) F[e.target.dataset.f] = e.target.dataset.f === 'zip' ? e.target.value.replace(/\D/g, '').slice(0, 5) : e.target.value; });
+  document.addEventListener('input', e => { if (e.target.dataset.bk) BK[e.target.dataset.bk] = e.target.value; if (!S && e.target.dataset.l) L[e.target.dataset.l] = e.target.value; if (!S && e.target.dataset.f) F[e.target.dataset.f] = e.target.dataset.f === 'zip' ? e.target.value.replace(/\D/g, '').slice(0, 5) : e.target.value; });
   document.addEventListener('keydown', e => { if (e.target.id === 'chatIn' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); const j = S.jobs.find(x => x.id === openJob); j && sendChat(j); } });
   async function sendChat(j) { const i = $('#chatIn'), txt = i.value.trim(); if (!txt) return; i.value = ''; const r = await act({a: 'k_msg', id: j.id, text: txt}); if (!r.ok) i.value = txt; }
   function reportSheet(j) {

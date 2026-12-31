@@ -1,4 +1,4 @@
-:root{--ink:#10283A;--ink2:#3C5364;--mut:#6B7C88;--line:#E3DED3;--bg:#F6F3EC;--card:#fff;--pri:#0E6B66;--pri2:#0A524E;--pril:#E4F1EF;--gold:#E3AC3B;--goldl:#FBF1DC;
+:root{--ink:#10283A;--ink2:#3C5364;--mut:#56687A;--line:#E3DED3;--bg:#F6F3EC;--card:#fff;--pri:#0E6B66;--pri2:#0A524E;--pril:#E4F1EF;--gold:#E3AC3B;--goldl:#FBF1DC;
   --red:#B3261E;--redl:#FBE6E3;--amb:#8A5A00;--ambl:#FFF1D6;--ok:#1E7A46;--okl:#E3F4EA;--r:16px;--sh:0 1px 2px rgba(16,40,58,.06),0 6px 24px rgba(16,40,58,.07);
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
@@ -29,7 +29,7 @@ textarea{min-height:96px;resize:vertical}
 .opt b{display:block;font-size:16px}.opt small{display:block;margin-top:2px}.opt .ic{font-size:26px;line-height:1;margin-bottom:8px}
 .opt[aria-pressed=true]{border-color:var(--pri);background:var(--pril);box-shadow:inset 0 0 0 1px var(--pri)}
 .opt[aria-pressed=true]::after{content:"✓";position:absolute;top:10px;right:12px;width:22px;height:22px;border-radius:50%;background:var(--pri);color:#fff;font-size:13px;display:grid;place-items:center}
-.opt .pr{position:absolute;right:14px;bottom:14px;font-weight:700;color:var(--pri2)}
+.opt .pr{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:999px;background:var(--pril);font-size:14px;font-weight:700;color:var(--pri2)}
 /* stepper */
 .step{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
 .step button{width:50px;height:50px;border:0;background:#fff;font-size:24px;cursor:pointer;color:var(--pri)}.step button:disabled{color:#C9C4B8}
@@ -68,7 +68,7 @@ textarea{min-height:96px;resize:vertical}
 .lines{width:100%;border-collapse:collapse;font-size:15px}.lines td{padding:6px 0}.lines td:last-child{text-align:right;font-variant-numeric:tabular-nums}.lines tr.tot td{border-top:1.5px solid var(--line);padding-top:10px;font-weight:800;font-size:17px}
 .spin{width:22px;height:22px;border:3px solid rgba(14,107,102,.2);border-top-color:var(--pri);border-radius:50%;animation:sp 1s linear infinite;display:inline-block}@keyframes sp{to{transform:rotate(360deg)}}
 .prog{height:8px;border-radius:8px;background:#EAE6DC;overflow:hidden}.prog i{display:block;height:100%;background:var(--pri);width:0;transition:width .3s}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sr{position:absolute;left:0;top:0;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* hourly booking: suggested hours, the cleaning list in the customer's order, live progress */
 .est{display:flex;align-items:baseline;gap:10px}.est b{font-family:var(--serif);font-size:44px;line-height:1}
@@ -80,3 +80,11 @@ textarea{min-height:96px;resize:vertical}
 .wish{display:flex;flex-wrap:wrap;gap:8px}.wish button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer;min-height:40px}.wish button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
 .meter{height:10px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:10px}.meter i{display:block;height:100%;background:var(--gold);border-radius:99px}
 .card .meter{background:#ECE7DC}.crew2{display:flex;gap:10px;flex-wrap:wrap}
+
+#busybar{position:fixed;top:0;left:0;right:0;height:3px;z-index:80;pointer-events:none;opacity:0;transition:opacity .2s;background:linear-gradient(90deg,transparent,#2BB39A,transparent);background-size:40% 100%;background-repeat:no-repeat}
+#busybar.on{opacity:1;animation:bb 1s linear infinite}@keyframes bb{from{background-position:-40% 0}to{background-position:140% 0}}
+.busy{position:relative;color:transparent!important;pointer-events:none}.busy>*{visibility:hidden}
+.busy::after{content:"";position:absolute;inset:0;margin:auto;width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-color:rgba(0,0,0,.25);border-top-color:#0F6B63;animation:sp .7s linear infinite}
+.btn.pri.busy::after,.btn.dark.busy::after{border-color:rgba(255,255,255,.35);border-top-color:#fff}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#busybar.on,.busy::after{animation-duration:3s}}
