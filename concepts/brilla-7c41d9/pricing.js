@@ -11,7 +11,7 @@ var BR_DEFAULTS = {
   freq: {once: 0, monthly: 0.05, biweekly: 0.10, weekly: 0.15},
   two_from: 4,                   // two cleaners can be booked from this many hours
   cancel_free_hours: 12, late_cancel_fee: 25, problem_hours: 24,
-  notice_hours: 3, days_ahead: 30, buffer_min: 30, day_from: '08:00', day_to: '18:00', max_day_hours: 9, ext_wait_min: 15
+  notice_hours: 3, days_ahead: 30, buffer_min: 30, cash_day: 5, day_from: '08:00', day_to: '18:00', max_day_hours: 9, ext_wait_min: 15
 };
 function brHalf(h) { return Math.ceil(h * 2 - 1e-9) / 2; }
 // Suggested cleaner-hours for a home, with the reasons (shown to the customer as "why this many hours").

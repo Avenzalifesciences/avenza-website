@@ -1,5 +1,5 @@
 // Brilla HQ: Avenza's live view. Jobs book themselves from cleaner schedules, so this shows only what needs a person:
-// exceptions, who is active in each area right now and this week, timesheets, and payouts (weekly or instant, cash or Zelle).
+// exceptions, who is active in each area right now and this week, timesheets, and payouts (cash weekly on payday; Zelle or bank cash-outs from the wallet).
 (function () {
   const {$, $$, esc, money, api} = B, app = $('#app');
   B.swPath = '../sw.js'; B.lang = 'en';
@@ -61,7 +61,12 @@
       if (j.review && j.review.stars <= 2 && now - j.review.at < 3 * 864e5) add('amb', '⭐', j.review.stars + '-star review: ' + (j.review.text || '').slice(0, 60));
     });
     D.cleaners.filter(c => c.status === 'pending').forEach(c => out.push({c, lvl: 'amb', ic: '👋', text: 'New cleaner to approve: ' + c.name + ' · ' + c.area}));
+    const today = B.ymd ? B.ymd(Date.now()) : new Date().toLocaleDateString('en-CA', {timeZone: 'America/New_York'});
+    D.cleaners.forEach(c => (c.outs || []).forEach(o => {
+      if (PS(o.payout) === 'due') out.push({c, pay: 1, lvl: o.eta && o.eta <= today ? 'red' : 'amb', ic: '💸', text: `Cash-out: ${c.name} ${money(o.amt)} by ${o.method === 'bank' ? 'bank deposit' : 'Zelle' + (c.zelle ? ' (' + c.zelle + ')' : '')} · send by ${o.eta ? B.dshort(dms(o.eta)) : 'soon'}`});
+      if (PS(o.payout) === 'disputed') out.push({c, pay: 1, lvl: 'red', ic: '💵', text: `${c.name} says the ${money(o.amt)} cash-out didn't arrive`}); }));
     D.cleaners.forEach(c => (c.earn || []).forEach(e => {
+      if (e.week_amt && e.method === 'cash' && PS(e.payout) === 'due' && e.payday <= today) out.push({c, pay: 1, lvl: 'amb', ic: '💵', text: `Cash payday: ${c.name} ${money(e.week_amt)} for the week of ${B.dshort(dms(e.week))}`});
       (e.inst || []).filter(i => PS(i.payout) === 'due').forEach(i => out.push({c, pay: 1, lvl: 'amb', ic: '⚡', text: `Instant pay: ${c.name} ${money(i.amt)} by ${i.method === 'cash' ? 'cash' : i.method === 'bank' ? 'bank deposit' : 'Zelle' + (c.zelle ? ' (' + c.zelle + ')' : '')} · ${i.id}`}));
       [e.payout].concat((e.inst || []).map(i => i.payout)).filter(p => p && p.state === 'disputed').forEach(p => out.push({c, pay: 1, lvl: 'red', ic: '💵', text: `${c.name} says ${money(p.amt)} didn't arrive`}));
     }));
@@ -151,28 +156,30 @@
         <td>${esc(c.area)} · ${c.radius} mi<div class="mut" style="font-size:12.5px">${['standard'].concat(c.services || []).join(', ')}${c.supplies ? ' · own supplies' : ''}${c.car ? ' · car' : ''}</div></td>
         <td>${B.hh(weekH(c))} / week${c.status !== 'approved' ? '' : D.cover.unconfirmed.includes(c.id) ? '<div><span class="chip amb">next week?</span></div>' : '<div><span class="chip ok">next week ✓</span></div>'}</td>
         <td>${st.rn ? (st.rs / st.rn).toFixed(1) + '★ (' + st.rn + ')' : '—'}</td><td>${st.done || 0}</td><td>${[st.late ? st.late + ' late' : '', st.hb ? st.hb + ' handed back' : '', st.sick ? st.sick + ' sick days' : ''].filter(Boolean).join(' · ') || '—'}</td>
-        <td>${HOW(c.pay_method, c)}<div class="mut" style="font-size:12.5px">${c.pay_when === 'instant' ? '⚡ after each job' : 'weekly'}</div></td>
+        <td>${HOW(c.pay_method, c)}<div class="mut" style="font-size:12.5px">${c.pay_method === 'cash' ? 'weekly cash' : 'wallet ' + money(c.wallet || 0)}</div></td>
         <td>${c.agreed_at ? '✓ agreement' : ''}<br>${c.w9 === 'received' ? '✓ W-9' : `<button class="btn sm ghost" data-w9="${c.id}">W-9 received?</button>`}${c.id_photo ? `<br><button class="btn sm ghost" data-idv="${c.id_photo}">View ID</button>` : ''}</td>
         <td style="white-space:nowrap">${c.status !== 'approved' ? `<button class="btn sm pri" data-cst="${c.id}|approved">Approve</button>` : `<button class="btn sm" data-cst="${c.id}|paused">Pause</button>`} <button class="btn sm ghost" data-relink="${c.id}">Sign-in link</button></td></tr>`; }).join('') || '<tr><td colspan="10" class="mut">No cleaners yet. Share the sign-up page: ' + esc(location.href.replace(/admin\/.*$/, 'cleaner/')) + '</td></tr>'}</tbody></table></div>
       <p class="mut" style="font-size:13px">Cleaners are independent contractors: they set their own weekly hours and customers book inside them. Pausing a cleaner moves their booked jobs to someone else automatically.</p>`;
   }
 
-  // ---------- payouts: weekly, or each job right away ----------
+  // ---------- payouts: weekly cash, and wallet cash-outs ----------
   function payouts() {
     const rows = [];
     D.cleaners.forEach(c => (c.earn || []).forEach(e => {
       (e.inst || []).forEach(i => rows.push({c, key: i.key, what: '⚡ ' + i.id + (i.fee ? ' (late-cancel fee)' : '') + ' · ' + B.dshort(dms(i.date)), wk: e.week, h: i.h, amt: i.amt, p: i.payout, m: (i.payout && i.payout.method) || i.method, pending: 0}));
-      if (e.week_amt || e.pending) rows.push({c, key: e.week, what: 'Week of ' + B.dshort(dms(e.week)) + ' · ' + e.lines.filter(l => l.key === e.week && !l.fee).length + ' jobs', wk: e.week, h: e.week_h, amt: e.week_amt, p: e.payout, m: (e.payout && e.payout.method) || e.method, pending: e.pending, week: 1});
+      const cashWk = e.method === 'cash' || e.payout;
+      if (e.week_amt || e.pending) rows.push({c, key: e.week, what: 'Week of ' + B.dshort(dms(e.week)) + ' · ' + e.lines.filter(l => l.key === e.week && !l.fee).length + ' jobs' + (cashWk && e.week_amt && !paidSt(e.payout) ? ' · payday ' + B.dshort(dms(e.payday)) : ''), wk: e.week, h: e.week_h, amt: e.week_amt, p: e.payout, m: (e.payout && e.payout.method) || e.method, pending: e.pending, week: 1, wallet: !cashWk});
     }));
+    D.cleaners.forEach(c => (c.outs || []).forEach(o => rows.push({c, key: o.key, what: '💸 Cash-out · ' + o.ids.length + ' job' + (o.ids.length === 1 ? '' : 's') + (o.payout && o.payout.asked ? ' · asked ' + B.dshort(o.payout.asked) : '') + (o.eta && !paidSt(o.payout) ? ' · send by ' + B.dshort(dms(o.eta)) : ''), wk: o.payout && o.payout.asked ? new Date(o.payout.asked).toISOString().slice(0, 10) : '', h: o.h, amt: o.amt, p: o.payout, m: o.method, pending: 0})));
     const rank = r => ({disputed: 0, due: 1, ready: 2, sent: 3, confirmed: 4})[PS(r.p)];
     rows.sort((a, b) => rank(a) - rank(b) || b.wk.localeCompare(a.wk));
-    const open2 = rows.filter(r => !paidSt(r.p) && r.amt), due = open2.reduce((a, r) => a + r.amt, 0);
+    const open2 = rows.filter(r => !paidSt(r.p) && r.amt && !r.wallet), due = open2.reduce((a, r) => a + r.amt, 0);
     const stc = r => { const p = r.p, on = p && p.at ? B.dshort(p.at) : ''; return ({due: '<span class="chip amb">due</span>', ready: '<span class="chip gold">cash ready</span>' + (p && p.note ? '<div class="mut" style="font-size:12.5px">' + esc(p.note) + '</div>' : ''), sent: `<span class="chip">${r.m === 'cash' ? 'Paid in cash' : r.m === 'bank' ? 'Deposited' : 'Zelled'} ${on}</span><div class="mut" style="font-size:12.5px">waiting for them to confirm</div>`, confirmed: `<span class="chip ok">✓ received · ${on}</span>`, disputed: '<span class="chip red">says it didn\'t arrive</span>'})[PS(p)]; };
     $('#body').innerHTML = `<div class="needs"><h3>💵 Still to pay: ${money(due)} · ${open2.length} payout${open2.length === 1 ? '' : 's'}</h3></div><div class="card" style="overflow-x:auto"><table class="t"><thead><tr><th>Cleaner</th><th>For</th><th>Hours</th><th>Amount</th><th>How</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead><tbody>
       ${rows.map(r => `<tr ${r.week ? '' : 'class="inst"'}><td><b>${esc(r.c.name)}</b> <span class="mut">${r.c.id}</span>${r.c.w9 !== 'received' ? ' <span class="chip amb">W-9 missing</span>' : ''}</td><td>${esc(r.what)}${r.pending ? `<div class="mut" style="font-size:12.5px">+ ${money(r.pending)} still in the 24 h window</div>` : ''}</td><td>${B.hh(r.h)}</td><td><b>${money(r.amt)}</b></td>
-        <td>${HOW(r.m, r.c)}${r.m === 'bank' && r.c.bank && !paidSt(r.p) ? ` <button class="btn sm ghost" data-bankv="${r.c.id}">Show details</button>` : ''}</td><td>${r.amt ? stc(r) : '<span class="chip gray">not final yet</span>'}</td>
-        <td style="white-space:nowrap">${!paidSt(r.p) && r.amt ? `${r.m === 'cash' && PS(r.p) === 'due' ? `<button class="btn sm" data-pready="${r.c.id}|${r.key}">Cash ready…</button> ` : ''}<button class="btn sm pri" data-psent="${r.c.id}|${r.key}|${r.m}">${r.m === 'cash' ? 'Handed over' : r.m === 'bank' ? 'Mark deposited' : 'Mark Zelled'}</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="mut">Payouts show up here once cleans are final.</td></tr>'}</tbody></table></div>
-      <p class="mut" style="font-size:13px">Pay by hand (cash, your Zelle, or a deposit from your bank) and mark it here: the cleaner sees the date and confirms they got it. Cleaners on "after each job" (⚡) show up as soon as each clean is final; the rest are paid by week. Cleaners paid over the IRS limit in a year get a 1099-NEC.</p>`;
+        <td>${HOW(r.m, r.c)}${r.m === 'bank' && r.c.bank && !paidSt(r.p) ? ` <button class="btn sm ghost" data-bankv="${r.c.id}">Show details</button>` : ''}</td><td>${r.wallet ? `<span class="chip gray">in wallet</span><div class="mut" style="font-size:12.5px">paid when they cash out</div>` : r.amt ? stc(r) : '<span class="chip gray">not final yet</span>'}</td>
+        <td style="white-space:nowrap">${!paidSt(r.p) && r.amt && !r.wallet ? `${r.m === 'cash' && PS(r.p) === 'due' ? `<button class="btn sm" data-pready="${r.c.id}|${r.key}">Cash ready…</button> ` : ''}<button class="btn sm pri" data-psent="${r.c.id}|${r.key}|${r.m}">${r.m === 'cash' ? 'Handed over' : r.m === 'bank' ? 'Mark deposited' : 'Mark Zelled'}</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="mut">Payouts show up here once cleans are final.</td></tr>'}</tbody></table></div>
+      <p class="mut" style="font-size:13px">Pay by hand (cash, your Zelle, or a deposit from your bank) and mark it here: the cleaner sees the date and confirms they got it. Cash cleaners are paid weekly on payday (the Friday after the week). Zelle and bank cleaners collect pay in their wallet and cash out when they want: send each cash-out by its date (1–2 days). Cleaners paid over the IRS limit in a year get a 1099-NEC.</p>`;
   }
   function reviews() {
     const R = D.jobs.filter(j => j.review).sort((a, b) => b.review.at - a.review.at);

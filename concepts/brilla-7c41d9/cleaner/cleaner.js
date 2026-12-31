@@ -76,7 +76,7 @@
       <div class="field"><span>${t('I bring my own supplies', 'Traigo mis propios productos')}</span><div class="radios">${r('supplies', true, t('Yes', 'Sí'))}${r('supplies', false, 'No')}</div></div>
       <div class="field"><span>${t('I have a car', 'Tengo carro')}</span><div class="radios">${r('car', true, t('Yes', 'Sí'))}${r('car', false, 'No')}</div></div>
       <div class="field"><span>${t('How do you want to be paid?', '¿Cómo quieres recibir tu pago?')}</span><div class="radios">${r('pay_method', 'cash', '💵 ' + t('Cash', 'Efectivo'))}${r('pay_method', 'zelle', 'Zelle')}</div></div>
-      <div class="field"><span>${t('When?', '¿Cuándo?')}</span><div class="radios">${r('pay_when', 'weekly', t('Every week', 'Cada semana'))}${r('pay_when', 'instant', '⚡ ' + t('After each job', 'Después de cada trabajo'))}</div></div>
+      <p class="mut" style="font-size:14px;margin:-4px 0 12px">${F.pay_method === 'cash' ? t('Cash is paid every week, on the Friday after the week ends.', 'El efectivo se paga cada semana, el viernes después de que termina.') : t('Your pay goes into your wallet; cash out by Zelle any time (arrives in 1–2 days).', 'Tu pago va a tu billetera; retira por Zelle cuando quieras (llega en 1–2 días).')}</p>
       ${F.pay_method === 'zelle' ? `<label class="field"><span>${t('Your Zelle (phone or email)', 'Tu Zelle (teléfono o correo)')}</span><input data-f="zelle" value="${esc(F.zelle)}"></label>` : ''}
       <div class="field"><span>${t('Photo of your ID (only Brilla sees it)', 'Foto de tu identificación (solo la ve Brilla)')}</span><label class="btn sm">${F.id_photo ? '✓ ' + t('Photo added', 'Foto agregada') : '📷 ' + t('Add photo', 'Agregar foto')}<input type="file" accept="image/*" hidden data-idp></label></div>
       <div class="card" style="font-size:14.5px;margin:16px 0"><b>${t('Independent contractor agreement (summary)', 'Acuerdo de contratista independiente (resumen)')}</b><ul style="padding-left:18px;margin:8px 0">
@@ -294,22 +294,32 @@
       <div><button class="btn sm ghost" data-bankedit>${t('Change', 'Cambiar')}</button><button class="btn sm ghost" data-bankdel>${t('Remove', 'Quitar')}</button></div></div>`;
   }
   function earnView() {
-    const E = S.earn, me = S.me, st = me.stats || {}, when = me.pay_when || 'weekly';
-    const due = E.reduce((a, e) => a + (isPaid(e.payout) ? 0 : e.week_amt) + e.inst.filter(i => !isPaid(i.payout)).reduce((x, i) => x + i.amt, 0), 0);
+    const E = S.earn, me = S.me, st = me.stats || {}, m = me.pay_method || 'zelle', cash = m === 'cash', W = S.wallet || 0;
     const pend = E.reduce((a, e) => a + e.pending, 0), paid = E.reduce((a, e) => a + e.paid, 0), hrs = E.reduce((a, e) => a + e.h, 0);
+    const cashDue = E.filter(e => e.week_amt && !isPaid(e.payout)).reverse();   // oldest first
     const r = (k, v, cur, lab) => `<button class="opt" data-pp="${k}|${v}" aria-pressed="${cur === v}">${lab}</button>`;
-    app.innerHTML = `<div class="bigstep"><small class="mut">${t('To be paid', 'Por pagar')}</small><div class="price">${money(due)}</div><p class="mut" style="margin:0">${pend ? money(pend) + t(' more waiting on the customer\'s 24 hours · ', ' más esperando las 24 horas del cliente · ') : ''}${t('Paid so far ', 'Pagado ') + money(paid) + ' · ' + B.hh(hrs) + t(' worked', ' trabajadas')}</p></div>
-      <div class="card"><h3 style="margin-top:0">${t('How I get paid', 'Cómo recibo mi pago')}</h3>
-        <div class="radios">${r('pay_method', 'cash', bankOpen ? 'bank' : me.pay_method, '💵 ' + t('Cash', 'Efectivo'))}${r('pay_method', 'zelle', bankOpen ? 'bank' : me.pay_method, 'Zelle')}<button class="opt" data-bankpick aria-pressed="${me.pay_method === 'bank' || bankOpen}">🏦 ${t('Bank deposit', 'Depósito bancario')}</button></div>
-        <div class="radios" style="margin-top:8px">${r('pay_when', 'weekly', when, t('Every week', 'Cada semana'))}${r('pay_when', 'instant', when, '⚡ ' + t('After each job', 'Después de cada trabajo'))}</div>
+    const dayName = d => B.dshort(dms(d));
+    const head = cash
+      ? `<small class="mut">${t('Next cash pay', 'Próximo pago en efectivo')}</small><div class="price">${money(cashDue.length ? cashDue[0].week_amt : 0)}</div>
+         <p style="margin:0;font-weight:600">${cashDue.length ? (PS(cashDue[0].payout) === 'ready' ? '💵 ' + t('Ready to pick up now', 'Listo para recoger ya') : '📅 ' + t('Cash on ', 'Efectivo el ') + dayName(cashDue[0].payday)) : t('Cash is paid every week on ', 'El efectivo se paga cada semana el ') + B.dayName(S.cash_day || 5)}</p>`
+      : `<small class="mut">${t('In my wallet', 'En mi billetera')}</small><div class="price">${money(W)}</div>
+         <button class="btn full" data-cashout ${W ? '' : 'disabled'} style="margin-top:10px;background:#fff;color:var(--ink)">💸 ${t('Cash out ', 'Retirar ') + money(W)} ${m === 'bank' ? t('to my bank', 'a mi banco') : t('by Zelle', 'por Zelle')}</button>
+         <p class="mut" style="margin:8px 0 0;font-size:14px">${m === 'bank' ? t('Arrives in 1–2 business days.', 'Llega en 1–2 días hábiles.') : t('Arrives in 1–2 days.', 'Llega en 1–2 días.')}</p>`;
+    app.innerHTML = `<div class="bigstep">${head}<p class="mut" style="margin:8px 0 0;font-size:14px">${pend ? '⏳ ' + money(pend) + t(' more after the customer\'s 24 hours · ', ' más tras las 24 horas del cliente · ') : ''}${t('Paid so far ', 'Pagado ') + money(paid) + ' · ' + B.hh(hrs) + t(' worked', ' trabajadas')}</p></div>
+      ${(S.outs || []).slice(0, 4).map(o => `<div class="card" style="margin-top:14px">${payRow(o, o.key, '💸 ' + t('Cash-out', 'Retiro') + (o.eta && !isPaid(o.payout) ? ' · ' + t('arrives by ', 'llega antes del ') + dayName(o.eta) : ''))}</div>`).join('')}
+      <div class="card" style="margin-top:14px"><h3 style="margin-top:0">${t('How I get paid', 'Cómo recibo mi pago')}</h3>
+        <div class="radios">${r('pay_method', 'cash', bankOpen ? 'bank' : m, '💵 ' + t('Cash', 'Efectivo'))}${r('pay_method', 'zelle', bankOpen ? 'bank' : m, 'Zelle')}<button class="opt" data-bankpick aria-pressed="${m === 'bank' || bankOpen}">🏦 ${t('Bank deposit', 'Depósito bancario')}</button></div>
         ${bankCard(me)}
-        ${me.pay_method === 'zelle' && !bankOpen ? `<div class="row" style="margin-top:10px"><input id="zel" value="${esc(me.zelle || '')}" placeholder="${t('Zelle phone or email', 'Teléfono o correo de Zelle')}" aria-label="Zelle"><button class="btn sm" data-zel>${t('Save', 'Guardar')}</button></div>` : ''}
-        <p class="mut" style="font-size:14px;margin:10px 0 0">${when === 'instant' ? t('Each job is paid on its own as soon as it\'s final (24 hours after you finish, if the customer reports nothing).', 'Cada trabajo se paga aparte en cuanto queda final (24 horas después de terminar, si el cliente no reporta nada).') : t('Your final jobs are paid together once a week.', 'Tus trabajos finales se pagan juntos una vez por semana.')}</p></div>
+        ${m === 'zelle' && !bankOpen ? `<div class="row" style="margin-top:10px"><input id="zel" value="${esc(me.zelle || '')}" placeholder="${t('Zelle phone or email', 'Teléfono o correo de Zelle')}" aria-label="Zelle"><button class="btn sm" data-zel>${t('Save', 'Guardar')}</button></div>` : ''}
+        <p class="mut" style="font-size:14px;margin:10px 0 0">${cash ? t('Each week (Monday to Sunday) is paid in cash on the ', 'Cada semana (lunes a domingo) se paga en efectivo el ') + B.dayName(S.cash_day || 5) + t(' after it ends.', ' siguiente.') : t('Your pay goes into your wallet once a job is final (24 hours after you finish). Cash out whenever you want.', 'Tu pago entra a tu billetera cuando el trabajo queda final (24 horas después de terminar). Retira cuando quieras.')}</p></div>
       <div class="card" style="margin-top:14px"><div class="row sp" style="text-align:center"><div><div class="big">${st.done || 0}</div><small class="mut">${t('jobs', 'trabajos')}</small></div><div><div class="big">${st.rn ? (st.rs / st.rn).toFixed(1) + '★' : '–'}</div><small class="mut">${st.rn || 0} ${t('reviews', 'reseñas')}</small></div><div><div class="big">${money(S.rate)}</div><small class="mut">${t('per hour', 'por hora')}</small></div></div></div>
       ${E.length ? E.map(e => `<div class="card wkc" style="margin-top:14px"><div class="row sp"><h3 style="margin:0">${t('Week of ', 'Semana del ')}${B.dshort(dms(e.week))}</h3><b>${B.hh(e.h)} · ${money(e.amt)}</b></div>
-        ${e.lines.map(l => `<div class="row sp" style="font-size:14.5px;padding:6px 0"><span>${B.dshort(dms(l.date))} · ${esc(l.id)}${l.fee ? ' · ' + t('late cancel', 'cancelación tardía') : ''}</span><span>${l.fee ? '' : B.hm(l.min) + ' → ' + B.hh(l.h) + ' · '}${money(l.amt)}</span></div>`).join('')}
+        ${e.lines.map(l => `<div class="row sp" style="font-size:14.5px;padding:6px 0"><span>${B.dshort(dms(l.date))} · ${esc(l.id)}${l.fee ? ' · ' + t('late cancel', 'cancelación tardía') : ''}${/^co-/.test(l.key) ? ' · 💸' : ''}</span><span>${l.fee ? '' : B.hm(l.min) + ' → ' + B.hh(l.h) + ' · '}${money(l.amt)}</span></div>`).join('')}
         ${e.pending ? `<p class="mut" style="font-size:14px;margin:4px 0">⏳ ${money(e.pending)} ${t('waiting on the customer\'s 24 hours', 'esperando las 24 horas del cliente')}</p>` : ''}
-        ${e.inst.map(i => payRow(i, i.key, '⚡ ' + esc(i.id))).join('')}${e.week_amt ? payRow({amt: e.week_amt, h: e.week_h, payout: e.payout, method: e.method}, e.week, t('Weekly pay', 'Pago semanal')) : ''}</div>`).join('')
+        ${e.inst.map(i => payRow(i, i.key, '⚡ ' + esc(i.id))).join('')}
+        ${e.week_amt ? (e.method === 'cash' || e.payout ? payRow({amt: e.week_amt, h: e.week_h, payout: e.payout, method: e.method}, e.week, e.method === 'cash' && !isPaid(e.payout) ? '💵 ' + t('Cash on ', 'Efectivo el ') + dayName(e.payday) : t('Weekly pay', 'Pago semanal'))
+          : `<div class="pay"><div><b>👛 ${t('In wallet', 'En billetera')}</b><small>${B.hh(e.week_h)} · ${money(e.week_amt)}</small></div></div>`) : ''}
+        ${e.out_amt ? `<p class="mut" style="font-size:14px;margin:6px 0 0">💸 ${money(e.out_amt)} ${t('cashed out', 'retirado')}</p>` : ''}</div>`).join('')
         : `<div class="card" style="margin-top:14px"><p class="mut" style="margin:0">${t('Your hours and pay show up here after your first job.', 'Tus horas y pagos aparecen aquí después de tu primer trabajo.')}</p></div>`}`;
   }
 
@@ -335,6 +345,7 @@
     if (r.error === 'checklist') return B.toast(t((r.missing || []).length + ' items left on the list', 'Faltan ' + (r.missing || []).length + ' en la lista'));
     B.toast(({'too early': t('Not yet: clock in from 20 minutes before the start.', 'Aún no: marca entrada desde 20 minutos antes.'), before3: t('Take 3 before photos first.', 'Toma 3 fotos de antes.'), after3: t('Take 3 after photos first.', 'Toma 3 fotos de después.'),
       'next job': t('You have another job right after: no more time is possible.', 'Tienes otro trabajo justo después: no se puede más tiempo.'), pending: t('Still waiting for the customer\'s answer.', 'Aún esperando la respuesta del cliente.'), finish: t('You\'re the last one in: use "Finish & clock out".', 'Eres la última: usa "Terminar y marcar salida".'),
+      'zelle first': t('Save your Zelle phone or email first.', 'Guarda primero tu teléfono o correo de Zelle.'), 'bank first': t('Add your bank account first.', 'Agrega primero tu cuenta bancaria.'), empty: t('Your wallet is empty right now.', 'Tu billetera está vacía ahora.'), 'cash weekly': t('Cash is paid weekly. Switch to Zelle or bank to cash out.', 'El efectivo se paga cada semana. Cambia a Zelle o banco para retirar.'),
       'not approved yet': t('Brilla hasn\'t approved your account yet.', 'Brilla aún no aprueba tu cuenta.'), 'already paid': t('That one is already paid.', 'Ese ya está pagado.'), offline: t('No connection. Try again.', 'Sin conexión. Intenta de nuevo.')})[r.error] || r.error, 3500);
   }
 
@@ -377,6 +388,9 @@
       bankOpen = false; BK = {holder: '', bank: '', routing: '', acct: '', acct2: '', type: 'checking'}; B.toast(t('Bank account saved ✓ Your pay will be deposited there.', 'Cuenta guardada ✓ Tu pago se depositará ahí.')); v = ''; await load(); return; }
     const pp = e.target.closest('[data-pp]'); if (pp) { const [k, val] = pp.dataset.pp.split('|'); return act({a: 'k_prefs', [k]: val}, t('Saved', 'Guardado')); }
     if (e.target.closest('[data-zel]')) return act({a: 'k_prefs', zelle: $('#zel').value}, t('Saved', 'Guardado'));
+    if (e.target.closest('[data-cashout]')) { const W = S.wallet || 0, bank = S.me.pay_method === 'bank';
+      if (!(await B.confirm(t('Cash out ', 'Retirar ') + money(W) + '?', bank ? t('Brilla deposits it to ', 'Brilla lo deposita en ') + esc((S.me.bank || {}).bank || t('your bank', 'tu banco')) + ' ····' + esc((S.me.bank || {}).last4 || '') + t(' within 1–2 business days.', ' en 1–2 días hábiles.') : t('Brilla sends it by Zelle to ', 'Brilla lo envía por Zelle a ') + esc(S.me.zelle || '') + t(' within 1–2 days.', ' en 1–2 días.'), t('Cash out', 'Retirar'), t('Not now', 'Ahora no')))) return;
+      const r = await act({a: 'k_cashout'}); if (r.ok) B.toast(t('Done ✓ ', 'Listo ✓ ') + money(r.amt) + t(' arrives by ', ' llega antes del ') + B.dshort(dms(r.eta))); return; }
     const pm = e.target.closest('[data-pm]'); if (pm) { const [week, method] = pm.dataset.pm.split('|'); return act({a: 'k_paymethod', week, method}, t('Saved', 'Guardado')); }
     const pc = e.target.closest('[data-pc]'); if (pc) { const [week, okv] = pc.dataset.pc.split('|'); return act({a: 'k_payconf', week, ok: okv === '1'}, okv === '1' ? t('Thanks! Marked as received ✓', '¡Gracias! Marcado como recibido ✓') : t('Brilla will check and contact you.', 'Brilla lo revisará y te contactará.')); }
     // jobs

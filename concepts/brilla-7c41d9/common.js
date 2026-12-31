@@ -62,6 +62,7 @@
   B.money = n => '$' + (Math.round(Number(n) * 100) / 100).toFixed(Number(n) % 1 ? 2 : 0);
   const loc = () => B.lang === 'es' ? 'es-US' : 'en-US', TZ = 'America/New_York';
   B.day = ms => new Date(ms).toLocaleDateString(loc(), {weekday: 'long', month: 'long', day: 'numeric', timeZone: TZ});
+  B.dayName = u => new Date(Date.UTC(2024, 0, u, 12)).toLocaleDateString(loc(), {weekday: 'long', timeZone: 'UTC'});   // 1 = Monday (Jan 1 2024 was a Monday)
   B.dshort = ms => new Date(ms).toLocaleDateString(loc(), {weekday: 'short', month: 'short', day: 'numeric', timeZone: TZ});
   B.time = ms => new Date(ms).toLocaleTimeString(loc(), {hour: 'numeric', minute: '2-digit', timeZone: TZ});
   B.when = ms => B.dshort(ms) + ' · ' + B.time(ms);
