@@ -1,5 +1,5 @@
 // Brilla service worker: works offline for pages already opened, shows notifications, opens the right page on tap.
-const V = '2674d4c3886b', CACHE = 'brilla-' + V;
+const V = '02bdc099b83e', CACHE = 'brilla-' + V;
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

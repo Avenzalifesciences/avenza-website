@@ -32,30 +32,43 @@
         <li><b>${t('Chat in Spanish', 'Chat en español')}</b>: ${t('we translate to and from English automatically.', 'traducimos al inglés y del inglés automáticamente.')}</li></ul></div>
       <div class="act"><button class="btn pri" data-go="signup">${t('Sign up', 'Registrarme')}</button><button class="btn" data-go="login" style="margin-top:10px">${t('I already have an account · Sign in', 'Ya tengo cuenta · Entrar')}</button></div>`;
   }
-  let L = {phone: '', pin: ''};
+  let L = {who: '', password: '', email: '', code: '', npw: '', sent: false};
+  const pwBox = (attr, val, ph, id) => `<div style="position:relative"><input ${attr} id="${id}" type="password" autocomplete="${/new/.test(ph) ? 'new-password' : 'current-password'}" value="${esc(val)}" placeholder="${ph}" style="padding-right:104px"><button type="button" class="btn sm ghost" data-eye="${id}" style="position:absolute;right:6px;top:50%;transform:translateY(-50%)">👁 ${t('Show', 'Ver')}</button></div>`;
   function loginView(err) {
-    app.innerHTML = `<h2>${t('Sign in', 'Entrar')}</h2><p class="mut">${t('Use the mobile number and the PIN you chose when you signed up.', 'Usa tu celular y el PIN que elegiste al registrarte.')}</p>
-      <label class="field"><span>${t('Mobile phone', 'Celular')}</span><input data-l="phone" type="tel" autocomplete="tel" value="${esc(L.phone)}"></label>
-      <label class="field"><span>PIN</span><div style="position:relative"><input data-l="pin" id="lpin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" value="${esc(L.pin)}" style="padding-right:96px;letter-spacing:.3em"><button type="button" class="btn sm ghost" data-lshow style="position:absolute;right:6px;top:50%;transform:translateY(-50%)">👁 ${t('Show', 'Ver')}</button></div></label>
+    app.innerHTML = `<h2>${t('Sign in', 'Entrar')}</h2><p class="mut">${t('Use the email (or phone) and password of your Brilla account.', 'Usa el correo (o celular) y la contraseña de tu cuenta Brilla.')}</p>
+      <label class="field"><span>${t('Email or mobile phone', 'Correo o celular')}</span><input data-l="who" type="email" autocomplete="username" value="${esc(L.who)}"></label>
+      <label class="field"><span>${t('Password', 'Contraseña')}</span>${pwBox('data-l="password"', L.password, '', 'lpw')}</label>
       ${err ? `<p class="err">${esc(err)}</p>` : ''}
-      <div class="act"><button class="btn pri" data-login>${t('Sign in', 'Entrar')}</button><button class="btn ghost" data-go="welcome" style="margin-top:8px">${t('Back', 'Atrás')}</button>
-      <p class="mut center" style="font-size:14px">${t('Forgot your PIN, or signed up before PINs? Ask Brilla for a sign-in link, then set a PIN in Profile.', '¿Olvidaste tu PIN o te registraste antes de los PIN? Pídele a Brilla un enlace para entrar y luego pon tu PIN en Perfil.')}</p></div>`;
+      <div class="act"><button class="btn pri" data-login>${t('Sign in', 'Entrar')}</button>
+      <button class="btn" data-go="code" style="margin-top:10px">✉️ ${t('Forgot password? Get a code by email', '¿Olvidaste la contraseña? Recibe un código por correo')}</button>
+      <button class="btn ghost" data-go="welcome" style="margin-top:4px">${t('Back', 'Atrás')}</button></div>`;
   }
-  async function doLogin() {
-    const b = $('[data-login]'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
-    const r = await api({a: 'login', phone: L.phone, pin: L.pin});
-    if (!r.ok) return loginView(({phone: t('Check the phone number.', 'Revisa el número de celular.'), wrong: t('The phone or PIN doesn\'t match.', 'El celular o el PIN no coinciden.'), locked: t('Too many tries. Wait 15 minutes and try again.', 'Demasiados intentos. Espera 15 minutos e intenta de nuevo.'),
-      nopin: t('This account has no PIN yet. Ask Brilla for a sign-in link, then set a PIN in Profile.', 'Esta cuenta aún no tiene PIN. Pídele a Brilla un enlace para entrar y luego pon tu PIN en Perfil.'), offline: t('No connection. Try again.', 'Sin conexión. Intenta de nuevo.')})[r.error] || r.error);
-    A = {cid: r.id, ck: r.ck}; B.put('brk-auth', A); if (r.lang) B.setLang(r.lang); paintTop(); L = {phone: '', pin: ''}; start();
+  function codeView(err) {
+    app.innerHTML = `<h2>${t('Sign in with a code', 'Entrar con un código')}</h2><p class="mut">${t('We email you a 6-digit code. You can also choose a new password.', 'Te enviamos un código de 6 dígitos por correo. También puedes elegir una contraseña nueva.')}</p>
+      <label class="field"><span>${t('Email of your account', 'Correo de tu cuenta')}</span><div class="row"><input data-l="email" type="email" autocomplete="email" value="${esc(L.email)}"><button class="btn sm ${L.sent ? '' : 'pri'}" data-sendcode>${L.sent ? t('Send again', 'Reenviar') : t('Send code', 'Enviar código')}</button></div></label>
+      ${L.sent ? `<p class="alert ok" style="margin:-4px 0 12px;padding:10px 14px">✓ ${t('If that email has an account, a code is on its way. Check spam too.', 'Si ese correo tiene cuenta, el código va en camino. Revisa también spam.')}</p>
+      <label class="field"><span>${t('6-digit code', 'Código de 6 dígitos')}</span><input data-l="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" value="${esc(L.code)}" style="letter-spacing:.4em;max-width:220px"></label>
+      <label class="field"><span>${t('New password (8+ characters, optional)', 'Contraseña nueva (8+ caracteres, opcional)')}</span>${pwBox('data-l="npw"', L.npw, t('new password', 'contraseña nueva'), 'cpw')}</label>` : ''}
+      ${err ? `<p class="err">${esc(err)}</p>` : ''}
+      <div class="act">${L.sent ? `<button class="btn pri" data-codelogin>${t('Sign in', 'Entrar')}</button>` : ''}<button class="btn ghost" data-go="login" style="margin-top:4px">${t('Back', 'Atrás')}</button>
+      <p class="mut center" style="font-size:14px">${t('No email on your account? Ask Brilla for a sign-in link.', '¿Tu cuenta no tiene correo? Pídele a Brilla un enlace para entrar.')}</p></div>`;
   }
-  let F = {name: '', phone: '', email: '', lang: B.lang, zip: '', ll: null, radius: 15, services: [], supplies: true, car: true, id_photo: null, pin: '', agree: false, w9: false, pay_when: 'weekly', pay_method: 'cash', zelle: ''};
+  const LERR = () => ({who: t('Write your email or phone.', 'Escribe tu correo o celular.'), wrong: t('The email/phone or password doesn\'t match.', 'El correo/celular o la contraseña no coinciden.'), locked: t('Too many tries. Wait 15 minutes, or sign in with a code by email.', 'Demasiados intentos. Espera 15 minutos o entra con un código por correo.'),
+    nopw: t('This account has no password yet. Sign in with a code by email, and choose one.', 'Esta cuenta aún no tiene contraseña. Entra con un código por correo y elige una.'), code: t('That code is wrong or expired. Ask for a new one.', 'El código es incorrecto o venció. Pide uno nuevo.'),
+    email: t('Check the email address.', 'Revisa el correo.'), wait: t('Wait a minute before asking for another code.', 'Espera un minuto antes de pedir otro código.'), password: t('The password needs at least 8 characters.', 'La contraseña necesita al menos 8 caracteres.'), offline: t('No connection. Try again.', 'Sin conexión. Intenta de nuevo.')});
+  const busy = sel => { const b = $(sel); if (b) { b.disabled = true; b.innerHTML = '<span class="spin"></span>'; } };
+  const signedIn = r => { A = {cid: r.id, ck: r.ck}; B.put('brk-auth', A); if (r.lang) B.setLang(r.lang); paintTop(); L = {who: '', password: '', email: '', code: '', npw: '', sent: false}; start(); };
+  async function doLogin() { busy('[data-login]'); const r = await api({a: 'login', who: L.who, password: L.password}); if (!r.ok) return loginView(LERR()[r.error] || r.error); signedIn(r); }
+  async function sendCode() { busy('[data-sendcode]'); const r = await api({a: 'code_send', email: L.email}); if (!r.ok) return codeView(LERR()[r.error] || r.error); L.sent = true; codeView(); }
+  async function codeLogin() { busy('[data-codelogin]'); const r = await api({a: 'code_login', email: L.email, code: L.code, password: L.npw}); if (!r.ok) return codeView(LERR()[r.error] || r.error); signedIn(r); }
+  let F = {name: '', phone: '', email: '', lang: B.lang, zip: '', ll: null, radius: 15, services: [], supplies: true, car: true, id_photo: null, password: '', agree: false, w9: false, pay_when: 'weekly', pay_method: 'cash', zelle: ''};
   function signup(err) {
     const r = (k, v, lab) => `<button class="opt" data-sf="${k}" data-v="${v}" aria-pressed="${String(F[k]) === String(v)}">${lab}</button>`;
     app.innerHTML = `<h2>${t('Sign up', 'Registro')}</h2><p class="mut">${t('Takes 3 minutes. Brilla reviews it and lets you know.', 'Toma 3 minutos. Brilla lo revisa y te avisa.')}</p>
       <label class="field"><span>${t('Full name', 'Nombre completo')}</span><input data-f="name" autocomplete="name" value="${esc(F.name)}"></label>
       <label class="field"><span>${t('Mobile phone', 'Celular')}</span><input data-f="phone" type="tel" autocomplete="tel" value="${esc(F.phone)}"></label>
-      <label class="field"><span>${t('Email (optional)', 'Correo (opcional)')}</span><input data-f="email" type="email" value="${esc(F.email)}"></label>
-      <label class="field"><span>${t('Choose a PIN (4–6 digits) to sign in on any phone', 'Elige un PIN (4–6 dígitos) para entrar desde cualquier teléfono')}</span><input data-f="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" value="${esc(F.pin)}" style="letter-spacing:.3em;max-width:220px"></label>
+      <label class="field"><span>${t('Email (to sign in)', 'Correo (para entrar)')}</span><input data-f="email" type="email" autocomplete="username" value="${esc(F.email)}"></label>
+      <label class="field"><span>${t('Create a password (8+ characters)', 'Crea una contraseña (8+ caracteres)')}</span>${pwBox('data-f="password"', F.password, t('new password', 'contraseña nueva'), 'spw')}</label>
       <div class="field"><span>${t('Language for the app and texts', 'Idioma de la app')}</span><div class="radios">${r('lang', 'es', 'Español')}${r('lang', 'en', 'English')}</div></div>
       <div class="field"><span>${t('Where do you start from?', '¿Desde dónde sales?')}</span><div class="row"><input data-f="zip" inputmode="numeric" maxlength="5" placeholder="ZIP" style="width:120px" value="${esc(F.zip)}"><button class="btn sm" data-loc>📍 ${F.ll ? t('Location saved ✓', 'Ubicación guardada ✓') : t('Use my location', 'Usar mi ubicación')}</button></div></div>
       <div class="field"><span>${t('How far will you go?', '¿Qué tan lejos vas?')}</span><div class="radios">${[5, 10, 15, 25].map(x => r('radius', x, x + ' mi')).join('')}</div></div>
@@ -81,7 +94,7 @@
   async function sendSignup() {
     const r = await api({a: 'signup', c: F});
     if (!r.ok) return signup(({name: t('Write your full name (first and last).', 'Escribe tu nombre completo (nombre y apellido).'), phone: t('Check the phone number.', 'Revisa el número de celular.'), area: t('We only work in the Columbia area (ZIPs 290–292).', 'Solo trabajamos en el área de Columbia (códigos 290–292).'),
-      agree: t('Please check both boxes.', 'Marca las dos casillas.'), pin: t('Choose a PIN of 4 to 6 digits.', 'Elige un PIN de 4 a 6 dígitos.'), phone_used: t('That phone is already signed up. Tap Back and use "Sign in".', 'Ese celular ya está registrado. Vuelve y usa "Entrar".')})[r.error] || r.error);
+      agree: t('Please check both boxes.', 'Marca las dos casillas.'), email: t('Write a valid email: you sign in with it.', 'Escribe un correo válido: con él entras.'), password: t('The password needs at least 8 characters.', 'La contraseña necesita al menos 8 caracteres.'), email_used: t('That email already has an account. Tap Back and use "Sign in".', 'Ese correo ya tiene cuenta. Vuelve y usa "Entrar".'), phone_used: t('That phone is already signed up. Tap Back and use "Sign in".', 'Ese celular ya está registrado. Vuelve y usa "Entrar".')})[r.error] || r.error);
     A = {cid: r.id, ck: r.ck}; B.put('brk-auth', A); B.setLang(F.lang); paintTop(); start();
   }
 
@@ -288,8 +301,11 @@
         <div class="field"><span>${t('I also do', 'También hago')}</span><div class="radios"><button class="opt" data-psvc="deep" aria-pressed="${me.services.includes('deep')}">${t('Deep cleans', 'Limpieza profunda')}</button><button class="opt" data-psvc="move" aria-pressed="${me.services.includes('move')}">${t('Move-in / out', 'Mudanzas')}</button></div></div>
         <button class="btn sm" data-ploc>📍 ${t('Update my starting point to here', 'Actualizar mi punto de salida aquí')}</button></div>
       ${pushCard()}<div class="card" style="margin-top:14px"><b>${t('Need help?', '¿Necesitas ayuda?')}</b><p class="mut" style="margin:4px 0 0">${t('Use "Report a problem" inside a job, or message Brilla from the job chat.', 'Usa "Reportar problema" dentro de un trabajo, o escribe a Brilla en el chat.')}</p></div>
-      <div class="card" style="margin-top:14px"><b>${t('Sign-in PIN', 'PIN para entrar')}</b><p class="mut" style="margin:4px 0 8px">${me.has_pin ? t('Use your phone number and this PIN to sign in on another phone.', 'Usa tu celular y este PIN para entrar desde otro teléfono.') : t('Set a PIN so you can sign in on another phone by yourself.', 'Pon un PIN para poder entrar desde otro teléfono tú sola.')}</p>
-        <div class="row"><input id="npin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="${me.has_pin ? t('New PIN', 'Nuevo PIN') : '4–6'}" style="max-width:160px;letter-spacing:.3em"><button class="btn sm pri" data-setpin>${me.has_pin ? t('Change PIN', 'Cambiar PIN') : t('Save PIN', 'Guardar PIN')}</button></div></div>
+      <div class="card" style="margin-top:14px"><b>${t('Account', 'Cuenta')}</b>
+        <label class="field" style="margin-top:8px"><span>${t('Email (to sign in and get codes)', 'Correo (para entrar y recibir códigos)')}</span><div class="row"><input id="pem" type="email" value="${esc(me.email || '')}"><button class="btn sm" data-setemail>${t('Save', 'Guardar')}</button></div></label>
+        ${me.has_pw ? `<label class="field"><span>${t('Current password', 'Contraseña actual')}</span>${pwBox('', '', '', 'opw')}</label>` : `<p class="mut" style="margin:0 0 8px">${t('Create a password so you can sign in on any phone.', 'Crea una contraseña para entrar desde cualquier teléfono.')}</p>`}
+        <label class="field"><span>${me.has_pw ? t('New password', 'Contraseña nueva') : t('Password (8+ characters)', 'Contraseña (8+ caracteres)')}</span>${pwBox('', '', t('new password', 'contraseña nueva'), 'npw')}</label>
+        <button class="btn sm pri" data-setpw>${me.has_pw ? t('Change password', 'Cambiar contraseña') : t('Save password', 'Guardar contraseña')}</button></div>
       <button class="btn ghost" data-out style="margin-top:14px">${t('Sign out of this phone', 'Cerrar sesión en este teléfono')}</button>`;
   }
 
@@ -303,7 +319,8 @@
   }
 
   document.addEventListener('click', async e => {
-    const g = e.target.closest('[data-go]'); if (g) { if (g.dataset.go === 'signup') signup(); if (g.dataset.go === 'login') loginView(); if (g.dataset.go === 'welcome') welcome(); return; }
+    const ey = e.target.closest('[data-eye]'); if (ey) { const i = document.getElementById(ey.dataset.eye), sh = i.type === 'password'; i.type = sh ? 'text' : 'password'; ey.textContent = sh ? '🙈 ' + t('Hide', 'Ocultar') : '👁 ' + t('Show', 'Ver'); return; }
+    const g = e.target.closest('[data-go]'); if (g) { if (g.dataset.go === 'signup') signup(); if (g.dataset.go === 'login') loginView(); if (g.dataset.go === 'code') { L.email = L.email || (L.who.includes('@') ? L.who : ''); codeView(); } if (g.dataset.go === 'welcome') welcome(); return; }
     if (!S && A === null) {
       const sf = e.target.closest('[data-sf]'); if (sf) { F[sf.dataset.sf] = sf.dataset.v === 'true' ? true : sf.dataset.v === 'false' ? false : /^\d+$/.test(sf.dataset.v) ? +sf.dataset.v : sf.dataset.v; if (sf.dataset.sf === 'lang') { B.setLang(F.lang); paintTop(); } signup(); return; }
       const sv = e.target.closest('[data-svc]'); if (sv) { const k = sv.dataset.svc; F.services = F.services.includes(k) ? F.services.filter(x => x !== k) : F.services.concat(k); signup(); return; }
@@ -311,10 +328,13 @@
       if (e.target.closest('[data-loc]')) { F.ll = await B.loc(); if (!F.ll) B.toast(t('Location is off. The ZIP is enough.', 'La ubicación está apagada. El código postal es suficiente.')); signup(); return; }
       if (e.target.closest('[data-send]')) return sendSignup();
       if (e.target.closest('[data-login]')) return doLogin();
-      const ls = e.target.closest('[data-lshow]'); if (ls) { const i = $('#lpin'), sh = i.type === 'password'; i.type = sh ? 'text' : 'password'; ls.textContent = sh ? '🙈 ' + t('Hide', 'Ocultar') : '👁 ' + t('Show', 'Ver'); return; }
+      if (e.target.closest('[data-sendcode]')) return sendCode();
+      if (e.target.closest('[data-codelogin]')) return codeLogin();
       return;
     }
     if (!S) return;
+    if (e.target.closest('[data-setpw]')) { const np = $('#npw').value; if (np.length < 8) return B.toast(t('The password needs at least 8 characters.', 'La contraseña necesita al menos 8 caracteres.')); return act({a: 'k_setpw', password: np, old: $('#opw') ? $('#opw').value : ''}, t('Password saved ✓', 'Contraseña guardada ✓')); }
+    if (e.target.closest('[data-setemail]')) return act({a: 'k_email', email: $('#pem').value.trim()}, t('Email saved ✓', 'Correo guardado ✓'));
     const tb = e.target.closest('[data-tab]'); if (tb) { tab = tb.dataset.tab; openJob = null; if (tab === 'sched') wkEdit = JSON.parse(JSON.stringify(S.me.week || {})); draw(); scrollTo(0, 0); return; }
     const cf = e.target.closest('[data-confirm]'); if (cf) return act({a: 'k_confirm', week: cf.dataset.confirm}, t('Next week confirmed ✓', 'Próxima semana confirmada ✓'));
     if (e.target.closest('[data-push]')) { const r = await B.push('cleaner', auth()); if (r.ok) { B.toast(t('Notifications on 🔔', 'Avisos activados 🔔')); draw(); } else B.sheet(r.error === 'ios' ? `<h3>${t('On iPhone', 'En iPhone')}</h3><p>${t('Tap Share, then "Add to Home Screen". Open Brilla Pro from the Home Screen and turn on notifications there.', 'Toca Compartir y luego "Agregar a inicio". Abre Brilla Pro desde la pantalla de inicio y activa los avisos ahí.')}</p>` : `<h3>${t('Notifications are blocked', 'Avisos bloqueados')}</h3><p>${t('Allow notifications for this site in your phone settings.', 'Permite las notificaciones para este sitio en la configuración.')}</p>`); return; }
@@ -352,9 +372,8 @@
     // profile
     const rd = e.target.closest('[data-rad]'); if (rd) return act({a: 'k_prefs', radius: +rd.dataset.rad}, t('Saved', 'Guardado'));
     const ps = e.target.closest('[data-psvc]'); if (ps) { const k = ps.dataset.psvc, s = S.me.services.includes(k) ? S.me.services.filter(x => x !== k) : S.me.services.concat(k); return act({a: 'k_prefs', services: s}, t('Saved', 'Guardado')); }
-    if (e.target.closest('[data-setpin]')) { const np = $('#npin').value.replace(/\s/g, ''); if (!/^\d{4,6}$/.test(np)) return B.toast(t('Choose a PIN of 4 to 6 digits.', 'Elige un PIN de 4 a 6 dígitos.')); return act({a: 'k_setpin', pin: np}, t('PIN saved ✓', 'PIN guardado ✓')); }
     if (e.target.closest('[data-ploc]')) { const ll = await B.loc(); if (!ll) return B.toast(t('Location is off.', 'La ubicación está apagada.')); return act({a: 'k_prefs', ll}, t('Saved', 'Guardado')); }
-    if (e.target.closest('[data-out]')) { if (await B.confirm(t('Sign out?', '¿Cerrar sesión?'), t('Sign in again any time with your phone number and PIN.', 'Vuelve a entrar cuando quieras con tu celular y tu PIN.'), t('Sign out', 'Cerrar sesión'), t('Cancel', 'Cancelar'), true)) { B.put('brk-auth', null); A = null; S = null; if (poller) poller.stop(); welcome(); } }
+    if (e.target.closest('[data-out]')) { if (await B.confirm(t('Sign out?', '¿Cerrar sesión?'), t('Sign in again any time with your email and password.', 'Vuelve a entrar cuando quieras con tu correo y contraseña.'), t('Sign out', 'Cerrar sesión'), t('Cancel', 'Cancelar'), true)) { B.put('brk-auth', null); A = null; S = null; if (poller) poller.stop(); welcome(); } }
   });
   document.addEventListener('change', async e => {
     const f = e.target.dataset.wf || e.target.dataset.wt; if (f && wkEdit) { const b = ((wkEdit[f] || [])[0] || ['09:00', '17:00']).slice(); if (e.target.dataset.wf) b[0] = e.target.value; else b[1] = e.target.value; wkEdit[f] = [b]; return; }
